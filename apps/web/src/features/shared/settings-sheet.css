@@ -1,0 +1,72 @@
+/* 设置族抽屉外壳（Sheet variant="settings"）：content / frame / inner / head / title / body。
+   由 shared/Sheet 与 SettingsSheetHead 消费，被 settings 与 ledger-config 的 8 个抽屉共用。 */
+
+
+/* ===== 编辑 / 移动弹层 ===== */
+
+.mb-set-sheet {
+  display: flex;
+  flex-direction: column;
+  max-height: 88vh;
+  overflow: hidden;
+  border-radius: var(--mb-radius-lg) var(--mb-radius-lg) 0 0;
+  background: var(--mb-color-surface-raised);
+}
+
+/* 移动端底部抽屉按内容高度收紧：内容短时不出现大片空白，
+   内容超高时再由 max-height 收口、body 内滚。 */
+:is(.mb-set-page, .mb-set-config)[data-device='mobile'] .mb-set-sheet {
+  height: auto;
+}
+
+/* Mantine Body：只作「固定头 / 滚动体 / 常驻动作区」的纵向容器，自己不滚。 */
+.mb-set-sheet-frame {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.mb-set-sheet-inner {
+  inset: 0;
+}
+
+.mb-set-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mb-s-2);
+  flex: none;
+  padding: var(--mb-s-4) var(--mb-s-4) var(--mb-s-3);
+  border-bottom: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border);
+}
+
+.mb-set-sheet-title {
+  margin: 0;
+  font-family: var(--mb-font-display);
+  font-size: var(--mb-fs-3);
+  font-weight: 600;
+}
+
+/* 移动端抽屉的关闭入口按 44×44 触控下限。 */
+.mb-set-sheet-body {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  gap: var(--mb-s-4);
+  padding: var(--mb-s-4);
+  overflow-y: auto;
+}
+/* 移动端 Drawer 从底部弹出，圆角改到顶部之外保持一致 */
+:is(.mb-set-page, .mb-set-config)[data-device='mobile'] .mb-set-sheet-head {
+  padding: var(--mb-s-3) var(--mb-s-4);
+}
+
+/* 设计预览的工具栏固定在顶部，移动端底部抽屉会盖住抽屉头部；
+   预览内把抽屉高度收口到工具栏下方，保证标题与关闭可见。 */
+.mb-shell-root :is(.mb-set-page, .mb-set-config)[data-device='mobile'] .mb-set-sheet {
+  max-height: calc(100vh - 160px);
+}

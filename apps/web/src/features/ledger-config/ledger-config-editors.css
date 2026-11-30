@@ -1,0 +1,248 @@
+/* 账本配置编辑态（ledger-config-editors）：图标选择器、身份色板、编辑表单、单选与移动/删除抽屉。 */
+
+
+.mb-set-kind {
+  min-height: var(--mb-btn-h-md);
+  padding: 0 var(--mb-s-3);
+  border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border);
+  border-radius: var(--mb-radius-sm);
+  background: var(--mb-color-surface-raised);
+  color: var(--mb-color-text-secondary);
+  font-family: inherit;
+  font-size: var(--mb-fs-1);
+  cursor: pointer;
+  transition: background var(--mb-dur-1) var(--mb-ease);
+}
+
+.mb-set-kind.is-active {
+  border-color: var(--mb-color-accent);
+  background: var(--mb-color-accent-soft);
+  color: var(--mb-color-accent);
+  font-weight: 600;
+}
+
+.mb-set-kind:focus-visible {
+  outline: calc(var(--mb-border-width) * 2) var(--mb-border-style) var(--mb-color-focus);
+  outline-offset: calc(var(--mb-border-width));
+}
+/* 图标选择器：沿用 mb-set-kind 的按钮分档，只收窄内边距并保证 44×44 命中区。 */
+.mb-set-icon-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(var(--mb-touch), 1fr));
+  gap: var(--mb-s-2);
+}
+
+.mb-set-icon-choice {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--mb-touch);
+  min-height: var(--mb-touch);
+  padding: 0;
+}
+
+/* 图标按语义分组：标题只做分节说明，不改变图标格尺寸与行高。 */
+.mb-set-icon-sections {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mb-s-3);
+}
+
+.mb-set-icon-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mb-s-2);
+}
+
+.mb-set-icon-section-title {
+  margin: 0;
+  font-size: var(--mb-fs-0);
+  font-weight: 500;
+  line-height: var(--mb-lh-body);
+  color: var(--mb-color-text-tertiary);
+}
+
+/* 编辑抽屉里的图标入口：只显示当前图标与状态，点开才是完整网格。 */
+.mb-set-icon-current {
+  display: flex;
+  align-items: center;
+  gap: var(--mb-s-2);
+  width: 100%;
+  min-height: var(--mb-touch);
+  padding: 0 var(--mb-s-2);
+  border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border);
+  border-radius: var(--mb-radius-sm);
+  background: var(--mb-color-surface-raised);
+  color: var(--mb-color-text-primary);
+  font-family: var(--mb-font-ui);
+  font-size: var(--mb-fs-1);
+  text-align: left;
+  cursor: pointer;
+}
+
+.mb-set-icon-current:hover {
+  background: var(--mb-color-surface-hover);
+}
+
+.mb-set-icon-current-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--mb-touch);
+  height: var(--mb-touch);
+  border-radius: var(--mb-radius-sm);
+  background: var(--mb-color-surface-sunken);
+  color: var(--mb-color-text-secondary);
+}
+
+.mb-set-icon-current-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 分类身份色预设色板：8 列两行纯色块，选中叠对勾；「自动」单独一行首列。 */
+.mb-set-color-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.mb-set-color-auto {
+  min-height: 28px;
+  padding: 0 var(--mb-s-2);
+  border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border);
+  border-radius: var(--mb-radius-xs);
+  background: var(--mb-color-surface-raised);
+  color: var(--mb-color-text-secondary);
+  font-family: var(--mb-font-ui);
+  font-size: var(--mb-fs-0);
+  cursor: pointer;
+}
+
+.mb-set-color-auto.is-selected {
+  border-color: var(--mb-color-accent);
+  background: var(--mb-color-accent-soft);
+  color: var(--mb-color-accent);
+}
+
+.mb-set-color-grid {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: var(--mb-s-2);
+  width: 100%;
+}
+
+.mb-set-color-chip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  min-width: 0;
+  border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border);
+  border-radius: var(--mb-radius-xs);
+  background: var(--chip-color, var(--mb-color-surface-sunken));
+  color: #fff;
+  cursor: pointer;
+}
+
+.mb-set-color-chip.is-selected {
+  outline: 2px solid var(--mb-color-text-primary);
+  outline-offset: 2px;
+}
+
+.mb-set-color-chip svg {
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45));
+}
+/* 报表专属补充项（数据范围）与分类管理同处一层，用细线分组，不另开弹窗。 */
+.mb-set-ledger-sheet-extra {
+  padding-bottom: var(--mb-s-4);
+  border-bottom: 1px solid var(--mb-color-border);
+}
+.mb-set-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mb-s-2);
+}
+
+.mb-set-static {
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  font-size: var(--mb-fs-1);
+  color: var(--mb-color-text-secondary);
+}
+
+/* 清空的禁用原因紧贴动作区，在视觉上就是「确认清空」的直接说明。 */
+.mb-set-clear-gate {
+  flex: none;
+  margin: 0;
+  padding: var(--mb-s-2) var(--mb-s-4) 0;
+  background: var(--mb-color-surface-raised);
+  color: var(--mb-color-expense);
+  font-size: var(--mb-fs-0);
+  line-height: var(--mb-lh-body);
+}
+.mb-set-radio-list {
+  display: flex;
+  flex-direction: column;
+  border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border);
+  border-radius: var(--mb-radius-sm);
+}
+
+.mb-set-radio {
+  display: flex;
+  align-items: center;
+  gap: var(--mb-s-2);
+  min-height: var(--mb-btn-h-lg);
+  padding: 0 var(--mb-s-3);
+  border: 0;
+  border-bottom: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border);
+  background: transparent;
+  color: var(--mb-color-text-primary);
+  font-family: inherit;
+  font-size: var(--mb-fs-1);
+  text-align: left;
+  cursor: pointer;
+}
+
+.mb-set-radio:last-child {
+  border-bottom: 0;
+}
+
+.mb-set-radio.is-current {
+  color: var(--mb-color-text-tertiary);
+  cursor: default;
+}
+
+.mb-set-radio-dot {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border-strong);
+  border-radius: var(--mb-radius-pill);
+}
+
+.mb-set-radio.is-current .mb-set-radio-dot {
+  border-color: var(--mb-color-border-strong);
+  background: var(--mb-color-border-strong);
+}
+
+.mb-set-radio-now {
+  margin-left: auto;
+  font-size: var(--mb-fs-0);
+  color: var(--mb-color-text-tertiary);
+}
+
+/* 报表页内的账本配置抽屉：沿用设置页内胆，只调整报表侧尺寸。 */
+.mb-set-ledger-sheet.mb-set-sheet {
+  max-height: 100dvh;
+}
+
+.mb-rp-page[data-device='mobile'] .mb-set-ledger-sheet.mb-set-sheet {
+  height: 100%;
+  border-radius: 0;
+}

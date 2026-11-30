@@ -1,0 +1,156 @@
+/* 下钻抽屉（DrillDrawer）与未来预测标记（prediction.tsx）。 */
+
+
+.mb-rp-metric-value--income,
+.mb-rp-drill-amount--income {
+  color: var(--mb-color-income);
+}
+
+.mb-rp-metric-value--expense,
+.mb-rp-drill-amount--expense {
+  color: var(--mb-color-expense-display);
+}
+
+.mb-rp-metric-value--transfer {
+  color: var(--mb-color-transfer);
+}
+
+.mb-rp-metric-value--neutral {
+  color: var(--mb-color-text-primary);
+}
+
+/* 资产负债下钻的时点余额不构成收入 / 支出，用正文色而不是支出红。 */
+.mb-rp-drill-amount--neutral {
+  color: var(--mb-color-text-primary);
+}
+.mb-rp-empty-line {
+  margin: 0;
+  padding: var(--mb-s-3) 0;
+  color: var(--mb-color-text-tertiary);
+  font-size: var(--mb-fs-1);
+}
+
+/* 资产分布 */
+
+.mb-rp-allocation {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mb-s-2);
+}
+
+.mb-rp-allocation-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* ===== 下钻 / 设置 / 空态 ===== */
+
+.mb-rp-drill {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mb-s-2);
+}
+
+.mb-rp-drill-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--mb-s-2);
+  padding-bottom: var(--mb-s-2);
+  border-bottom: 1px solid var(--mb-color-border);
+}
+
+.mb-rp-drill-label {
+  font-size: var(--mb-fs-1);
+  color: var(--mb-color-text-secondary);
+}
+
+.mb-rp-drill-amount {
+  font-family: var(--mb-font-display);
+  font-size: var(--mb-fs-4);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.mb-rp-drill-title {
+  margin: var(--mb-s-2) 0 0;
+  font-family: var(--mb-font-display);
+  font-size: var(--mb-fs-2);
+  font-weight: 600;
+}
+
+.mb-rp-chart-note {
+  margin: var(--mb-s-2) 0 0;
+  color: var(--mb-color-text-tertiary);
+  font-size: var(--mb-fs-0);
+  line-height: 1.5;
+}
+
+.mb-rp-drill-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mb-s-2);
+  min-height: var(--mb-btn-h-md);
+  border-bottom: 1px solid color-mix(in srgb, var(--mb-color-border) 70%, transparent);
+  font-size: var(--mb-fs-1);
+}
+.mb-rp-drill-row > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.mb-rp-drill-meta {
+  font-size: var(--mb-fs-0);
+  color: var(--mb-color-text-tertiary);
+}
+
+.mb-rp-drill-value {
+  flex: none;
+  font-family: var(--mb-font-num);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 下钻子项与桑基子节点共用的长标签截断。 */
+.mb-rp-drill-tx-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Switch 的禁用原因文案：与配置抽屉共用的轻量说明。 */
+.mb-rp-page[data-device='mobile'] .mb-rp-drill-row {
+  min-height: var(--mb-btn-h-lg);
+}
+/* ===== 预测标记 ===== */
+.mb-rp-predict-badge {
+  display: inline-flex;
+  align-items: center;
+  margin-left: var(--mb-s-1);
+  padding: 0 4px;
+  border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border-strong);
+  border-radius: var(--mb-radius-xs);
+  color: var(--mb-color-text-secondary);
+  font-size: var(--mb-fs-0);
+  font-weight: 500;
+  line-height: 1.4;
+  vertical-align: baseline;
+  white-space: nowrap;
+}
+
+/* 收款 / 收支视图的未来用「预算计划」，用虚线边框区分概念差异。 */
+.mb-rp-predict-badge--budget-plan {
+  border-style: dashed;
+}
+
+
+/* 区间状态：已发生 / 混合 / 全未来；不靠颜色，文字直读。 */
+.mb-rp-predict-note {
+  margin: 0;
+  color: var(--mb-color-text-tertiary);
+  font-size: var(--mb-fs-0);
+  line-height: 1.45;
+}

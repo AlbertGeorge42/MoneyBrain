@@ -23,6 +23,12 @@
   min-height: var(--mb-btn-h-lg);
 }
 
+/* 移动端输入框统一 44px 触控高度：视觉高度不变，只抬高命中区。
+   归 Shared 管，各 feature 不再各自覆盖 .mb-shared-input。 */
+[data-device='mobile'] .mb-shared-input {
+  min-height: var(--mb-touch);
+}
+
 /* select：隐藏原生箭头，由布局容器提供图标。 */
 .mb-shared-input--select {
   appearance: none;

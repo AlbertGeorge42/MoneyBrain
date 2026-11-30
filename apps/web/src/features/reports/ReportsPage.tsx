@@ -69,7 +69,12 @@ import { CashView } from './CashView'
 import { InvestView } from './InvestView'
 import { DrillDrawer } from './DrillDrawer'
 import { useDrillTransactions } from './useDrillTransactions'
-import './reports.css'
+import './reports-page.css'
+import './report-table.css'
+import './report-charts.css'
+import './cash-sankey.css'
+import './report-drill.css'
+import './report-shared.css'
 
 /** 推演窗口：资产负债看时点，收支 / 现金流看期间；桶边界由后端计算。 */
 function pointWindow(point: string, today: string, gran: Granularity) {

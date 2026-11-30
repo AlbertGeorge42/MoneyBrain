@@ -1,0 +1,173 @@
+/* 报表页外壳：页面根、页头、视图切换、时间条、设置按钮与区间状态。
+   页面级移动端覆盖集中在此，组件样式见各自 CSS。 */
+
+
+@import '../shared/periodBar.css';
+
+.mb-rp-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mb-s-4);
+  color: var(--mb-color-text-primary);
+}
+
+/* ===== 页头 / 视图切换 ===== */
+
+.mb-rp-page-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mb-s-4);
+  /* 窄桌面（768 起）放不下「标题 + 摘要 + 切换 + 设置」时整体换行，
+     不允许挤压标题；断点策略与 820 栅格不动。 */
+  flex-wrap: wrap;
+  row-gap: var(--mb-s-2);
+  min-height: var(--mb-s-7);
+}
+
+.mb-rp-page-copy {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--mb-s-3);
+}
+
+/* 页级动作（视图切换 + 设置）固定在页头右缘，不再占用控件行。 */
+.mb-rp-head-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--mb-s-3);
+  margin-left: auto;
+}
+
+.mb-rp-page-title {
+  margin: 0;
+  font-family: var(--mb-font-display);
+  font-size: var(--mb-fs-4);
+  font-weight: 600;
+  line-height: var(--mb-lh-tight);
+  letter-spacing: -0.01em;
+}
+
+/* 页签 / 分段的基础视觉与焦点态见 shared/segmented.css（单一实现）。 */
+/* ===== 时间条 ===== */
+
+.mb-rp-timebar {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--mb-s-2);
+}
+
+.mb-rp-time-main {
+  display: flex;
+  align-items: center;
+  gap: var(--mb-control-gap);
+  /* 桌面固定单行：空间不足时只收缩统计范围标记，不换行、不改变控件行高度。 */
+  flex-wrap: nowrap;
+}
+
+/* 时间条外壳与预算月份条同源，见 shared/periodBar.css（44px 高、10px 圆角）。 */
+
+.mb-rp-settings-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: var(--mb-btn-h-sm);
+  padding: 0 12px;
+  border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border);
+  border-radius: var(--mb-radius-sm);
+  background: var(--mb-color-surface-raised);
+  color: var(--mb-color-text-secondary);
+  font-family: var(--mb-font-ui);
+  font-size: var(--mb-fs-1);
+  cursor: pointer;
+}
+
+.mb-rp-settings-btn:hover {
+  background: var(--mb-color-surface-hover);
+  color: var(--mb-color-text-primary);
+}
+
+/* 移动端页头只放图标：触控目标够大，视觉不与页签抢注意力。 */
+.mb-rp-settings-btn--icon {
+  flex: none;
+  width: var(--mb-touch);
+  height: var(--mb-touch);
+  padding: 0;
+  justify-content: center;
+}
+.mb-rp-page[data-device='mobile'] {
+  gap: var(--mb-s-4);
+}
+
+.mb-rp-page[data-device='mobile'] .mb-rp-mobile-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mb-s-2);
+}
+
+/* 页签 + 设置图标同一行：页签可横向滚动，设置固定在右侧。 */
+.mb-rp-mobile-head-row {
+  display: flex;
+  align-items: center;
+  gap: var(--mb-s-2);
+}
+
+/* 报表移动页头页签占满一行；基础视觉与触控高度由 shared/segmented.css 统一提供。 */
+.mb-rp-page[data-device='mobile'] .mb-shared-seg.is-mobile {
+  width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.mb-rp-page[data-device='mobile'] .mb-shared-seg.is-mobile::-webkit-scrollbar {
+  display: none;
+}
+
+.mb-rp-page[data-device='mobile'] .mb-rp-time-main {
+  gap: var(--mb-control-gap);
+  flex-wrap: wrap;
+}
+
+/* 时间粒度独占一行（原双重选择器笔误已修正）；等宽与触控高度走 Segmented 的 fillMobile。 */
+.mb-rp-page[data-device='mobile'] .mb-rp-gran {
+  order: 3;
+  width: 100%;
+}
+
+/* 移动端触控规则归各自组件：空态按钮见 shared/emptyState.css，
+   输入框见 shared/input.css；页头设置按钮已是 44×44，表格折叠按钮
+   用 28px 视觉 + 伪元素 44px 命中区，都不需要也不能被统一放大。 */
+.mb-rp-range-state {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 6px;
+  border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border-strong);
+  border-radius: var(--mb-radius-xs);
+  color: var(--mb-color-text-secondary);
+  font-size: var(--mb-fs-0);
+  line-height: 1.6;
+  white-space: nowrap;
+}
+
+.mb-rp-range-state--mixed,
+.mb-rp-range-state--future {
+  border-style: dashed;
+}
+
+/* 统计范围回显：与区间状态同尺寸的静态标记，只占本行剩余空间，不改变行高。 */
+.mb-rp-scope-tag {
+  display: inline-block;
+  flex: 0 1 auto;
+  min-width: 0;
+  padding: 0 6px;
+  border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-accent);
+  border-radius: var(--mb-radius-xs);
+  color: var(--mb-color-accent);
+  font-size: var(--mb-fs-0);
+  line-height: 1.6;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

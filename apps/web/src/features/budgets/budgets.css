@@ -505,7 +505,7 @@
   grid-template-columns: 1fr;
 }
 
-.mb-bg-page[data-device='mobile'] .mb-shared-input,
+/* 危险操作链接是业务控件，移动端保留 44px 命中区（输入框已由 shared/input.css 统一）。 */
 .mb-bg-page[data-device='mobile'] .mb-bg-danger-link {
   min-height: var(--mb-touch);
 }

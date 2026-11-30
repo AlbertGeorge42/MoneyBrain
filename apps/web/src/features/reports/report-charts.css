@@ -1,0 +1,231 @@
+/* 报表图表（charts.tsx）：走势 / 柱状 / 构成环 / 资产分布条与进度条。 */
+
+
+/* ===== 进度条 ===== */
+
+progress.mb-rp-progress,
+progress.mb-rp-flow-progress {
+  appearance: none;
+  -webkit-appearance: none;
+  display: block;
+  width: 100%;
+  height: 6px;
+  border: 0;
+  border-radius: var(--mb-radius-pill);
+  background: var(--mb-color-surface-sunken);
+  overflow: hidden;
+}
+
+progress::-webkit-progress-bar {
+  background: var(--mb-color-surface-sunken);
+  border-radius: var(--mb-radius-pill);
+}
+
+progress::-webkit-progress-value {
+  border-radius: var(--mb-radius-pill);
+  background: var(--mb-color-accent);
+}
+
+progress::-moz-progress-bar {
+  border-radius: var(--mb-radius-pill);
+  background: var(--mb-color-accent);
+}
+
+progress.mb-rp-progress--income::-webkit-progress-value,
+progress.mb-rp-flow-progress--in::-webkit-progress-value {
+  background: var(--mb-color-income);
+}
+
+progress.mb-rp-progress--expense::-webkit-progress-value,
+progress.mb-rp-flow-progress--out::-webkit-progress-value {
+  background: var(--mb-color-expense-display);
+}
+
+progress.mb-rp-progress--income::-moz-progress-bar,
+progress.mb-rp-flow-progress--in::-moz-progress-bar {
+  background: var(--mb-color-income);
+}
+
+progress.mb-rp-progress--expense::-moz-progress-bar,
+progress.mb-rp-flow-progress--out::-moz-progress-bar {
+  background: var(--mb-color-expense-display);
+}
+
+/* ===== 图表 ===== */
+
+.mb-rp-chart-grid {
+  display: grid;
+  /* 图表区固定上下堆叠：走势图在上、构成图在下；双环获得整行宽度，标题与合计不再被挤。 */
+  grid-template-columns: 1fr;
+  gap: var(--mb-s-4);
+  align-items: stretch;
+}
+
+.mb-rp-chart-scroll {
+  display: flex;
+  gap: var(--mb-s-3);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  /* 与其它页共用 26px 页面内距：不再负 margin 出血，首卡落在同一左基线。 */
+  scrollbar-width: none;
+}
+
+.mb-rp-chart-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.mb-rp-chart-scroll .mb-rp-chart-card {
+  /* 末端留出下一张卡的预览：100% 卡宽 + 卡间距会把第二张卡整个挡在右缘外。 */
+  flex: 0 0 calc(100% - var(--mb-s-7));
+  scroll-snap-align: start;
+}
+
+.mb-rp-chart-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.mb-rp-chart-body {
+  width: 100%;
+}
+
+.mb-rp-chart-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.mb-rp-chart-svg text {
+  font-family: var(--mb-font-num);
+  font-size: var(--mb-fs-0);
+  fill: var(--mb-color-chart-axis);
+  font-variant-numeric: tabular-nums;
+}
+
+.mb-rp-chart-grid line {
+  stroke: var(--mb-color-chart-grid);
+  stroke-width: 1;
+}
+
+.mb-rp-chart-area {
+  fill: color-mix(in srgb, var(--mb-color-accent) 12%, transparent);
+}
+
+.mb-rp-chart-line {
+  fill: none;
+  stroke: var(--mb-color-accent);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.mb-rp-chart-dot {
+  fill: var(--mb-color-accent);
+  opacity: 0.55;
+}
+
+.mb-rp-chart-dot.is-last {
+  opacity: 1;
+}
+
+.mb-rp-chart-hit {
+  fill: transparent;
+}
+
+.mb-rp-chart-tooltip rect {
+  fill: var(--mb-color-chart-tooltip-bg);
+}
+
+.mb-rp-chart-tooltip-label {
+  fill: var(--mb-color-chart-tooltip-ink);
+  opacity: 0.7;
+}
+
+.mb-rp-chart-tooltip-value {
+  fill: var(--mb-color-chart-tooltip-ink);
+  font-family: var(--mb-font-display);
+  font-size: var(--mb-fs-1);
+  font-weight: 600;
+}
+
+.mb-rp-bar--income {
+  fill: var(--mb-color-income);
+}
+
+.mb-rp-bar--expense {
+  fill: var(--mb-color-expense-display);
+}
+
+.mb-rp-chart-axis {
+  fill: var(--mb-color-chart-axis);
+}
+
+.mb-rp-chart-legend,
+.mb-rp-flow-legend {
+  display: flex;
+  align-items: center;
+  gap: var(--mb-s-3);
+  margin-bottom: var(--mb-s-2);
+  font-size: var(--mb-fs-0);
+  color: var(--mb-color-text-tertiary);
+}
+
+.mb-rp-flow-legend {
+  justify-content: space-between;
+}
+
+.mb-rp-legend-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.mb-rp-legend-dot--income {
+  background: var(--mb-color-income);
+}
+
+.mb-rp-legend-dot--expense {
+  background: var(--mb-color-expense-display);
+}
+
+.mb-rp-chart-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--mb-s-2);
+  min-height: 168px;
+  color: var(--mb-color-text-tertiary);
+  font-size: var(--mb-fs-1);
+}
+
+.mb-rp-chart-empty-line {
+  width: 64px;
+  height: 1px;
+  background: var(--mb-color-border-strong);
+}
+/* 资产分布 */
+
+.mb-rp-allocation {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mb-s-2);
+}
+
+.mb-rp-allocation-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.mb-rp-page[data-device='mobile'] .mb-rp-chart-grid,
+.mb-rp-page[data-device='mobile'] .mb-rp-cols,
+.mb-rp-page[data-device='mobile'] .mb-rp-compare {
+  grid-template-columns: 1fr;
+  gap: var(--mb-s-3);
+}
+
+.mb-rp-page[data-device='mobile'] .mb-rp-chart-svg text {
+  font-size: var(--mb-fs-1);
+}

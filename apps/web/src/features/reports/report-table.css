@@ -1,0 +1,426 @@
+/* 报表指标条与明细表（ReportTable / ReportTablePair）。
+   指标条四视图共用，表格行态、列宽、折叠与移动端一屏内列宽归一处。 */
+
+
+/* ===== 指标条 ===== */
+
+.mb-rp-metrics {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 1fr 1fr;
+  border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border);
+  border-radius: var(--mb-radius-md);
+  background: var(--mb-color-surface-raised);
+  box-shadow: var(--mb-sh-1);
+  overflow: hidden;
+}
+
+.mb-rp-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: var(--mb-s-3) var(--mb-s-4);
+}
+
+.mb-rp-metric + .mb-rp-metric {
+  border-left: 1px solid var(--mb-color-border);
+}
+
+.mb-rp-metric-label {
+  font-size: var(--mb-fs-1);
+  color: var(--mb-color-text-secondary);
+}
+
+/* 回补标记：紧贴已有元素的极短口径角标，tertiary 小字、不占新增行 */
+.mb-rp-metric-hint {
+  margin-left: var(--mb-s-2);
+  color: var(--mb-color-text-tertiary);
+  font-size: var(--mb-fs-0);
+  font-weight: 400;
+}
+
+.mb-rp-col-hint {
+  margin-left: var(--mb-s-1);
+  color: var(--mb-color-text-tertiary);
+  font-weight: 400;
+}
+
+.mb-rp-row-hint {
+  flex: none;
+  margin-left: var(--mb-s-2);
+  color: var(--mb-color-text-tertiary);
+  font-size: var(--mb-fs-0);
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.mb-rp-metric-value {
+  font-family: var(--mb-font-num);
+  font-size: var(--mb-fs-3);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.mb-rp-metric.is-main .mb-rp-metric-value {
+  font-family: var(--mb-font-display);
+  font-size: var(--mb-fs-5);
+  letter-spacing: -0.01em;
+}
+/* 820 主栏 528px：1.6fr 主格内容宽 151px，而 28px 的 +¥11,124.90 实宽 172px，
+   16px 内距吃掉差额后仍有 5.4px 压过 1px 分隔线。窄桌面改为金额独占一行，不截断、不换行、不缩字号。 */
+@media (min-width: 768px) and (max-width: 900px) {
+  .mb-rp-metrics {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .mb-rp-metrics .mb-rp-metric.is-main {
+    grid-column: 1 / -1;
+    border-bottom: 1px solid var(--mb-color-border);
+  }
+  .mb-rp-metrics .mb-rp-metric.is-main + .mb-rp-metric {
+    border-left: 0;
+  }
+}
+
+/* ===== 卡片 / 标题 ===== */
+
+.mb-rp-sec-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--mb-s-2);
+  margin-bottom: var(--mb-s-3);
+}
+
+.mb-rp-sec-desc {
+  margin: 2px 0 0;
+  font-size: var(--mb-fs-0);
+  color: var(--mb-color-text-tertiary);
+  /* 左右双表的表头必须等高，否则合计行会错开；长说明一律单行截断。 */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 左右双表：两卡等高，行数由 ReportTablePair 统一补齐，tfoot 合计行严格同 y。 */
+.mb-rp-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--mb-s-4);
+  align-items: stretch;
+}
+
+/* 表头固定高度：一侧的说明缺席 / 截断时，另一侧的表头不能把它往下推。 */
+.mb-rp-cols > .mb-rp-table-card > .mb-rp-sec-head {
+  min-height: 40px;
+}
+
+/* ===== 表格 ===== */
+
+.mb-rp-table-wrap {
+  overflow-x: auto;
+}
+
+.mb-rp-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: var(--mb-fs-1);
+}
+
+.mb-rp-table th {
+  height: 32px;
+  padding: 0 var(--mb-s-2);
+  border-bottom: 1px solid var(--mb-color-border);
+  color: var(--mb-color-text-tertiary);
+  font-size: var(--mb-fs-0);
+  font-weight: 500;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.mb-rp-table th.is-num,
+.mb-rp-table td.is-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 所有数据行（含折叠行 / 补齐行 / 空态行）固定同一高度。
+   折叠按钮是 28px，若保留上下 padding 会把该行撑成 37px，
+   与补齐行的 29px 不一致：两表折叠行数不同，合计行就会错开。 */
+.mb-rp-table tbody tr {
+  height: var(--mb-tbl-row-h);
+}
+
+.mb-rp-table td {
+  height: var(--mb-tbl-row-h);
+  padding: 0 var(--mb-s-2);
+  border-bottom: 1px solid color-mix(in srgb, var(--mb-color-border) 70%, transparent);
+  line-height: var(--mb-tbl-row-h);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  /* 单一规则：文本列左对齐，金额列由 .is-num 右对齐。 */
+  text-align: left;
+}
+
+.mb-rp-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* 子级文本 = 一级文本起点 + 16px；一级文本起点含固定折叠槽（见 .mb-rp-fold-space）。 */
+.mb-rp-table tr.is-child td:first-child {
+  padding-left: calc(var(--mb-s-2) + 22px + 2px + var(--mb-s-4));
+  color: var(--mb-color-text-secondary);
+}
+
+/* 账户行 = 一级 / 二级文本起点 + 16px 再缩进一级。 */
+.mb-rp-table tr.is-child-2 td:first-child {
+  padding-left: calc(var(--mb-s-2) + 22px + 2px + var(--mb-s-4) + 16px);
+  color: var(--mb-color-text-tertiary);
+}
+
+/* 可折叠表：表头与合计行跳过折叠槽，和一级行文本同一起点。 */
+.mb-rp-table.is-foldable th:first-child,
+.mb-rp-table.is-foldable tfoot td:first-child {
+  padding-left: calc(var(--mb-s-2) + 22px + 2px);
+}
+
+.mb-rp-table tr.is-interactive {
+  cursor: pointer;
+}
+
+.mb-rp-table tr.is-interactive:hover td {
+  background: var(--mb-color-surface-hover);
+}
+
+.mb-rp-table tr[data-tone='income'] td:last-child {
+  color: var(--mb-color-income);
+}
+
+.mb-rp-table tr[data-tone='expense'] td:last-child {
+  color: var(--mb-color-expense-display);
+}
+
+.mb-rp-table tr[data-tone='transfer'] td:last-child {
+  color: var(--mb-color-transfer);
+}
+
+.mb-rp-table tr.is-pad td {
+  border-bottom: 0;
+  height: var(--mb-tbl-row-h);
+}
+
+/* 空态行与普通行同高，左右双表才能按同一行数补齐到合计行。 */
+.mb-rp-table-empty {
+  text-align: center;
+  color: var(--mb-color-text-tertiary);
+}
+
+.mb-rp-table tfoot tr.is-total td {
+  height: var(--mb-tbl-row-h);
+  border-top: 1px solid var(--mb-color-border-strong);
+  border-bottom: 0;
+  background: var(--mb-color-surface-sunken);
+  font-weight: 600;
+}
+
+.mb-rp-row-first {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+
+/* 折叠按钮的 44 × 44 热区要越过单元格边界，裁切改由内层文本自己处理 */
+.mb-rp-table td:has(> .mb-rp-row-first) {
+  overflow: visible;
+}
+
+.mb-rp-row-first-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* .mb-shared-btn.mb-rp-fold 双类名提高特异性，压过共享 Button 基类的
+   padding / min-height，避免其注入顺序变化后把 28px 折叠按钮撑成 38px。 */
+.mb-shared-btn.mb-rp-fold {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--mb-btn-h-xs);
+  height: var(--mb-btn-h-xs);
+  padding: 0;
+  min-height: 0;
+  border: 0;
+  border-radius: var(--mb-radius-sm);
+  background: transparent;
+  color: var(--mb-color-text-tertiary);
+  cursor: pointer;
+}
+
+.mb-rp-fold:hover {
+  background: var(--mb-color-surface-hover);
+  color: var(--mb-color-text-primary);
+}
+
+/* 无折叠按钮的一级行用等宽占位，保证同表内所有一级文本左缘一致。 */
+.mb-rp-fold-space {
+  flex: none;
+  width: var(--mb-btn-h-xs);
+  height: var(--mb-btn-h-xs);
+}
+
+.mb-rp-fold::after {
+  content: '';
+  position: absolute;
+  /* 28 × 28 的可视按钮向右 / 上 / 下外扩成 44 × 44 热区；左侧贴住滚动容器不再外扩 */
+  inset: -8px -16px -8px 0;
+}
+
+.mb-rp-table-note {
+  margin: var(--mb-s-2) 0 0;
+  font-size: var(--mb-fs-0);
+  color: var(--mb-color-text-tertiary);
+}
+
+/* 固定列宽：按列数分档，不写硬编码 px */
+.mb-rp-table--c2 col:nth-child(1) { width: 66%; }
+.mb-rp-table--c2 col:nth-child(2) { width: 34%; }
+/* 金额列按 1024 卡片宽度也 ≥100px 分配，保证 ¥139,506.75 不被省略号截断。 */
+.mb-rp-table--c3 col:nth-child(1) { width: 34%; }
+.mb-rp-table--c3 col:nth-child(2) { width: 32%; }
+.mb-rp-table--c3 col:nth-child(3) { width: 34%; }
+.mb-rp-table--c4 col:nth-child(1) { width: 32%; }
+.mb-rp-table--c4 col:nth-child(2) { width: 13%; }
+.mb-rp-table--c4 col:nth-child(3) { width: 33%; }
+.mb-rp-table--c4 col:nth-child(4) { width: 22%; }
+.mb-rp-table--c6 { font-size: var(--mb-fs-0); }
+.mb-rp-table--c6 col:nth-child(1) { width: 28%; }
+.mb-rp-table--c6 col:nth-child(2) { width: 14%; }
+.mb-rp-table--c6 col:nth-child(3) { width: 14%; }
+.mb-rp-table--c6 col:nth-child(4) { width: 14%; }
+.mb-rp-table--c6 col:nth-child(5) { width: 14%; }
+.mb-rp-table--c6 col:nth-child(6) { width: 16%; }
+
+/* 投资持仓列宽（双端共用的基准分档） */
+.mb-rp-table--c5 col:nth-child(1) { width: 28%; }
+.mb-rp-table--c5 col:nth-child(2),
+.mb-rp-table--c5 col:nth-child(3),
+.mb-rp-table--c5 col:nth-child(4),
+.mb-rp-table--c5 col:nth-child(5) { width: 18%; }
+
+/* 移动端表格：所有列一屏内显示，不横滑、不吸顶。 */
+.mb-rp-table-card[data-device='mobile'] .mb-rp-table {
+  font-size: var(--mb-fs-0);
+}
+
+/* 移动端数据行与合计行必须严格等高：显式压掉可能从 shared 组件继承来的
+   min-height（触控目标规则），不让任何一行被撑高。 */
+.mb-rp-table-card[data-device='mobile'] .mb-rp-table tbody tr,
+.mb-rp-table-card[data-device='mobile'] .mb-rp-table tbody td,
+.mb-rp-table-card[data-device='mobile'] .mb-rp-table tfoot tr.is-total td {
+  min-height: 0;
+  height: var(--mb-tbl-row-h);
+  line-height: var(--mb-tbl-row-h);
+}
+
+.mb-rp-table-card[data-device='mobile'] .mb-rp-table th,
+.mb-rp-table-card[data-device='mobile'] .mb-rp-table td {
+  padding-left: var(--mb-s-1);
+  padding-right: var(--mb-s-1);
+}
+
+/* 缩进层级沿用 PC：表头/合计与一级行同起点，子级与账户级各再进 16px；只把 8px 内距收到 4px。 */
+.mb-rp-table-card[data-device='mobile'] .mb-rp-table.is-foldable th:first-child,
+.mb-rp-table-card[data-device='mobile'] .mb-rp-table.is-foldable tfoot td:first-child {
+  padding-left: calc(var(--mb-s-1) + 22px + 2px);
+}
+
+.mb-rp-table-card[data-device='mobile'] .mb-rp-table tr.is-child td:first-child {
+  padding-left: calc(var(--mb-s-1) + 22px + 2px + 16px);
+}
+
+.mb-rp-table-card[data-device='mobile'] .mb-rp-table tr.is-child-2 td:first-child {
+  padding-left: calc(var(--mb-s-1) + 22px + 2px + 16px + 16px);
+}
+
+/* 移动端列宽重排：金额 / 占比给足，长名称由单元格自己省略。 */
+.mb-rp-table-card[data-device='mobile'] .mb-rp-table--c3 col:nth-child(1) { width: 33%; }
+.mb-rp-table-card[data-device='mobile'] .mb-rp-table--c3 col:nth-child(2) { width: 31%; }
+.mb-rp-table-card[data-device='mobile'] .mb-rp-table--c3 col:nth-child(3) { width: 36%; }
+
+.mb-rp-table-card[data-device='mobile'] .mb-rp-table--c4 col:nth-child(1) { width: 34%; }
+.mb-rp-table-card[data-device='mobile'] .mb-rp-table--c4 col:nth-child(2) { width: 13%; }
+.mb-rp-table-card[data-device='mobile'] .mb-rp-table--c4 col:nth-child(3) { width: 33%; }
+.mb-rp-table-card[data-device='mobile'] .mb-rp-table--c4 col:nth-child(4) { width: 20%; }
+
+.mb-rp-table-card[data-device='mobile'] .mb-rp-table--c5 col:nth-child(1) { width: 22%; }
+.mb-rp-table-card[data-device='mobile'] .mb-rp-table--c5 col:nth-child(2) { width: 22%; }
+.mb-rp-table-card[data-device='mobile'] .mb-rp-table--c5 col:nth-child(3) { width: 20%; }
+.mb-rp-table-card[data-device='mobile'] .mb-rp-table--c5 col:nth-child(4) { width: 20%; }
+.mb-rp-table-card[data-device='mobile'] .mb-rp-table--c5 col:nth-child(5) { width: 16%; }
+.mb-rp-page[data-device='mobile'] .mb-rp-metrics {
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+}
+
+/* 折叠成 2×2 指标：每格 43px（4 上下内距 + 标签 12/1.2 + 数值 14/1.2），
+   加 8px 行距后合计 94px，把首屏让给图表。 */
+.mb-rp-page[data-device='mobile'] .mb-rp-metric {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+  box-sizing: border-box;
+  min-height: 43px;
+  padding: var(--mb-s-1) var(--mb-s-3);
+  border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border);
+  border-radius: var(--mb-radius-md);
+  background: var(--mb-color-surface-raised);
+  box-shadow: var(--mb-sh-1);
+}
+
+.mb-rp-page[data-device='mobile'] .mb-rp-metric-label {
+  font-size: var(--mb-fs-0);
+  line-height: var(--mb-lh-tight);
+  white-space: nowrap;
+}
+
+.mb-rp-page[data-device='mobile'] .mb-rp-metric-hint {
+  display: none;
+}
+
+.mb-rp-page[data-device='mobile'] .mb-rp-metric.is-main {
+  grid-column: auto;
+}
+
+.mb-rp-page[data-device='mobile'] .mb-rp-metric-value {
+  font-size: var(--mb-fs-2);
+  line-height: var(--mb-lh-tight);
+  white-space: nowrap;
+}
+
+/* 卡片内距由 shared/card.css 的移动端统一规则负责（16px）。 */
+.mb-rp-metric-split {
+  color: var(--mb-color-text-tertiary);
+  font-family: var(--mb-font-num);
+  font-size: var(--mb-fs-0);
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.mb-rp-page[data-device='mobile'] .mb-rp-metric-split {
+  white-space: normal;
+  font-size: 10px;
+}

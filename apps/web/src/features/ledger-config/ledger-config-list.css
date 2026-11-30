@@ -1,0 +1,371 @@
+/* 账本配置行原语（ledger-config-list）：账户/收支/现金流三类配置的列表行、折叠、拖拽、图标与行尾菜单。
+   设置页的显示/回收站与报表设置抽屉复用同一套行模板。 */
+
+
+/* ===== 工具栏：Tabs + 新增 ===== */
+
+.mb-set-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mb-s-3);
+  flex-wrap: wrap;
+}
+
+/* 设置页页签已统一到 shared/segmented.css（Tabs）；此处只保留布局外壳。 */
+/* 设置页与报表设置抽屉共用的内容外壳：宿主只换壳，不换行与触控口径。 */
+.mb-set-config {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mb-s-4);
+  min-width: 0;
+}
+
+.mb-set-list {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border);
+  border-radius: var(--mb-radius-sm);
+  background: var(--mb-color-surface-raised);
+  overflow: visible;
+}
+
+.mb-set-group {
+  display: flex;
+  flex-direction: column;
+}
+
+/* 拖拽期间禁止同时改展开状态或打开行菜单；拖拽手柄本身仍可交互。 */
+.mb-set-list.is-dragging .mb-set-fold,
+.mb-set-list.is-dragging .mb-set-more {
+  pointer-events: none;
+}
+
+.mb-set-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--mb-s-2);
+  min-height: var(--mb-btn-h-lg);
+  padding: 0 var(--mb-s-3);
+  border-bottom: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border);
+}
+
+.mb-set-list > .mb-set-group:last-child > .mb-set-row:last-child {
+  border-bottom: 0;
+}
+
+/* 层级只靠字重区分：一级 600、二级 400，颜色与行高全层级同一套。 */
+.mb-set-row:not(.is-child) .mb-set-name {
+  font-weight: 600;
+}
+
+.mb-set-row.is-child .mb-set-name {
+  font-weight: 400;
+}
+
+.mb-set-fold {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  /* padding 必须清零：shared Button 基类带左右内距，固定宽度下会把 SVG 挤成一条线（显示为点）。 */
+  padding: 0;
+  width: var(--mb-btn-h-xs);
+  height: var(--mb-btn-h-xs);
+  min-height: 0;
+  margin-left: calc(var(--mb-s-2) * -1);
+  border: 0;
+  border-radius: var(--mb-radius-sm);
+  background: transparent;
+  color: var(--mb-color-text-tertiary);
+  cursor: pointer;
+}
+
+.mb-set-fold:hover {
+  color: var(--mb-color-text-primary);
+}
+
+.mb-set-fold:focus-visible {
+  outline: calc(var(--mb-border-width) * 2) var(--mb-border-style) var(--mb-color-focus);
+  outline-offset: calc(var(--mb-border-width));
+}
+
+/* 占位与折叠按钮同宽，保证有 / 无子类别的行图标严格对齐。 */
+.mb-set-child-space {
+  flex: none;
+  width: var(--mb-btn-h-xs);
+  margin-left: calc(var(--mb-s-2) * -1);
+}
+
+/* 一 / 二级图标对齐：占位与折叠位同宽，子级不额外缩进；层级只靠字重。 */
+:is(.mb-set-page, .mb-set-config) .mb-set-row.is-child {
+  padding-left: var(--mb-s-3);
+}
+
+.mb-set-drag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--mb-radius-sm);
+  color: var(--mb-color-text-secondary);
+  cursor: grab;
+  touch-action: none;
+}
+
+.mb-set-drag:hover {
+  background: var(--mb-color-surface-hover);
+  color: var(--mb-color-text-primary);
+}
+
+.mb-set-drag:active {
+  cursor: grabbing;
+}
+
+.mb-set-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--mb-radius-xs);
+  background: var(--mb-color-surface-sunken);
+  color: var(--mb-color-text-secondary);
+}
+
+/* 已设置图标时让图标铺满原占位块；未设置仍显示原 24×24 Tag 占位。 */
+.mb-set-icon > .mb-shared-icon {
+  width: 100%;
+  height: 100%;
+  border-radius: var(--mb-radius-xs);
+}
+
+/* 现金流固定分组图标：活动用固定活动色，资产标记用稳定类别色。
+   与 Sankey / 图例 / 报表环图同一批 token，颜色语义跨页一致。 */
+.mb-set-icon.mb-tone-activity-operating { background: var(--mb-color-activity-operating-bg); color: var(--mb-color-activity-operating); }
+.mb-set-icon.mb-tone-activity-investing { background: var(--mb-color-activity-investing-bg); color: var(--mb-color-activity-investing); }
+.mb-set-icon.mb-tone-activity-financing { background: var(--mb-color-activity-financing-bg); color: var(--mb-color-activity-financing); }
+.mb-set-icon.mb-tone-asset-cash { background: var(--mb-color-asset-cash-bg); color: var(--mb-color-asset-cash); }
+.mb-set-icon.mb-tone-asset-investment { background: var(--mb-color-asset-investment-bg); color: var(--mb-color-asset-investment); }
+.mb-set-icon.mb-tone-asset-other { background: var(--mb-color-asset-other-bg); color: var(--mb-color-asset-other); }
+.mb-set-icon.mb-tone-series-1 { background: color-mix(in srgb, var(--mb-chart-series-1) 14%, var(--mb-color-surface-raised)); color: var(--mb-chart-series-1); }
+.mb-set-icon.mb-tone-series-2 { background: color-mix(in srgb, var(--mb-chart-series-2) 14%, var(--mb-color-surface-raised)); color: var(--mb-chart-series-2); }
+.mb-set-icon.mb-tone-series-3 { background: color-mix(in srgb, var(--mb-chart-series-3) 14%, var(--mb-color-surface-raised)); color: var(--mb-chart-series-3); }
+.mb-set-icon.mb-tone-series-4 { background: color-mix(in srgb, var(--mb-chart-series-4) 14%, var(--mb-color-surface-raised)); color: var(--mb-chart-series-4); }
+.mb-set-icon.mb-tone-series-5 { background: color-mix(in srgb, var(--mb-chart-series-5) 14%, var(--mb-color-surface-raised)); color: var(--mb-chart-series-5); }
+.mb-set-icon.mb-tone-series-6 { background: color-mix(in srgb, var(--mb-chart-series-6) 14%, var(--mb-color-surface-raised)); color: var(--mb-chart-series-6); }
+.mb-set-icon.mb-tone-series-7 { background: color-mix(in srgb, var(--mb-chart-series-7) 14%, var(--mb-color-surface-raised)); color: var(--mb-chart-series-7); }
+.mb-set-icon.mb-tone-series-8 { background: color-mix(in srgb, var(--mb-chart-series-8) 14%, var(--mb-color-surface-raised)); color: var(--mb-chart-series-8); }
+.mb-set-icon.mb-tone-series-9 { background: color-mix(in srgb, var(--mb-chart-series-9) 14%, var(--mb-color-surface-raised)); color: var(--mb-chart-series-9); }
+.mb-set-icon.mb-tone-series-10 { background: color-mix(in srgb, var(--mb-chart-series-10) 14%, var(--mb-color-surface-raised)); color: var(--mb-chart-series-10); }
+.mb-set-icon.mb-tone-series-11 { background: color-mix(in srgb, var(--mb-chart-series-11) 14%, var(--mb-color-surface-raised)); color: var(--mb-chart-series-11); }
+.mb-set-icon.mb-tone-series-12 { background: color-mix(in srgb, var(--mb-chart-series-12) 14%, var(--mb-color-surface-raised)); color: var(--mb-chart-series-12); }
+.mb-set-icon.mb-tone-series-13 { background: color-mix(in srgb, var(--mb-chart-series-13) 14%, var(--mb-color-surface-raised)); color: var(--mb-chart-series-13); }
+.mb-set-icon.mb-tone-series-14 { background: color-mix(in srgb, var(--mb-chart-series-14) 14%, var(--mb-color-surface-raised)); color: var(--mb-chart-series-14); }
+.mb-set-icon.mb-tone-series-15 { background: color-mix(in srgb, var(--mb-chart-series-15) 14%, var(--mb-color-surface-raised)); color: var(--mb-chart-series-15); }
+.mb-set-icon.mb-tone-series-16 { background: color-mix(in srgb, var(--mb-chart-series-16) 14%, var(--mb-color-surface-raised)); color: var(--mb-chart-series-16); }
+
+.mb-set-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: var(--mb-fs-1);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 名称优先分空间：摘要可截断，名称不先被挤成省略号。 */
+.mb-set-meta {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin-left: auto;
+  padding-left: var(--mb-s-2);
+  font-family: var(--mb-font-num);
+  font-size: var(--mb-fs-0);
+  color: var(--mb-color-text-tertiary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ===== 行尾 ⋯ 菜单 ===== */
+
+.mb-set-more-wrap {
+  position: relative;
+  flex: none;
+  /* 行尾信息移除后，菜单自己负责靠右，不再依赖 meta 的 margin-left:auto。 */
+  margin-left: auto;
+}
+
+.mb-set-more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--mb-btn-h-sm);
+  height: var(--mb-btn-h-sm);
+  /* shared Button 基类自带左右内距与 min-height，会把 32px 方块里的 SVG 挤成竖线。 */
+  padding: 0;
+  min-height: 0;
+  border: 0;
+  border-radius: var(--mb-radius-sm);
+  background: transparent;
+  color: var(--mb-color-text-tertiary);
+  cursor: pointer;
+}
+
+.mb-set-more:hover {
+  background: var(--mb-color-surface-hover);
+  color: var(--mb-color-text-primary);
+}
+
+.mb-set-more:focus-visible {
+  outline: calc(var(--mb-border-width) * 2) var(--mb-border-style) var(--mb-color-focus);
+  outline-offset: calc(var(--mb-border-width));
+}
+
+.mb-set-menu {
+  position: absolute;
+  top: calc(100% - var(--mb-s-1));
+  right: 0;
+  z-index: var(--mb-z-popover);
+  display: flex;
+  flex-direction: column;
+  min-width: 200px;
+  max-width: 260px;
+  padding: var(--mb-s-1);
+  border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border);
+  border-radius: var(--mb-radius-sm);
+  background: var(--mb-color-surface-raised);
+  box-shadow: var(--mb-sh-2);
+}
+
+.mb-set-menu-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+  min-height: var(--mb-btn-h-md);
+  padding: var(--mb-s-1) var(--mb-s-3);
+  border: 0;
+  border-radius: var(--mb-radius-sm);
+  background: transparent;
+  color: var(--mb-color-text-primary);
+  font-family: inherit;
+  font-size: var(--mb-fs-1);
+  text-align: left;
+  cursor: pointer;
+}
+
+.mb-set-menu-item:hover:not(:disabled) {
+  background: var(--mb-color-surface-hover);
+}
+
+.mb-set-menu-item--danger {
+  color: var(--mb-color-expense);
+}
+
+.mb-set-menu-item--danger:hover:not(:disabled) {
+  background: var(--mb-color-expense-bg);
+}
+
+.mb-set-menu-item:disabled {
+  color: var(--mb-color-text-tertiary);
+  cursor: not-allowed;
+}
+
+.mb-set-menu-item:focus-visible {
+  outline: calc(var(--mb-border-width) * 2) var(--mb-border-style) var(--mb-color-focus);
+  outline-offset: calc(var(--mb-border-width) * -1);
+}
+
+/* ===== 说明 / 空列表 ===== */
+.mb-set-hint {
+  margin: 0;
+  font-size: var(--mb-fs-0);
+  line-height: var(--mb-lh-body);
+  color: var(--mb-color-text-secondary);
+}
+
+.mb-set-hint--warning {
+  color: var(--mb-color-expense);
+}
+
+.mb-set-toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--mb-s-2);
+  flex-wrap: wrap;
+}
+
+.mb-set-list-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--mb-s-2);
+  padding: var(--mb-s-6) var(--mb-s-4);
+  color: var(--mb-color-text-tertiary);
+  text-align: center;
+}
+
+.mb-set-list-empty p {
+  margin: 0;
+  font-size: var(--mb-fs-1);
+  color: var(--mb-color-text-secondary);
+}
+
+.mb-set-list-empty--tall {
+  min-height: 220px;
+  border: 0;
+}
+
+.mb-set-list-empty > span {
+  max-width: 300px;
+  font-size: var(--mb-fs-0);
+  line-height: var(--mb-lh-body);
+}
+
+/* 双宿主的移动端热区覆盖：设置页与报表设置抽屉共用同一套行模板。
+   只放大真正需要独立触控的业务控件；行内文字按钮保持紧凑，尺寸由 Shared Button 自管。 */
+:is(.mb-set-page, .mb-set-config)[data-device='mobile'] .mb-set-row {
+  min-height: 56px;
+}
+
+:is(.mb-set-page, .mb-set-config)[data-device='mobile'] .mb-set-fold {
+  width: var(--mb-btn-h-lg);
+  height: var(--mb-btn-h-lg);
+  margin-left: calc(var(--mb-s-3) * -1);
+}
+
+/* 与上面的移动端折叠位同宽，保证一级 / 二级图标起点一致。 */
+:is(.mb-set-page, .mb-set-config)[data-device='mobile'] .mb-set-child-space {
+  width: var(--mb-btn-h-lg);
+  margin-left: calc(var(--mb-s-3) * -1);
+}
+
+:is(.mb-set-page, .mb-set-config)[data-device='mobile'] .mb-set-more {
+  width: var(--mb-btn-h-lg);
+  height: var(--mb-btn-h-lg);
+}
+
+:is(.mb-set-page, .mb-set-config)[data-device='mobile'] .mb-set-menu-item {
+  min-height: var(--mb-btn-h-lg);
+}
+
+/* 图标格子是独立触控目标，保留 44 命中区。 */
+:is(.mb-set-page, .mb-set-config)[data-device='mobile'] .mb-set-kind {
+  min-height: var(--mb-btn-h-lg);
+}
+
+
+
+
+
+

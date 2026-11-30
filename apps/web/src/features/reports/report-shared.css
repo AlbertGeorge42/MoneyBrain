@@ -1,0 +1,21 @@
+/* 报表边界处对 shared 原语的补充样式。
+   这些选择器作用于 shared 组件，仅因报表场景需要，集中在此便于归还。 */
+
+
+.mb-rp-settings-btn:focus-visible,
+.mb-rp-fold:focus-visible,
+.mb-rp-donut-back:focus-visible,
+.mb-rp-table tr.is-interactive:focus-visible {
+  outline: calc(var(--mb-border-width) * 2) var(--mb-border-style) var(--mb-color-focus);
+  outline-offset: var(--mb-border-width);
+}
+.mb-rp-page[data-device='mobile'] .mb-rp-sheet-head {
+  padding: var(--mb-s-3) var(--mb-s-3);
+}
+.mb-rp-config-reason {
+  margin: 0;
+  padding-left: 2px;
+  color: var(--mb-color-text-tertiary);
+  font-size: var(--mb-fs-0);
+  line-height: 1.45;
+}

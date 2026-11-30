@@ -5,6 +5,8 @@
  * AccountsSection / CategoriesSection / CashflowSection 的 props 映射，避免两边漂移。
  */
 import type { ReactNode } from 'react'
+import './ledger-config-list.css'
+import './ledger-config-editors.css'
 import type { DeviceMode } from '@/features/shared/types'
 import type { Ledger } from '@/features/overview/model'
 import { AccountsSection } from './AccountsSection'
