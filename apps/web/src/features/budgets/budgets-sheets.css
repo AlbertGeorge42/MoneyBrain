@@ -1,0 +1,304 @@
+/* ===== 详情 / 新增 ===== */
+
+/* 预算浮层的内容间距落在滚动区，body 只做容器。 */
+.mb-bg-detail .mb-overlay-scroll,
+.mb-bg-editor .mb-overlay-scroll {
+  gap: var(--mb-s-4);
+}
+
+.mb-bg-detail-amounts {
+  display: flex;
+  align-items: baseline;
+  gap: var(--mb-s-2);
+  font-family: var(--mb-font-num);
+  font-variant-numeric: tabular-nums;
+}
+
+.mb-bg-detail-used {
+  font-size: var(--mb-fs-4);
+  font-weight: 600;
+}
+
+.mb-bg-detail-divider,
+.mb-bg-detail-limit {
+  font-size: var(--mb-fs-2);
+  color: var(--mb-color-text-tertiary);
+}
+
+.mb-bg-detail-meta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--mb-s-3);
+  margin: 0;
+  padding: 0;
+}
+
+.mb-bg-detail-meta div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.mb-bg-detail-meta dt {
+  font-size: var(--mb-fs-0);
+  color: var(--mb-color-text-tertiary);
+}
+
+.mb-bg-detail-meta dd {
+  margin: 0;
+  font-size: var(--mb-fs-1);
+  color: var(--mb-color-text-primary);
+}
+
+.mb-bg-over-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mb-s-2);
+  padding: var(--mb-s-3);
+  border-radius: var(--mb-radius-sm);
+  background: var(--mb-color-expense-bg);
+}
+
+.mb-bg-over-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mb-s-2);
+}
+
+.mb-bg-detail-edit {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mb-s-2);
+}
+
+.mb-bg-detail-edit-row {
+  display: flex;
+  align-items: center;
+  gap: var(--mb-s-2);
+}
+
+/* 表单字段说明：不参与任何合计，只解释周期语义（每日 / 几号 / 天偏移）。 */
+.mb-bg-hint {
+  margin: 0;
+  font-size: var(--mb-fs-0);
+  color: var(--mb-color-text-tertiary);
+}
+
+.mb-bg-detail-note {
+  margin: 0;
+  font-size: var(--mb-fs-0);
+  color: var(--mb-color-text-secondary);
+}
+
+.mb-bg-danger-link {
+  align-self: flex-start;
+  min-height: var(--mb-control-h);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--mb-color-expense);
+  font-family: inherit;
+  font-size: var(--mb-fs-1);
+  cursor: pointer;
+}
+
+.mb-bg-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mb-s-4);
+}
+
+/* 类型 / 周期分段已统一到 shared/segmented.css；等宽由 Segmented fill 承担，
+   不同选项数自动均分，不再需要按 feature 写 grid-template-columns 与最小高度覆盖。 */
+
+.mb-bg-detail .mb-shared-btn--secondary {
+  min-height: var(--mb-control-h);
+}
+
+@media (max-width: 960px) {
+  .mb-bg-hero {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .mb-bg-ring {
+    align-self: center;
+  }
+}
+
+.mb-bg-page[data-device='mobile'] .mb-bg-page-head {
+  display: none;
+}
+
+.mb-bg-page[data-device='mobile'] .mb-bg-hero {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--mb-s-4);
+}
+
+.mb-bg-page[data-device='mobile'] .mb-bg-hero-amount {
+  font-size: var(--mb-fs-5);
+}
+
+.mb-bg-page[data-device='mobile'] .mb-bg-watch-row {
+  min-height: var(--mb-touch);
+}
+
+.mb-bg-page[data-device='mobile'] .mb-bg-row {
+  min-height: 72px;
+  padding: var(--mb-s-3) 0;
+}
+
+.mb-bg-page[data-device='mobile'] .mb-bg-detail-meta {
+  grid-template-columns: 1fr;
+}
+
+/* 危险操作链接是业务控件，移动端保留 44px 命中区（输入框已由 shared/input.css 统一）。 */
+.mb-bg-page[data-device='mobile'] .mb-bg-danger-link {
+  min-height: var(--mb-touch);
+}
+
+.mb-bg-detail .mb-bg-over-buttons .mb-shared-btn--secondary {
+  flex: 1 1 auto;
+}
+
+/* ===== 启用 / 停用 ===== */
+
+/* 停用条目保留在列表里可恢复；灰显 + 文字标签，避免只用透明度传达状态。 */
+.mb-bg-row[data-active='false'] {
+  opacity: 0.62;
+}
+
+.mb-bg-row[data-active='false']:hover {
+  opacity: 0.8;
+}
+
+.mb-bg-inactive-tag {
+  display: inline-flex;
+  align-items: center;
+  margin-left: var(--mb-s-1);
+  padding: 0 4px;
+  border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border-strong);
+  border-radius: var(--mb-radius-xs);
+  color: var(--mb-color-text-secondary);
+  font-size: var(--mb-fs-0);
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.mb-bg-active-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mb-s-3);
+  margin-top: var(--mb-s-3);
+  padding: var(--mb-s-2) 0;
+  border-top: 1px solid var(--mb-color-border);
+  border-bottom: 1px solid var(--mb-color-border);
+}
+
+.mb-bg-active-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.mb-bg-active-title {
+  font-size: var(--mb-fs-1);
+  font-weight: 600;
+}
+
+.mb-bg-active-desc {
+  color: var(--mb-color-text-tertiary);
+  font-size: var(--mb-fs-0);
+  line-height: 1.4;
+}
+
+.mb-bg-switch {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--mb-s-2);
+  min-height: var(--mb-touch);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--mb-color-text-secondary);
+  font-family: var(--mb-font-ui);
+  font-size: var(--mb-fs-0);
+  cursor: pointer;
+}
+
+.mb-bg-switch:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.mb-bg-switch-track {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: 34px;
+  height: 20px;
+  border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border-strong);
+  border-radius: var(--mb-radius-pill);
+  background: var(--mb-color-surface-sunken);
+  transition: background-color var(--mb-dur-1) var(--mb-ease), border-color var(--mb-dur-1) var(--mb-ease);
+}
+
+.mb-bg-switch-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--mb-color-text-tertiary);
+  transition: transform var(--mb-dur-1) var(--mb-ease), background-color var(--mb-dur-1) var(--mb-ease);
+}
+
+.mb-bg-switch.is-on {
+  color: var(--mb-color-accent);
+}
+
+.mb-bg-switch.is-on .mb-bg-switch-track {
+  border-color: var(--mb-color-accent);
+  background: var(--mb-color-accent-soft);
+}
+
+.mb-bg-switch.is-on .mb-bg-switch-thumb {
+  transform: translateX(14px);
+  background: var(--mb-color-accent);
+}
+
+.mb-bg-switch-state {
+  white-space: nowrap;
+}
+
+/* 预算页纯文字入口：查看未来报表（P5）。间距由内容段统一 16，不再用负 margin 顶贴。 */
+.mb-bg-future-entry {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.mb-bg-future-link {
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: var(--mb-color-text-secondary);
+  font-family: var(--mb-font-ui);
+  font-size: var(--mb-fs-1);
+  cursor: pointer;
+}
+
+.mb-bg-future-link:hover {
+  color: var(--mb-color-accent);
+  text-decoration: underline;
+}
+
+.mb-bg-future-link:focus-visible {
+  outline: 2px solid var(--mb-color-focus);
+  outline-offset: 2px;
+}

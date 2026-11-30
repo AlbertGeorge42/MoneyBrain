@@ -44,13 +44,14 @@
   border-left: calc(var(--mb-border-width) * 3) var(--mb-border-style) var(--mb-color-danger-solid);
 }
 
-/* 暗色卡片按 design-tokens §7 去掉边框；报表卡与错误面板的左侧语义边保留。 */
+/* 暗色卡片保留 1px hero-line 高光边：仅靠底色差不足以在深色卡组之间划出边界。
+   错误面板的左语义边优先于高光边，其余三边仍走高光边。 */
 [data-mantine-color-scheme='dark'] .mb-shared-card,
-[data-mantine-color-scheme='dark'] .mb-shared-coldstart {
-  border-color: transparent;
+[data-mantine-color-scheme='dark'] .mb-shared-coldstart,
+[data-mantine-color-scheme='dark'] .mb-shared-errorpanel {
+  border-color: var(--mb-color-hero-line);
 }
 
 [data-mantine-color-scheme='dark'] .mb-shared-errorpanel {
-  border-color: transparent;
   border-left-color: var(--mb-color-danger-solid);
 }

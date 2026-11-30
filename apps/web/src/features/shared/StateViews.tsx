@@ -1,6 +1,6 @@
-import { Button } from '@mantine/core'
 import { Check, FolderInput, Plus, RotateCcw, Wallet } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { Button } from './Button'
 import { Card } from './Card'
 import { readReportsVisited } from './onboardingState'
 import type { DeviceMode } from './types'
@@ -117,33 +117,24 @@ export function ColdStartGuide({
       <div className="mb-shared-coldstart-actions">
         {/* 只给当前步一个主动作：下一步该做什么，这里就是什么。 */}
         {current?.id === 'account' && (
-          <Button className="mb-shared-btn--primary" leftSection={<Plus size={16} />} onClick={onCreateAccount}>
-            创建账户
+          <Button variant="primary" onClick={onCreateAccount}>
+            <Plus size={16} /> 创建账户
           </Button>
         )}
         {current?.id === 'entry' && (
-          <Button className="mb-shared-btn--primary" leftSection={<Plus size={16} />} onClick={onRecord}>
-            记一笔
+          <Button variant="primary" onClick={onRecord}>
+            <Plus size={16} /> 记一笔
           </Button>
         )}
         {current?.id === 'report' && (
-          <Button
-            className="mb-shared-btn--primary"
-            leftSection={<FolderInput size={16} />}
-            onClick={onOpenReports}
-          >
-            查看报表
+          <Button variant="primary" onClick={onOpenReports}>
+            <FolderInput size={16} /> 查看报表
           </Button>
         )}
         {/* 导入是并行的第二条路：任何一步都能用它代替手动操作。 */}
         {current?.id !== 'entry' && (
-          <Button
-            className="mb-shared-btn--secondary"
-            variant="default"
-            leftSection={<FolderInput size={16} />}
-            onClick={onImport}
-          >
-            导入账单
+          <Button variant="secondary" onClick={onImport}>
+            <FolderInput size={16} /> 导入账单
           </Button>
         )}
       </div>
@@ -160,8 +151,8 @@ export function ErrorPanel({ onRetry }: { onRetry: () => void }) {
       <h2 className="mb-shared-errorpanel-title">数据没取出来</h2>
       <p className="mb-shared-errorpanel-desc">本地数据库响应超时。你的数据没有丢失——这是展示层的问题。</p>
       <div className="mb-shared-errorpanel-actions">
-        <Button className="mb-shared-btn--primary" leftSection={<RotateCcw size={16} />} onClick={onRetry}>
-          重试
+        <Button variant="primary" onClick={onRetry}>
+          <RotateCcw size={16} /> 重试
         </Button>
       </div>
     </Card>

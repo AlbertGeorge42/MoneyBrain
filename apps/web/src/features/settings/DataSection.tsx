@@ -18,6 +18,7 @@ import type { Ledger } from '@/features/overview/model'
 import type { ImportBackupResult, ImportBatch } from '@contracts/types'
 import { ImportIssues } from './ImportSheet'
 import type { DataBusy } from './settingsData'
+import './settings-data.css'
 
 interface DataSectionProps {
   ledger: Ledger

@@ -422,5 +422,5 @@
 }
 .mb-rp-page[data-device='mobile'] .mb-rp-metric-split {
   white-space: normal;
-  font-size: 10px;
+  font-size: var(--mb-fs-0);
 }

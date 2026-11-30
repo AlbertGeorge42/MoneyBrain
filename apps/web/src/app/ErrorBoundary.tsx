@@ -1,5 +1,6 @@
 import React, { Component, type ReactNode } from 'react'
 
+import { Button } from '@/features/shared/Button'
 import { Card } from '@/features/shared/Card'
 
 interface Props {
@@ -36,13 +37,9 @@ class ErrorBoundary extends Component<Props, State> {
             <h2 className="mb-shared-errorpanel-title">页面出错了</h2>
             <p className="mb-shared-errorpanel-desc">请刷新页面重试</p>
             <div className="mb-shared-errorpanel-actions">
-              <button
-                type="button"
-                className="mb-shared-btn--primary"
-                onClick={() => window.location.reload()}
-              >
+              <Button variant="primary" onClick={() => window.location.reload()}>
                 刷新页面
-              </button>
+              </Button>
             </div>
           </Card>
         </div>

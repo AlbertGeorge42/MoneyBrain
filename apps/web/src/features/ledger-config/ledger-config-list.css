@@ -100,7 +100,7 @@
 }
 
 /* 一 / 二级图标对齐：占位与折叠位同宽，子级不额外缩进；层级只靠字重。 */
-:is(.mb-set-page, .mb-set-config) .mb-set-row.is-child {
+.mb-settings-host .mb-set-row.is-child {
   padding-left: var(--mb-s-3);
 }
 
@@ -285,18 +285,8 @@
   outline-offset: calc(var(--mb-border-width) * -1);
 }
 
-/* ===== 说明 / 空列表 ===== */
-.mb-set-hint {
-  margin: 0;
-  font-size: var(--mb-fs-0);
-  line-height: var(--mb-lh-body);
-  color: var(--mb-color-text-secondary);
-}
-
-.mb-set-hint--warning {
-  color: var(--mb-color-expense);
-}
-
+/* ===== 空列表 =====
+   .mb-set-hint / --warning 统一由 shared/settings-primitives.css 提供。 */
 .mb-set-toolbar-actions {
   display: flex;
   align-items: center;
@@ -334,33 +324,33 @@
 
 /* 双宿主的移动端热区覆盖：设置页与报表设置抽屉共用同一套行模板。
    只放大真正需要独立触控的业务控件；行内文字按钮保持紧凑，尺寸由 Shared Button 自管。 */
-:is(.mb-set-page, .mb-set-config)[data-device='mobile'] .mb-set-row {
+.mb-settings-host[data-device='mobile'] .mb-set-row {
   min-height: 56px;
 }
 
-:is(.mb-set-page, .mb-set-config)[data-device='mobile'] .mb-set-fold {
+.mb-settings-host[data-device='mobile'] .mb-set-fold {
   width: var(--mb-btn-h-lg);
   height: var(--mb-btn-h-lg);
   margin-left: calc(var(--mb-s-3) * -1);
 }
 
 /* 与上面的移动端折叠位同宽，保证一级 / 二级图标起点一致。 */
-:is(.mb-set-page, .mb-set-config)[data-device='mobile'] .mb-set-child-space {
+.mb-settings-host[data-device='mobile'] .mb-set-child-space {
   width: var(--mb-btn-h-lg);
   margin-left: calc(var(--mb-s-3) * -1);
 }
 
-:is(.mb-set-page, .mb-set-config)[data-device='mobile'] .mb-set-more {
+.mb-settings-host[data-device='mobile'] .mb-set-more {
   width: var(--mb-btn-h-lg);
   height: var(--mb-btn-h-lg);
 }
 
-:is(.mb-set-page, .mb-set-config)[data-device='mobile'] .mb-set-menu-item {
+.mb-settings-host[data-device='mobile'] .mb-set-menu-item {
   min-height: var(--mb-btn-h-lg);
 }
 
 /* 图标格子是独立触控目标，保留 44 命中区。 */
-:is(.mb-set-page, .mb-set-config)[data-device='mobile'] .mb-set-kind {
+.mb-settings-host[data-device='mobile'] .mb-set-kind {
   min-height: var(--mb-btn-h-lg);
 }
 

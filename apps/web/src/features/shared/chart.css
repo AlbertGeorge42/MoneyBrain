@@ -1,0 +1,105 @@
+/* 图表与分类图标的共享原语：从 overview.css 归位，供总览与预算页共用。 */
+
+.mb-shared-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--mb-s-3);
+}
+
+.mb-shared-sec-desc {
+  margin: var(--mb-s-1) 0 0;
+  font-size: var(--mb-fs-0);
+  color: var(--mb-color-text-tertiary);
+}
+
+
+.mb-shared-foot {
+  align-self: flex-start;
+  margin-top: auto;
+  padding-top: var(--mb-s-2);
+  border-top: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border);
+  width: 100%;
+  justify-content: space-between;
+}
+
+.mb-shared-inline {
+  margin: 0;
+  font-size: var(--mb-fs-1);
+  color: var(--mb-color-text-tertiary);
+}
+
+/* ===== 分类图标 ===== */
+
+.mb-shared-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: calc(var(--mb-s-5) - var(--mb-s-1));
+  height: calc(var(--mb-s-5) - var(--mb-s-1));
+  border-radius: var(--mb-radius-xs);
+}
+
+.mb-shared-icon--md {
+  width: var(--mb-touch);
+  height: var(--mb-touch);
+  border-radius: var(--mb-radius-sm);
+}
+
+.mb-shared-icon.mb-tone-cat-1 {
+  background: color-mix(in srgb, var(--mb-color-cat-1) 14%, var(--mb-color-surface-raised));
+  color: var(--mb-color-cat-1);
+}
+
+.mb-shared-icon.mb-tone-cat-2 {
+  background: color-mix(in srgb, var(--mb-color-cat-2) 14%, var(--mb-color-surface-raised));
+  color: var(--mb-color-cat-2);
+}
+
+.mb-shared-icon.mb-tone-cat-3 {
+  background: color-mix(in srgb, var(--mb-color-cat-3) 14%, var(--mb-color-surface-raised));
+  color: var(--mb-color-cat-3);
+}
+
+.mb-shared-icon.mb-tone-cat-4 {
+  background: color-mix(in srgb, var(--mb-color-cat-4) 14%, var(--mb-color-surface-raised));
+  color: var(--mb-color-cat-4);
+}
+
+.mb-shared-icon.mb-tone-cat-5 {
+  background: color-mix(in srgb, var(--mb-color-cat-5) 14%, var(--mb-color-surface-raised));
+  color: var(--mb-color-cat-5);
+}
+
+.mb-shared-icon.mb-tone-cat-6 {
+  background: color-mix(in srgb, var(--mb-color-cat-6) 14%, var(--mb-color-surface-raised));
+  color: var(--mb-color-cat-6);
+}
+
+/* 类别身份色（决策 A）：设置页图标与图表共用 chart-series 10 色板。
+   由 categoryTone(slot) 生成 mb-tone-series-N；同一类别跨页面同色。 */
+.mb-shared-icon.mb-tone-series-1 { background: color-mix(in srgb, var(--mb-chart-series-1) 14%, var(--mb-color-surface-raised)); color: var(--mb-chart-series-1); }
+.mb-shared-icon.mb-tone-series-2 { background: color-mix(in srgb, var(--mb-chart-series-2) 14%, var(--mb-color-surface-raised)); color: var(--mb-chart-series-2); }
+.mb-shared-icon.mb-tone-series-3 { background: color-mix(in srgb, var(--mb-chart-series-3) 14%, var(--mb-color-surface-raised)); color: var(--mb-chart-series-3); }
+.mb-shared-icon.mb-tone-series-4 { background: color-mix(in srgb, var(--mb-chart-series-4) 14%, var(--mb-color-surface-raised)); color: var(--mb-chart-series-4); }
+.mb-shared-icon.mb-tone-series-5 { background: color-mix(in srgb, var(--mb-chart-series-5) 14%, var(--mb-color-surface-raised)); color: var(--mb-chart-series-5); }
+.mb-shared-icon.mb-tone-series-6 { background: color-mix(in srgb, var(--mb-chart-series-6) 14%, var(--mb-color-surface-raised)); color: var(--mb-chart-series-6); }
+.mb-shared-icon.mb-tone-series-7 { background: color-mix(in srgb, var(--mb-chart-series-7) 14%, var(--mb-color-surface-raised)); color: var(--mb-chart-series-7); }
+.mb-shared-icon.mb-tone-series-8 { background: color-mix(in srgb, var(--mb-chart-series-8) 14%, var(--mb-color-surface-raised)); color: var(--mb-chart-series-8); }
+.mb-shared-icon.mb-tone-series-9 { background: color-mix(in srgb, var(--mb-chart-series-9) 14%, var(--mb-color-surface-raised)); color: var(--mb-chart-series-9); }
+.mb-shared-icon.mb-tone-series-10 { background: color-mix(in srgb, var(--mb-chart-series-10) 14%, var(--mb-color-surface-raised)); color: var(--mb-chart-series-10); }
+.mb-shared-icon.mb-tone-series-11 { background: color-mix(in srgb, var(--mb-chart-series-11) 14%, var(--mb-color-surface-raised)); color: var(--mb-chart-series-11); }
+.mb-shared-icon.mb-tone-series-12 { background: color-mix(in srgb, var(--mb-chart-series-12) 14%, var(--mb-color-surface-raised)); color: var(--mb-chart-series-12); }
+.mb-shared-icon.mb-tone-series-13 { background: color-mix(in srgb, var(--mb-chart-series-13) 14%, var(--mb-color-surface-raised)); color: var(--mb-chart-series-13); }
+.mb-shared-icon.mb-tone-series-14 { background: color-mix(in srgb, var(--mb-chart-series-14) 14%, var(--mb-color-surface-raised)); color: var(--mb-chart-series-14); }
+.mb-shared-icon.mb-tone-series-15 { background: color-mix(in srgb, var(--mb-chart-series-15) 14%, var(--mb-color-surface-raised)); color: var(--mb-chart-series-15); }
+.mb-shared-icon.mb-tone-series-16 { background: color-mix(in srgb, var(--mb-chart-series-16) 14%, var(--mb-color-surface-raised)); color: var(--mb-chart-series-16); }
+
+/* 流水/详情里的分类图标：颜色回答「这是什么交易行为」，用交易类型色。
+   与设置页/图表的类别身份色是不同场景，不是同一对象两套色。 */
+.mb-shared-icon.mb-tone-income { background: color-mix(in srgb, var(--mb-color-income) 14%, var(--mb-color-surface-raised)); color: var(--mb-color-income); }
+.mb-shared-icon.mb-tone-expense { background: color-mix(in srgb, var(--mb-color-expense) 14%, var(--mb-color-surface-raised)); color: var(--mb-color-expense); }
+.mb-shared-icon.mb-tone-transfer { background: color-mix(in srgb, var(--mb-color-transfer) 14%, var(--mb-color-surface-raised)); color: var(--mb-color-transfer); }
+.mb-shared-icon.mb-tone-refund { background: color-mix(in srgb, var(--mb-color-refund) 14%, var(--mb-color-surface-raised)); color: var(--mb-color-refund); }
+.mb-shared-icon.mb-tone-adjustment { background: color-mix(in srgb, var(--mb-color-adjustment) 14%, var(--mb-color-surface-raised)); color: var(--mb-color-adjustment); }

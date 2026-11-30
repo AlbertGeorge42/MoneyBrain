@@ -14,3 +14,43 @@
   font-weight: 600;
   line-height: var(--mb-lh-tight);
 }
+
+/* 页面头：跨 feature 统一（原定义在 overview.css，导致流水/预算/设置反向依赖总览 CSS）。 */
+.mb-shell-page-head {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--mb-s-3);
+  min-height: var(--mb-s-7);
+}
+
+.mb-shell-page-title {
+  margin: 0;
+  font-family: var(--mb-font-display);
+  font-size: var(--mb-fs-4);
+  font-weight: 600;
+  line-height: var(--mb-lh-tight);
+  letter-spacing: -0.01em;
+}
+
+/* Header 三层：标题 / 上下文期间 / 状态。三者都是内联文本，不靠颜色单独表达状态。 */
+.mb-shell-meta,
+.mb-shell-sub,
+.mb-shell-page-meta {
+  margin: 0;
+}
+
+.mb-shell-meta {
+  font-size: var(--mb-fs-1);
+  color: var(--mb-color-text-tertiary);
+}
+
+.mb-shell-sub {
+  font-size: var(--mb-fs-1);
+  color: var(--mb-color-text-secondary);
+}
+
+.mb-shell-page-meta {
+  font-size: var(--mb-fs-0);
+  color: var(--mb-color-text-tertiary);
+}

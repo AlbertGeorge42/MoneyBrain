@@ -14,13 +14,15 @@ import { REPORT_TABS } from './reportsShared'
 export function PageHead({
   device,
   tab,
-  sub,
+  range,
+  state,
   onTab,
   onOpenSettings,
 }: {
   device: DeviceMode
   tab: ReportTab
-  sub: string
+  range: string
+  state: string
   onTab: (next: ReportTab) => void
   onOpenSettings: () => void
 }) {
@@ -53,7 +55,8 @@ export function PageHead({
     <div className="mb-rp-page-head">
       <div className="mb-rp-page-copy">
         <h1 className="mb-rp-page-title">报表</h1>
-        <p className="mb-shell-sub">{sub}</p>
+        <span className="mb-shell-meta">{range}</span>
+        <p className="mb-shell-sub">{state}</p>
       </div>
       <div className="mb-rp-head-actions">
         <Tabs

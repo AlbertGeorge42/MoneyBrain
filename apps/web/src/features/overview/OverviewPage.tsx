@@ -110,14 +110,14 @@ function PageHead({
         : dataState === 'error'
           ? '本地账本读取失败'
           : null
-  const sub = note ? `${periodLabel} · ${note}` : periodLabel
   if (device === 'mobile') {
-    return <p className="mb-ov-page-meta">{sub}</p>
+    return <p className="mb-shell-page-meta">{note ? `${periodLabel} · ${note}` : periodLabel}</p>
   }
   return (
     <div className="mb-shell-page-head">
       <h1 className="mb-shell-page-title">总览</h1>
-      <p className="mb-shell-sub">{sub}</p>
+      <span className="mb-shell-meta">{periodLabel}</span>
+      {note && <p className="mb-shell-sub">{note}</p>}
     </div>
   )
 }

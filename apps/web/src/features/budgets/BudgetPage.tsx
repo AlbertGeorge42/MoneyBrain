@@ -33,6 +33,7 @@ import {
 } from './budgetModel'
 import type { BudgetKind, BudgetPageData, BudgetPageRow, BudgetUsageStatus } from './budgetModel'
 import './budgets.css'
+import './budgets-sheets.css'
 
 interface BudgetPageProps {
   device: DeviceMode
@@ -990,9 +991,8 @@ function BudgetPageHead({
     <div className="mb-shell-page-head mb-bg-page-head">
       <div className="mb-bg-page-copy">
         <h1 className="mb-shell-page-title">预算</h1>
-        <p className="mb-shell-sub">
-          {data.monthLabel} · {count} 个条目
-        </p>
+        <span className="mb-shell-meta">{data.monthLabel}</span>
+        <p className="mb-shell-sub">{count} 个条目</p>
       </div>
       {!empty && (
         <Button variant="primary" className="mb-bg-add" onClick={onAdd}>

@@ -1,30 +1,6 @@
-/* 账本配置编辑态（ledger-config-editors）：图标选择器、身份色板、编辑表单、单选与移动/删除抽屉。 */
+/* 账本配置编辑态（ledger-config-editors）：图标选择器、身份色板、编辑表单、单选与移动/删除抽屉。
+   .mb-set-kind 基类/选中态/焦点环统一由 shared/settings-primitives.css 提供，本文件只写编辑态差异。 */
 
-
-.mb-set-kind {
-  min-height: var(--mb-btn-h-md);
-  padding: 0 var(--mb-s-3);
-  border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border);
-  border-radius: var(--mb-radius-sm);
-  background: var(--mb-color-surface-raised);
-  color: var(--mb-color-text-secondary);
-  font-family: inherit;
-  font-size: var(--mb-fs-1);
-  cursor: pointer;
-  transition: background var(--mb-dur-1) var(--mb-ease);
-}
-
-.mb-set-kind.is-active {
-  border-color: var(--mb-color-accent);
-  background: var(--mb-color-accent-soft);
-  color: var(--mb-color-accent);
-  font-weight: 600;
-}
-
-.mb-set-kind:focus-visible {
-  outline: calc(var(--mb-border-width) * 2) var(--mb-border-style) var(--mb-color-focus);
-  outline-offset: calc(var(--mb-border-width));
-}
 /* 图标选择器：沿用 mb-set-kind 的按钮分档，只收窄内边距并保证 44×44 命中区。 */
 .mb-set-icon-grid {
   display: grid;

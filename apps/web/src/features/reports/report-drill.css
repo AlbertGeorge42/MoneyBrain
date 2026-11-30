@@ -30,19 +30,7 @@
   font-size: var(--mb-fs-1);
 }
 
-/* 资产分布 */
-
-.mb-rp-allocation {
-  display: flex;
-  flex-direction: column;
-  gap: var(--mb-s-2);
-}
-
-.mb-rp-allocation-row {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
+/* 资产分布的 .mb-rp-allocation / -row 定义在 report-charts.css，下钻面板直接复用。 */
 
 /* ===== 下钻 / 设置 / 空态 ===== */
 

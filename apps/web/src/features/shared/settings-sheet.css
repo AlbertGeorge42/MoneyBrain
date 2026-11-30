@@ -15,7 +15,7 @@
 
 /* 移动端底部抽屉按内容高度收紧：内容短时不出现大片空白，
    内容超高时再由 max-height 收口、body 内滚。 */
-:is(.mb-set-page, .mb-set-config)[data-device='mobile'] .mb-set-sheet {
+.mb-settings-host[data-device='mobile'] .mb-set-sheet {
   height: auto;
 }
 
@@ -61,12 +61,12 @@
   overflow-y: auto;
 }
 /* 移动端 Drawer 从底部弹出，圆角改到顶部之外保持一致 */
-:is(.mb-set-page, .mb-set-config)[data-device='mobile'] .mb-set-sheet-head {
+.mb-settings-host[data-device='mobile'] .mb-set-sheet-head {
   padding: var(--mb-s-3) var(--mb-s-4);
 }
 
 /* 设计预览的工具栏固定在顶部，移动端底部抽屉会盖住抽屉头部；
    预览内把抽屉高度收口到工具栏下方，保证标题与关闭可见。 */
-.mb-shell-root :is(.mb-set-page, .mb-set-config)[data-device='mobile'] .mb-set-sheet {
+.mb-shell-root .mb-settings-host[data-device='mobile'] .mb-set-sheet {
   max-height: calc(100vh - 160px);
 }

@@ -32,7 +32,7 @@ export function LedgerConfigSection({
   extra?: ReactNode
 }) {
   return (
-    <div className="mb-set-config" data-device={device}>
+    <div className="mb-set-config mb-settings-host" data-device={device}>
       {extra}
       {tab === 'accounts' ? (
         <AccountsSection

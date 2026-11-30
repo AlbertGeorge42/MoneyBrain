@@ -1,22 +1,27 @@
 /* 按钮：跨 feature 单一实现。
-   shared Button 与 Mantine Button（Modal 内）共用同一套类名。
-   统一标准：height 38px（触控 sm 覆盖见下）、padding s-3、border color-border、
-   font-ui/500；差异全部用 size / variant 表达，不再由各 feature 复制基础样式。 */
+   基类只声明一次几何与排版；变体只改四个局部视觉变量 + 各自的状态反馈。
+   尺寸档位：md=38 / sm=32；xs(28) 仅用于表格折叠等专用控件，不占通用按钮 API。 */
 
 .mb-shared-btn {
+  --btn-bg: var(--mb-color-surface-raised);
+  --btn-fg: var(--mb-color-text-primary);
+  --btn-border: var(--mb-color-border);
+  --btn-pad-x: var(--mb-s-3);
+  --btn-weight: 500;
+
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--mb-s-1);
   min-height: var(--mb-control-h);
-  padding: 0 var(--mb-s-3);
-  border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border);
+  padding: 0 var(--btn-pad-x);
+  border: var(--mb-border-width) var(--mb-border-style) var(--btn-border);
   border-radius: var(--mb-radius-sm);
-  background: var(--mb-color-surface-raised);
-  color: var(--mb-color-text-primary);
+  background: var(--btn-bg);
+  color: var(--btn-fg);
   font-family: var(--mb-font-ui);
   font-size: var(--mb-fs-1);
-  font-weight: 500;
+  font-weight: var(--btn-weight);
   white-space: nowrap;
   cursor: pointer;
   transition: background var(--mb-dur-1) var(--mb-ease),
@@ -38,39 +43,23 @@
   outline-offset: calc(var(--mb-border-width) * 2);
 }
 
-/* ---- variant: secondary（仅供 Mantine Button 等无基类的消费者）---- */
+/* ---- secondary ---- */
 .mb-shared-btn--secondary {
-  min-height: var(--mb-control-h);
-  padding: 0 var(--mb-s-4);
-  border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border);
-  border-radius: var(--mb-radius-sm);
-  background: var(--mb-color-surface-raised);
-  color: var(--mb-color-text-secondary);
-  font-family: var(--mb-font-ui);
-  font-size: var(--mb-fs-1);
-  cursor: pointer;
-  transition: background var(--mb-dur-1) var(--mb-ease), border-color var(--mb-dur-1) var(--mb-ease);
+  --btn-fg: var(--mb-color-text-secondary);
+  --btn-pad-x: var(--mb-s-4);
 }
 
 .mb-shared-btn--secondary:hover {
-  border-color: var(--mb-color-border-strong);
-  background: var(--mb-color-surface-hover);
   color: var(--mb-color-text-primary);
 }
 
-/* ---- variant: primary ---- */
+/* ---- primary ---- */
 .mb-shared-btn--primary {
-  min-height: var(--mb-control-h);
-  padding: 0 var(--mb-s-4);
-  border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-accent-fill);
-  border-radius: var(--mb-radius-sm);
-  background: var(--mb-color-accent-fill);
-  color: var(--mb-color-on-accent-fill);
-  font-family: var(--mb-font-ui);
-  font-size: var(--mb-fs-1);
-  font-weight: 600;
-  cursor: pointer;
-  transition: background var(--mb-dur-1) var(--mb-ease);
+  --btn-bg: var(--mb-color-accent-fill);
+  --btn-fg: var(--mb-color-on-accent-fill);
+  --btn-border: var(--mb-color-accent-fill);
+  --btn-pad-x: var(--mb-s-4);
+  --btn-weight: 600;
 }
 
 .mb-shared-btn--primary:hover {
@@ -82,52 +71,31 @@
   background: var(--mb-color-accent-fill-pressed);
 }
 
-/* 错误态必须让主按钮看得出不可点（Mantine 默认样式会被上面的背景覆盖）。 */
+/* 错误态必须让主按钮看得出不可点。 */
 .mb-shared-btn--primary:disabled,
-.mb-shared-btn--primary.mantine-Button-root:disabled,
-.mb-shared-btn--primary:disabled:hover,
-.mb-shared-btn--primary.mantine-Button-root:disabled:hover {
+.mb-shared-btn--primary:disabled:hover {
   border-color: transparent;
   background: var(--mb-color-surface-sunken);
   color: var(--mb-color-text-tertiary);
   cursor: not-allowed;
 }
 
-/* ---- variant: ghost ---- */
+/* ---- ghost ---- */
 .mb-shared-btn--ghost {
-  min-height: var(--mb-control-h);
-  padding: 0 var(--mb-s-3);
-  border: var(--mb-border-width) var(--mb-border-style) transparent;
-  border-radius: var(--mb-radius-sm);
-  background: transparent;
-  color: var(--mb-color-text-secondary);
-  font-family: var(--mb-font-ui);
-  font-size: var(--mb-fs-1);
-  font-weight: 500;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background var(--mb-dur-1) var(--mb-ease);
+  --btn-bg: transparent;
+  --btn-border: transparent;
+  --btn-fg: var(--mb-color-text-secondary);
 }
 
 .mb-shared-btn--ghost:hover {
-  background: var(--mb-color-surface-hover);
   color: var(--mb-color-text-primary);
 }
 
-/* ---- variant: danger / danger-solid ---- */
+/* ---- danger / danger-solid ---- */
 .mb-shared-btn--danger {
-  min-height: var(--mb-control-h);
-  padding: 0 var(--mb-s-3);
-  border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-expense);
-  border-radius: var(--mb-radius-sm);
-  background: transparent;
-  color: var(--mb-color-expense);
-  font-family: var(--mb-font-ui);
-  font-size: var(--mb-fs-1);
-  font-weight: 500;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background var(--mb-dur-1) var(--mb-ease);
+  --btn-bg: transparent;
+  --btn-border: var(--mb-color-expense);
+  --btn-fg: var(--mb-color-expense);
 }
 
 .mb-shared-btn--danger:hover,
@@ -136,64 +104,34 @@
 }
 
 .mb-shared-btn--danger.is-armed {
-  font-weight: 600;
+  --btn-weight: 600;
 }
 
 .mb-shared-btn--danger-solid {
-  min-height: var(--mb-control-h);
-  padding: 0 var(--mb-s-3);
-  border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-expense);
-  border-radius: var(--mb-radius-sm);
-  background: var(--mb-color-expense);
-  color: var(--mb-color-surface-raised);
-  font-family: var(--mb-font-ui);
-  font-size: var(--mb-fs-1);
-  font-weight: 600;
-  white-space: nowrap;
-  cursor: pointer;
+  --btn-bg: var(--mb-color-expense);
+  --btn-border: var(--mb-color-expense);
+  --btn-fg: var(--mb-color-surface-raised);
+  --btn-weight: 600;
 }
 
 .mb-shared-btn--danger-solid:hover {
   filter: brightness(0.94);
 }
 
-/* ---- variant: clear（日期面板的轻量清除） ---- */
+/* ---- clear（日期面板的轻量清除） ---- */
 .mb-shared-btn--clear {
+  --btn-bg: transparent;
+  --btn-border: transparent;
+  --btn-fg: var(--mb-color-text-tertiary);
+  --btn-pad-x: var(--mb-s-1);
   margin-right: auto;
-  padding: 0 var(--mb-s-1);
-  border: 0;
-  background: transparent;
-  color: var(--mb-color-text-tertiary);
-  font-family: var(--mb-font-ui);
-  font-size: var(--mb-fs-1);
-  cursor: pointer;
 }
 
 .mb-shared-btn--clear:hover {
   color: var(--mb-color-text-primary);
 }
 
-/* ---- variant: toggle（带 pressed 状态） ---- */
-.mb-shared-btn--toggle {
-  min-height: var(--mb-control-h);
-  padding: 0 var(--mb-s-3);
-  border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border);
-  border-radius: var(--mb-radius-sm);
-  background: var(--mb-color-surface-raised);
-  color: var(--mb-color-text-primary);
-  font-family: var(--mb-font-ui);
-  font-size: var(--mb-fs-1);
-  font-weight: 500;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background var(--mb-dur-1) var(--mb-ease), border-color var(--mb-dur-1) var(--mb-ease);
-}
-
-.mb-shared-btn--toggle:hover {
-  border-color: var(--mb-color-border-strong);
-  background: var(--mb-color-surface-hover);
-}
-
+/* ---- toggle（带 pressed 状态） ---- */
 .mb-shared-btn--toggle[aria-pressed='true'] {
   border-color: var(--mb-color-accent);
   box-shadow: inset 0 0 0 var(--mb-border-width) var(--mb-color-accent);
@@ -201,7 +139,7 @@
   font-weight: 600;
 }
 
-/* ---- variant: link / link-boxed（文字链：原 overview 链接与 set-textbtn 单一实现）---- */
+/* ---- link / link-boxed（文字链：原 overview 链接与 set-textbtn 单一实现） ---- */
 .mb-shared-link-btn {
   display: inline-flex;
   align-items: center;
@@ -247,7 +185,7 @@
   text-decoration: none;
 }
 
-/* ---- variant: text（行内文字按钮：详情/流水里的可点链接）----
+/* ---- text（行内文字按钮：详情/流水里的可点链接）----
    不占 38px 控件高度、无边框背景；继承周围字体，业务色由调用方 class 补。
    避免各 feature 用无 variant 的 Button 再逐条覆盖基类导致行高参差。 */
 .mb-shared-text-btn {
@@ -262,41 +200,9 @@
 
 /* ---- size: sm（各 variant 通用覆盖）---- */
 .mb-shared-btn--sm {
+  --btn-pad-x: var(--mb-s-2);
   min-height: var(--mb-btn-h-sm);
-  padding: 0 var(--mb-s-2);
   font-size: var(--mb-fs-0);
-}
-
-/* Mantine Button 兼容：对齐 Mantine 默认内距与字号到统一标准。 */
-.mb-shared-btn--primary.mantine-Button-root,
-.mb-shared-btn--secondary.mantine-Button-root {
-  padding: 0 var(--mb-s-4);
-  font-size: var(--mb-fs-1);
-}
-
-.mb-shared-btn--primary.mantine-Button-root {
-  background: var(--mb-color-accent-fill);
-  color: var(--mb-color-on-accent-fill);
-}
-
-.mb-shared-btn--primary.mantine-Button-root:hover {
-  background: var(--mb-color-accent-fill-hover);
-}
-
-.mb-shared-btn--primary.mantine-Button-root:active {
-  background: var(--mb-color-accent-fill-pressed);
-}
-
-.mb-shared-btn--secondary.mantine-Button-root {
-  border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border);
-  background: var(--mb-color-surface-raised);
-  color: var(--mb-color-text-secondary);
-}
-
-.mb-shared-btn--secondary.mantine-Button-root:hover {
-  border-color: var(--mb-color-border-strong);
-  background: var(--mb-color-surface-hover);
-  color: var(--mb-color-text-primary);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -335,13 +335,17 @@ export function ReportsPage({
       reportPageState
     )
 
-  // 页头摘要：区间 + 相对今天的状态，与时间条同一套文案与判定，避免两处口径分叉。
-  const headSub =
+  // 页头三层：标题 / 区间上下文 / 相对今天的状态，与时间条共用同一套判定，避免两处口径分叉。
+  const headRange =
     tab === 'balance'
-      ? `${formatPointLabel(time.point, time.gran, anchor)} · ${
-          RANGE_STATE_LABEL[pointRangeState(time.point, anchor, time.gran)]
-        }`
-      : `${formatRangeLabel(time)} · ${RANGE_STATE_LABEL[rangeState(time.from, time.to, anchor)]}`
+      ? formatPointLabel(time.point, time.gran, anchor)
+      : formatRangeLabel(time)
+  const headState =
+    RANGE_STATE_LABEL[
+      tab === 'balance'
+        ? pointRangeState(time.point, anchor, time.gran)
+        : rangeState(time.from, time.to, anchor)
+    ]
 
   const content = (
     <PageShell
@@ -349,7 +353,8 @@ export function ReportsPage({
         <PageHead
           device={device}
           tab={tab}
-          sub={headSub}
+          range={headRange}
+          state={headState}
           onTab={(next) => {
             setTab(next)
             setLedgerConfigOpen(false)
@@ -357,9 +362,8 @@ export function ReportsPage({
           onOpenSettings={() => setLedgerConfigOpen(true)}
         />
       }
-    >
-      {pageState ?? (
-        <>
+      controls={
+        pageState ? undefined : (
           <ControlRow>
             <TimeBar
               device={device}
@@ -371,6 +375,11 @@ export function ReportsPage({
               onToast={notify}
             />
           </ControlRow>
+        )
+      }
+    >
+      {pageState ?? (
+        <>
           {tab === 'balance' && balanceState === 'past' && balance && (
             <BalanceView
               device={device}

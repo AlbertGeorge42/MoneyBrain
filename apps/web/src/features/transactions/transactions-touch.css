@@ -1,0 +1,54 @@
+/* ===== 移动端触控 ===== */
+
+/* 只约束流水页自己的按钮；不要写成 .mb-shell-scroll .mb-shared-btn——
+   那会误伤同一滚动容器里的报表折叠按钮（28px 视觉方块），撑成 44px 撑乱表格行。 */
+.mb-tx-toolbar .mb-shared-btn,
+.mb-tx-chips .mb-shared-btn,
+.mb-tx-batchbar .mb-shared-btn,
+.mb-shell-scroll .mb-tx-type,
+.mb-shell-scroll .mb-tx-chip,
+.mb-shell-scroll .mb-tx-chip-clear {
+  min-height: var(--mb-touch);
+}
+
+/* 搜索框内嵌 input 要占满 44：外层把两侧 1px 边框补回高度。 */
+.mb-shell-scroll .mb-tx-search {
+  min-height: var(--mb-touch);
+  height: calc(var(--mb-touch) + var(--mb-border-width) * 2);
+  flex-basis: 100%;
+}
+
+.mb-shell-scroll .mb-tx-check-btn {
+  width: var(--mb-touch);
+  height: var(--mb-touch);
+}
+
+.mb-shell-scroll .mb-tx-type-group {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  padding-bottom: var(--mb-s-1);
+}
+
+.mb-shell-scroll .mb-tx-type {
+  flex: none;
+}
+
+.mb-shell-scroll .mb-tx-actions {
+  margin-left: 0;
+}
+
+.mb-shell-scroll .mb-tx-actions .mb-shared-btn {
+  flex: 1;
+}
+
+.mb-shell-scroll .mb-tx-filter-fields {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.mb-shell-scroll .mb-tx-display {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.mb-shell-scroll .mb-tx-batchbar .mb-shared-btn {
+  flex: 1;
+}

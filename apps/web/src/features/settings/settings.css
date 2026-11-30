@@ -148,242 +148,11 @@
   gap: var(--mb-s-2);
 }
 
-.mb-set-sort,
 .mb-set-sort {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   max-width: 480px;
 }
-/* ===== 数据与备份 ===== */
 
-.mb-set-data {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--mb-s-3);
-}
-
-.mb-set-datacard {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--mb-s-2);
-  padding: var(--mb-s-4);
-  border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border);
-  border-radius: var(--mb-radius-sm);
-  background: var(--mb-color-surface-raised);
-}
-
-.mb-set-datacard--danger {
-  border-color: var(--mb-color-expense);
-  background: var(--mb-color-expense-bg);
-}
-
-.mb-set-datacard-head {
-  display: flex;
-  align-items: center;
-  gap: var(--mb-s-2);
-  color: var(--mb-color-text-primary);
-}
-
-.mb-set-datacard--danger .mb-set-datacard-head {
-  color: var(--mb-color-expense);
-}
-
-.mb-set-datacard h3 {
-  margin: 0;
-  font-size: var(--mb-fs-2);
-  font-weight: 600;
-}
-
-.mb-set-datacard p {
-  margin: 0;
-  font-size: var(--mb-fs-0);
-  line-height: var(--mb-lh-body);
-  color: var(--mb-color-text-secondary);
-}
-
-/* 数据区：导入预览 / 批次 / 清空备份状态 */
-.mb-set-warn {
-  color: var(--mb-color-warning);
-}
-
-.mb-set-error {
-  margin: 0;
-  padding: var(--mb-s-2) var(--mb-s-3);
-  border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-expense);
-  border-radius: var(--mb-radius-sm);
-  background: var(--mb-color-expense-bg);
-  color: var(--mb-color-expense);
-  font-size: var(--mb-fs-0);
-  line-height: var(--mb-lh-body);
-}
-
-/* 文字链（重试 / 备份导出）已并入 shared Button：variant=link + inline / boxed。 */
-
-.mb-set-file {
-  padding: var(--mb-s-2);
-  cursor: pointer;
-}
-
-.mb-set-batch-list {
-  display: grid;
-  gap: var(--mb-s-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.mb-set-batch {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: var(--mb-s-1) var(--mb-s-3);
-  align-items: center;
-  padding: var(--mb-s-2) 0;
-  border-top: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border-strong);
-}
-
-.mb-set-batch-name {
-  overflow: hidden;
-  color: var(--mb-color-text-primary);
-  font-size: var(--mb-fs-0);
-  font-weight: 500;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.mb-set-batch-meta {
-  grid-column: 1;
-  color: var(--mb-color-text-tertiary);
-  font-size: var(--mb-fs-0);
-}
-
-.mb-set-batch .mb-shared-btn {
-  grid-column: 2;
-  grid-row: 1 / span 2;
-}
-
-.mb-set-batch-done {
-  grid-column: 2;
-  grid-row: 1 / span 2;
-  color: var(--mb-color-text-tertiary);
-  font-size: var(--mb-fs-0);
-  white-space: nowrap;
-}
-
-.mb-set-preview {
-  display: grid;
-  gap: var(--mb-s-1);
-  padding: var(--mb-s-3);
-  border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border-strong);
-  border-radius: var(--mb-radius-sm);
-  background: var(--mb-color-surface-raised);
-}
-
-.mb-set-preview-row {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--mb-s-3);
-  font-size: var(--mb-fs-0);
-  line-height: var(--mb-lh-body);
-}
-
-.mb-set-preview-row > span {
-  color: var(--mb-color-text-tertiary);
-}
-
-.mb-set-preview-row > b {
-  color: var(--mb-color-text-primary);
-  font-weight: 500;
-  text-align: right;
-}
-
-.mb-set-preview-note {
-  display: grid;
-  gap: 2px;
-  padding-top: var(--mb-s-1);
-  border-top: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border-strong);
-  font-size: var(--mb-fs-0);
-  line-height: var(--mb-lh-body);
-}
-
-.mb-set-preview-note > span {
-  color: var(--mb-color-text-tertiary);
-}
-
-.mb-set-preview-note > b {
-  color: var(--mb-color-text-primary);
-  font-weight: 400;
-  overflow-wrap: anywhere;
-}
-
-.mb-set-preview-issues {
-  display: grid;
-  gap: var(--mb-s-1);
-  padding-top: var(--mb-s-1);
-  border-top: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border-strong);
-  font-size: var(--mb-fs-0);
-  line-height: var(--mb-lh-body);
-  color: var(--mb-color-warning);
-}
-
-.mb-set-preview-issues p {
-  margin: 0;
-}
-
-.mb-set-preview-issues ul {
-  display: grid;
-  gap: var(--mb-s-1);
-  margin: 0;
-  padding-left: var(--mb-s-4);
-}
-
-.mb-set-preview-issues li {
-  color: var(--mb-color-text-primary);
-  overflow-wrap: anywhere;
-}
-
-.mb-set-preview-issue-raw {
-  display: block;
-  color: var(--mb-color-text-tertiary);
-}
-
-.mb-set-danger-note {
-  margin: 0;
-  padding: var(--mb-s-3);
-  border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-expense);
-  border-radius: var(--mb-radius-sm);
-  background: var(--mb-color-expense-bg);
-  color: var(--mb-color-expense);
-  font-size: var(--mb-fs-0);
-  line-height: var(--mb-lh-body);
-}
-
-.mb-set-backup-state {
-  display: grid;
-  gap: var(--mb-s-1);
-  justify-items: start;
-  padding: var(--mb-s-3);
-  border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border-strong);
-  border-radius: var(--mb-radius-sm);
-  font-size: var(--mb-fs-0);
-  line-height: var(--mb-lh-body);
-}
-
-.mb-set-backup-state.is-ready {
-  border-color: var(--mb-color-income);
-  background: var(--mb-color-income-bg);
-  color: var(--mb-color-income);
-  overflow-wrap: anywhere;
-}
-
-.mb-set-backup-state.is-blocked {
-  border-color: var(--mb-color-expense);
-  background: var(--mb-color-expense-bg);
-  color: var(--mb-color-expense);
-}
-
-/* ===== 按钮 ===== */
-
-/* ===== 空状态 ===== */
 /* ===== 移动端入口列表 ===== */
 
 .mb-set-mobile {
@@ -535,7 +304,7 @@
   color: var(--mb-color-text-primary);
 }
 
-:is(.mb-set-page, .mb-set-config)[data-device='mobile'] .mb-set-theme-grid {
+.mb-settings-host[data-device='mobile'] .mb-set-theme-grid {
   grid-template-columns: minmax(0, 1fr);
 }
 /* ===== 自动备份 ===== */
@@ -555,14 +324,6 @@
 }
 
 /* 设置页自身的移动端控件尺寸 */
-:is(.mb-set-page, .mb-set-config)[data-device='mobile'] .mb-set-check {
+.mb-settings-host[data-device='mobile'] .mb-set-check {
   min-height: var(--mb-btn-h-lg);
-}
-
-:is(.mb-set-page, .mb-set-config)[data-device='mobile'] .mb-set-sort {
-  max-width: none;
-}
-
-:is(.mb-set-page, .mb-set-config)[data-device='mobile'] .mb-set-data {
-  grid-template-columns: minmax(0, 1fr);
 }

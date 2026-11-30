@@ -51,7 +51,7 @@
   height: 460px;
 }
 
-:is(.mb-set-page, .mb-set-config)[data-device='mobile'] .mb-shared-settings-list {
+.mb-settings-host[data-device='mobile'] .mb-shared-settings-list {
   height: 420px;
 }
 .mb-set-switch {
@@ -92,16 +92,16 @@
   transform: translateX(20px);
   background: var(--mb-color-on-accent-fill);
 }
-:is(.mb-set-page, .mb-set-config)[data-device='mobile'] .mb-set-switch {
+.mb-settings-host[data-device='mobile'] .mb-set-switch {
   width: 56px;
   height: 32px;
 }
 
-:is(.mb-set-page, .mb-set-config)[data-device='mobile'] .mb-set-switch-thumb {
+.mb-settings-host[data-device='mobile'] .mb-set-switch-thumb {
   width: 24px;
   height: 24px;
 }
 
-:is(.mb-set-page, .mb-set-config)[data-device='mobile'] .mb-set-switch.is-on .mb-set-switch-thumb {
+.mb-settings-host[data-device='mobile'] .mb-set-switch.is-on .mb-set-switch-thumb {
   transform: translateX(24px);
 }

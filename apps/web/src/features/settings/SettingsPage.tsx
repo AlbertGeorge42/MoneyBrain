@@ -562,14 +562,14 @@ export function SettingsPage({ device, dataState, onRetry }: SettingsPageProps) 
   )
 
   return (
-    <div className="mb-set-page" data-device={device}>
+    <div className="mb-set-page mb-settings-host" data-device={device}>
       <RecycleBinCountProbe ledger={ledger} onCount={setTrashCount} />
       <PageShell
         head={
           empty || device !== 'desktop' ? undefined : (
             <header className="mb-set-head">
               <h1 className="mb-set-title">设置</h1>
-              <p className="mb-shell-sub">数据本地优先 · 自动备份可选</p>
+              <span className="mb-shell-meta">数据本地优先 · 自动备份可选</span>
             </header>
           )
         }

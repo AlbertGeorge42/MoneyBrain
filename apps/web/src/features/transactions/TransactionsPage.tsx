@@ -45,6 +45,8 @@ import {
   type TypeFilter,
 } from './filters'
 import './transactions.css'
+import './transactions-detail.css'
+import './transactions-touch.css'
 
 interface TransactionsPageProps {
   device: DeviceMode
@@ -85,7 +87,7 @@ function PageHead({
 
   if (device === 'mobile') {
     return (
-      <p className="mb-tx-page-meta">
+      <p className="mb-shell-page-meta">
         {periodLabel} · {note}
       </p>
     )
@@ -94,6 +96,7 @@ function PageHead({
   return (
     <div className="mb-shell-page-head">
       <h1 className="mb-shell-page-title">流水</h1>
+      <span className="mb-shell-meta">{periodLabel}</span>
       <p className="mb-shell-sub">{note}</p>
     </div>
   )
@@ -537,23 +540,27 @@ export function TransactionsPage({
   const noResults = filtered.length === 0 && transactions.total > 0
 
   return (
-    <PageShell head={<PageHead device={device} dataState={dataState} count={monthTotals.count} periodLabel={periodLabel} />}>
-      <ControlRow>
-        <Toolbar
-        query={query}
-        type={type}
-        advancedOpen={advancedOpen}
-        batchMode={batchMode}
-        displayOpen={displayOpen}
-        showDisplay={device === 'desktop'}
-        onQuery={setQuery}
-        onType={setType}
-        onAdvancedToggle={() => setAdvancedOpen((open) => !open)}
-        onBatchToggle={() => onBatchModeChange(!batchMode)}
-        onDisplayToggle={onDisplayToggle}
-        searchRef={searchRef}
-        />
-      </ControlRow>
+    <PageShell
+      head={<PageHead device={device} dataState={dataState} count={monthTotals.count} periodLabel={periodLabel} />}
+      controls={
+        <ControlRow>
+          <Toolbar
+            query={query}
+            type={type}
+            advancedOpen={advancedOpen}
+            batchMode={batchMode}
+            displayOpen={displayOpen}
+            showDisplay={device === 'desktop'}
+            onQuery={setQuery}
+            onType={setType}
+            onAdvancedToggle={() => setAdvancedOpen((open) => !open)}
+            onBatchToggle={() => onBatchModeChange(!batchMode)}
+            onDisplayToggle={onDisplayToggle}
+            searchRef={searchRef}
+          />
+        </ControlRow>
+      }
+    >
 
       {device === 'desktop' && advancedOpen && (
         <DesktopFilterPanel

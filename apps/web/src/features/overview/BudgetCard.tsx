@@ -4,6 +4,7 @@ import { Button } from '@/features/shared/Button'
 import { amountText, percentText } from './format'
 import { BudgetProgress } from '@/features/shared/BudgetProgress'
 import type { BudgetSummary } from './model'
+import '../budgets/budgets-card.css'
 
 export function BudgetCard({
   summary,

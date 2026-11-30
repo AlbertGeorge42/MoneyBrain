@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react'
-import { Button as MantineButton, TextInput } from '@mantine/core'
+import { TextInput } from '@mantine/core'
 import { ChevronDown, ChevronRight, Search } from 'lucide-react'
 import { minor } from '@domain/index'
 import { Button } from '@/features/shared/Button'
@@ -346,28 +346,28 @@ function EntryForm({
         <div className="mb-ov-mobile-foot">
           <Keypad onKey={(key) => appendKeyRef.current(key)} allowNegative={isReconcile} />
           <div className="mb-ov-mobile-actions">
-            <MantineButton variant="default" className="mb-shared-btn--secondary" onClick={() => closeRef.current()} disabled={saving}>
+            <Button variant="secondary" onClick={() => closeRef.current()} disabled={saving}>
               取消
-            </MantineButton>
-            <MantineButton variant="default" className="mb-shared-btn--secondary" disabled={!canSave || saving} onClick={() => void commitRef.current(false)}>
+            </Button>
+            <Button variant="secondary" disabled={!canSave || saving} onClick={() => void commitRef.current(false)}>
               {savingMode === 'save' ? '保存中…' : '保存'}
-            </MantineButton>
-            <MantineButton className="mb-shared-btn--primary mb-ov-continue" disabled={!canSave || saving} onClick={() => void commitRef.current(true)}>
+            </Button>
+            <Button variant="primary" className="mb-ov-continue" disabled={!canSave || saving} onClick={() => void commitRef.current(true)}>
               {savingMode === 'continue' ? '保存中…' : '保存并再记'}
-            </MantineButton>
+            </Button>
           </div>
         </div>
       ) : (
         <div className="mb-ov-actions">
-          <MantineButton variant="default" className="mb-shared-btn--secondary" onClick={onRequestClose} disabled={saving}>
+          <Button variant="secondary" onClick={onRequestClose} disabled={saving}>
             取消
-          </MantineButton>
-          <MantineButton className="mb-shared-btn--primary" disabled={!canSave || saving} onClick={() => void commitRef.current(true)}>
+          </Button>
+          <Button variant="primary" disabled={!canSave || saving} onClick={() => void commitRef.current(true)}>
             {savingMode === 'continue' ? '保存中…' : '保存并再记'} <kbd className="mb-shell-kbd">⏎</kbd>
-          </MantineButton>
-          <MantineButton className="mb-shared-btn--primary" disabled={!canSave || saving} onClick={() => void commitRef.current(false)}>
+          </Button>
+          <Button variant="primary" disabled={!canSave || saving} onClick={() => void commitRef.current(false)}>
             {savingMode === 'save' ? '保存中…' : '保存'}
-          </MantineButton>
+          </Button>
         </div>
       ),
     [mobile, isReconcile, canSave, saving, savingMode],
