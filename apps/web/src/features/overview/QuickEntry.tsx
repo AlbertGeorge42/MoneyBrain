@@ -14,7 +14,7 @@ import type { Ledger, LedgerAccount, NewTransactionInput, TxType } from './model
 import { accountKindLabel, TODAY } from './model'
 import { formatAmountInput, normalizeAmountInput, parseMoneyInput } from '@/utils/money'
 import { useLedger, type LedgerMutationOutcome } from './ledgerStore'
-import './overlays.css'
+import './quickEntry.css'
 
 const ENTRY_TYPES: readonly { value: TxType; label: string }[] = [
   { value: 'expense', label: '支出' },

@@ -352,10 +352,9 @@
 /* 空态与报表/设置同构：居中、56 圆形标记、标题 20、描述 480。 */
 /* ===== 详情 / 新增 ===== */
 
-.mb-bg-detail .mb-ov-body,
-.mb-bg-editor .mb-ov-body {
-  display: flex;
-  flex-direction: column;
+/* 预算浮层的内容间距落在滚动区，body 只做容器。 */
+.mb-bg-detail .mb-overlay-scroll,
+.mb-bg-editor .mb-overlay-scroll {
   gap: var(--mb-s-4);
 }
 
@@ -654,4 +653,82 @@
 .mb-bg-future-link:focus-visible {
   outline: 2px solid var(--mb-color-focus);
   outline-offset: 2px;
+}
+
+/* ===== 预算卡片：总览嵌入与预算页共用，样式归预算所有 ===== */
+.mb-bg-badge {
+  flex: none;
+  padding: var(--mb-s-1) var(--mb-s-2);
+  border-radius: var(--mb-radius-pill);
+  background: var(--mb-color-accent-soft);
+  color: var(--mb-color-accent);
+  font-size: var(--mb-fs-0);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.mb-bg-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mb-row-gap);
+}
+
+.mb-ov-budget-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mb-s-1);
+}
+
+.mb-bg-row-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--mb-s-2);
+}
+
+.mb-bg-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--mb-s-2);
+  font-size: var(--mb-fs-0);
+  color: var(--mb-color-text-secondary);
+}
+
+.mb-ov-budget-name {
+  font-size: var(--mb-fs-1);
+  font-weight: 500;
+  color: var(--mb-color-text-primary);
+}
+
+.mb-bg-percent {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--mb-s-1);
+  font-family: var(--mb-font-num);
+  font-size: var(--mb-fs-0);
+  color: var(--mb-color-text-secondary);
+}
+
+.mb-ov-budget-row[data-level='warning'] .mb-bg-percent {
+  color: var(--mb-color-warning);
+}
+
+.mb-ov-budget-row[data-level='over'] .mb-bg-percent {
+  color: var(--mb-color-expense);
+}
+
+.mb-bg-over,
+.mb-bg-limit {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--mb-s-1);
+}
+
+.mb-bg-over {
+  color: var(--mb-color-expense);
+}
+
+.mb-bg-limit {
+  color: var(--mb-color-warning);
 }

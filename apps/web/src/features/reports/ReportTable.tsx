@@ -45,7 +45,7 @@ function MetricLabel({ metric }: { metric: ReportMetric }) {
 function MetricValue({ metric }: { metric: ReportMetric }) {
   return (
     <>
-      <span className={`mb-rp-metric-value --${metric.tone ?? 'neutral'}`}>{metric.value}</span>
+      <span className={`mb-rp-metric-value mb-rp-metric-value--${metric.tone ?? 'neutral'}`}>{metric.value}</span>
       {metric.prediction && (
         <span className="mb-rp-metric-split">{metric.prediction.split}</span>
       )}
@@ -115,7 +115,7 @@ export function ReportTable({
       </div>
       <div className="mb-rp-table-wrap">
         <table
-          className={`mb-rp-table --${variant}${foldable ? ' is-foldable' : ''}`}
+          className={`mb-rp-table mb-rp-table--${variant}${foldable ? ' is-foldable' : ''}`}
           aria-label={ariaLabel}
         >
           <colgroup>

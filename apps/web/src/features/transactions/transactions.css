@@ -352,23 +352,29 @@
   line-height: 1.45;
 }
 
-.--income {
+/* 金额语义色：连写 modifier，与 JSX 的 mb-tx-amount--${tone} 一一对应。 */
+.mb-tx-amount--income,
+.mb-tx-detail-amount--income {
   color: var(--mb-color-income);
 }
 
-.--expense {
+.mb-tx-amount--expense,
+.mb-tx-detail-amount--expense {
   color: var(--mb-color-expense);
 }
 
-.--transfer {
+.mb-tx-amount--transfer,
+.mb-tx-detail-amount--transfer {
   color: var(--mb-color-transfer);
 }
 
-.--refund {
+.mb-tx-amount--refund,
+.mb-tx-detail-amount--refund {
   color: var(--mb-color-refund);
 }
 
-.--adjustment {
+.mb-tx-amount--adjustment,
+.mb-tx-detail-amount--adjustment {
   color: var(--mb-color-adjustment);
 }
 
@@ -553,12 +559,12 @@
 }
 
 /* 删除是破坏性操作：两侧各留 24px 组间距（20 + 动作行 gap 4），并用细分隔线分组。 */
-.mb-tx-batchbar.is-mobile .mb-tx-batch-actions .mb-shared-btn--danger {
+.mb-tx-batch-actions .mb-shared-btn--danger {
   position: relative;
   margin-inline: calc(var(--mb-s-4) + var(--mb-s-1));
 }
 
-.mb-tx-batchbar.is-mobile .mb-tx-batch-actions .mb-shared-btn--danger::before {
+.mb-tx-batch-actions .mb-shared-btn--danger::before {
   content: '';
   position: absolute;
   left: calc(var(--mb-s-3) * -1);
@@ -626,8 +632,13 @@
   color: var(--mb-color-text-primary);
 }
 
+/* body 只做纵向容器；内距由 overlay.css 的 scroll 变体规则承担。 */
 .mb-tx-sheet-body {
-  padding: 0 var(--mb-card-pad) var(--mb-card-pad);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
 }
 
 .mb-tx-sheet-close {
@@ -867,7 +878,6 @@
 .mb-shell-scroll .mb-tx-type,
 .mb-shell-scroll .mb-tx-chip,
 .mb-shell-scroll .mb-tx-chip-clear,
-.mb-shell-scroll .mb-tx-search,
 .mb-shell-scroll .mb-shared-input,
 .mb-shell-scroll .mb-shared-input--select {
   min-height: var(--mb-touch);
@@ -875,16 +885,14 @@
 
 /* 搜索框内嵌 input 要占满 44：外层把两侧 1px 边框补回高度。 */
 .mb-shell-scroll .mb-tx-search {
+  min-height: var(--mb-touch);
   height: calc(var(--mb-touch) + var(--mb-border-width) * 2);
+  flex-basis: 100%;
 }
 
 .mb-shell-scroll .mb-tx-check-btn {
   width: var(--mb-touch);
   height: var(--mb-touch);
-}
-
-.mb-shell-scroll .mb-tx-search {
-  flex-basis: 100%;
 }
 
 .mb-shell-scroll .mb-tx-type-group {

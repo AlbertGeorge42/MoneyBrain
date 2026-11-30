@@ -156,7 +156,7 @@ async function buildImportContext(
     ])
 
   // AccountCategory 有效属性解析（根节点继承），统一用于 accountCategoryCache 和 accountCache
-  const { effectiveFlags, investmentCategoryIds } = resolveAccountCategoryFlags(accountCategories)
+  const { investmentCategoryIds } = resolveAccountCategoryFlags(accountCategories)
 
   // 账户分类缓存：同名多节点按规范规则取一条，避免后者覆盖前者。
   // isInvestment 从 effectiveFlags 取（根节点继承后的值），忽略子分类历史脏值。

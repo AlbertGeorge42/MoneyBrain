@@ -18,15 +18,16 @@
   letter-spacing: -0.01em;
 }
 
-.mb-shell-sub,
-.mb-ov-page-meta {
+.mb-shell-sub {
   margin: 0;
   font-size: var(--mb-fs-1);
   color: var(--mb-color-text-tertiary);
 }
 
 .mb-ov-page-meta {
+  margin: 0;
   font-size: var(--mb-fs-0);
+  color: var(--mb-color-text-tertiary);
 }
 
 /* ===== 净资产主卡 ===== */
@@ -455,82 +456,6 @@
 
 .mb-ov-dot.mb-tone-cat-6 {
   background: var(--mb-color-cat-6);
-}
-
-/* ===== 预算 ===== */
-
-.mb-bg-badge {
-  flex: none;
-  padding: var(--mb-s-1) var(--mb-s-2);
-  border-radius: var(--mb-radius-pill);
-  background: var(--mb-color-accent-soft);
-  color: var(--mb-color-accent);
-  font-size: var(--mb-fs-0);
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.mb-bg-list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--mb-row-gap);
-}
-
-.mb-ov-budget-row {
-  display: flex;
-  flex-direction: column;
-  gap: var(--mb-s-1);
-}
-
-.mb-bg-row-head,
-.mb-bg-meta {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--mb-s-2);
-}
-
-.mb-ov-budget-name {
-  font-size: var(--mb-fs-1);
-  font-weight: 500;
-  color: var(--mb-color-text-primary);
-}
-
-.mb-bg-percent {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--mb-s-1);
-  font-family: var(--mb-font-num);
-  font-size: var(--mb-fs-0);
-  color: var(--mb-color-text-secondary);
-}
-
-.mb-ov-budget-row[data-level='warning'] .mb-bg-percent {
-  color: var(--mb-color-warning);
-}
-
-.mb-ov-budget-row[data-level='over'] .mb-bg-percent {
-  color: var(--mb-color-expense);
-}
-
-.mb-bg-meta {
-  font-size: var(--mb-fs-0);
-  color: var(--mb-color-text-secondary);
-}
-
-.mb-bg-over,
-.mb-bg-limit {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--mb-s-1);
-}
-
-.mb-bg-over {
-  color: var(--mb-color-expense);
-}
-
-.mb-bg-limit {
-  color: var(--mb-color-warning);
 }
 
 /* ===== 走势图 ===== */

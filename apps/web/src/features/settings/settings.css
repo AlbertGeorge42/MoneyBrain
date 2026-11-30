@@ -49,7 +49,7 @@
 
 .mb-set-group-title {
   margin: 0 0 var(--mb-s-1);
-  padding: 0 var(--mb-s-3);
+  padding: 0 var(--mb-s-1);
   font-size: var(--mb-fs-0);
   font-weight: 500;
   color: var(--mb-color-text-tertiary);
@@ -288,23 +288,6 @@
 .mb-set-icon.mb-tone-series-15 { background: color-mix(in srgb, var(--mb-chart-series-15) 14%, var(--mb-color-surface-raised)); color: var(--mb-chart-series-15); }
 .mb-set-icon.mb-tone-series-16 { background: color-mix(in srgb, var(--mb-chart-series-16) 14%, var(--mb-color-surface-raised)); color: var(--mb-chart-series-16); }
 
-/* 账户分组行 / 报表首列：图标与文字同一行垂直居中，不额外撑高行高。 */
-.mb-set-name-inline {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--mb-s-2);
-  max-width: 100%;
-  min-width: 0;
-  vertical-align: middle;
-}
-
-.mb-set-name-inline-text {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .mb-set-name {
   flex: 1 1 auto;
   min-width: 0;
@@ -426,7 +409,7 @@
   margin: 0;
   font-size: var(--mb-fs-0);
   line-height: var(--mb-lh-body);
-  color: var(--mb-color-text-tertiary);
+  color: var(--mb-color-text-secondary);
 }
 
 .mb-set-hint--warning {
@@ -438,11 +421,6 @@
   align-items: center;
   gap: var(--mb-s-2);
   flex-wrap: wrap;
-}
-
-.mb-set-conflict-actions {
-  display: flex;
-  gap: var(--mb-s-2);
 }
 
 .mb-set-list-empty {
@@ -504,12 +482,6 @@
 }
 
 .mb-set-sort,
-.mb-set-kind-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--mb-s-2);
-}
-
 .mb-set-sort {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   max-width: 480px;
@@ -723,7 +695,7 @@
 
 /* 数据区：导入预览 / 批次 / 清空备份状态 */
 .mb-set-warn {
-  color: var(--mb-color-warning) !important;
+  color: var(--mb-color-warning);
 }
 
 .mb-set-error {
@@ -738,13 +710,6 @@
 }
 
 /* 文字链（重试 / 备份导出）已并入 shared Button：variant=link + inline / boxed。 */
-
-.mb-set-hint {
-  margin: 0;
-  color: var(--mb-color-text-tertiary);
-  font-size: var(--mb-fs-0);
-  line-height: var(--mb-lh-body);
-}
 
 .mb-set-file {
   padding: var(--mb-s-2);
@@ -925,10 +890,6 @@
   display: flex;
   flex-direction: column;
   gap: var(--mb-s-2);
-}
-
-.mb-set-group-title {
-  padding: 0 var(--mb-s-1);
 }
 
 .mb-set-entry {
@@ -1281,13 +1242,6 @@
   font-size: var(--mb-fs-1);
   font-weight: 600;
   color: var(--mb-color-text-primary);
-}
-
-.mb-set-hint {
-  margin: 0;
-  font-size: var(--mb-fs-0);
-  line-height: var(--mb-lh-body);
-  color: var(--mb-color-text-secondary);
 }
 
 :is(.mb-set-page, .mb-set-config)[data-device='mobile'] .mb-set-theme-grid {

@@ -306,7 +306,7 @@ function DetailView({
   return (
     <div className="mb-tx-detail">
       <div className="mb-tx-detail-hero">
-        <span className={`mb-tx-detail-amount --${tone}`}>{signedAmountText(transaction)}</span>
+        <span className={`mb-tx-detail-amount mb-tx-detail-amount--${tone}`}>{signedAmountText(transaction)}</span>
         <span className="mb-tx-detail-meta">
           <Badge tone={tone}>{transactionDirection(transaction)}</Badge>
           <span>{formatDateLabel(transaction.date)}</span>

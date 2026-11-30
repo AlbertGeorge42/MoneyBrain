@@ -59,7 +59,6 @@ import {
   type OpeningStep,
   type OpeningValues,
 } from './settingsData'
-import '@/features/reports/reports.css'
 import './settings.css'
 
 interface SettingsPageProps {

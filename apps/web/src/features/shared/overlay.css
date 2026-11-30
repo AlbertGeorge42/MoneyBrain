@@ -18,11 +18,15 @@
   border-radius: 0;
 }
 
+/* Overlay 唯一结构：body → frame → scroll + footer。
+   frame 撑满 body，padding/overflow 只在 frame 与 scroll 上声明一次。 */
 .mb-overlay-frame {
   display: flex;
+  flex: 1 1 auto;
   flex-direction: column;
   height: 100%;
   min-height: 0;
+  max-height: 100%;
   padding: 0;
   overflow: hidden;
 }
@@ -37,6 +41,7 @@
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
+  padding: var(--mb-s-4);
 }
 
 .mb-overlay-footer {
@@ -50,32 +55,6 @@
   background: var(--mb-color-surface-raised);
 }
 
-/* Body 自身不再负责滚动与内距，统一交给 frame/scroll（复合选择器压过旧规则）。
-   feature CSS 不再自己定义浮层的 padding / overflow。 */
-.mb-rp-sheet .mb-rp-sheet-body,
-.mb-tx-sheet .mb-tx-sheet-body,
-.mb-shared-sheet .mb-ov-body,
-.mb-set-sheet .mb-set-sheet-frame,
-.mb-shared-modal .mb-ov-body {
-  padding: 0;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-}
-
-/* frame 必须严格填满 body，不能被内容撑开把 Footer 顶出视口
-   （移动端记账键盘 + 表单场景下曾溢出 174px）。 */
-.mb-overlay-frame {
-  flex: 1 1 auto;
-  min-height: 0;
-  max-height: 100%;
-}
-
-/* 滚动区内距按 variant 声明一次。 */
-.mb-overlay-scroll {
-  padding: var(--mb-s-4);
-}
 
 .mb-tx-sheet .mb-tx-sheet-body > .mb-overlay-scroll {
   padding: 0 var(--mb-card-pad) var(--mb-card-pad);
@@ -90,4 +69,84 @@
 .mb-shared-sheet .mb-overlay-footer,
 .mb-set-sheet .mb-overlay-footer {
   padding-bottom: calc(var(--mb-s-4) + env(safe-area-inset-bottom, 0px));
+}
+
+/* ===== 浮层通用外观：Modal / Sheet 各 variant 共享，单一来源 ===== */
+.mb-ov-overlay {
+  background: var(--mb-color-surface-overlay);
+}
+
+.mb-shared-modal {
+  width: var(--mb-modal-w);
+  max-width: calc(100vw - var(--mb-s-6));
+  border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border-strong);
+  border-radius: var(--mb-radius-lg);
+  background: var(--mb-color-surface-raised);
+  box-shadow: var(--mb-sh-3);
+}
+
+.mb-ov-overlay-head {
+  padding: var(--mb-s-4) var(--mb-s-5) 0;
+  border-bottom: 0;
+  background: transparent;
+}
+
+.mb-ov-title-wrap {
+  display: block;
+}
+
+.mb-ov-title-copy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mb-s-1);
+}
+
+.mb-ov-overlay-title {
+  font-family: var(--mb-font-display);
+  font-size: var(--mb-fs-4);
+  font-weight: 600;
+  line-height: var(--mb-lh-tight);
+  color: var(--mb-color-text-primary);
+}
+
+.mb-ov-sub {
+  font-size: var(--mb-fs-0);
+  color: var(--mb-color-text-tertiary);
+}
+
+.mb-ov-body {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.mb-shared-sheet .mb-ov-overlay-head {
+  padding: var(--mb-s-3) var(--mb-page-pad-mobile) 0;
+}
+
+.mb-ov-close {
+  color: var(--mb-color-text-secondary);
+}
+
+.mb-ov-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mb-s-4);
+}
+
+.mb-ov-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mb-s-2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.mb-ov-error {
+  font-size: var(--mb-fs-0);
+  color: var(--mb-color-expense);
 }

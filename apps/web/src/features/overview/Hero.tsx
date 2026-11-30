@@ -4,7 +4,7 @@ import type { OverviewSummary } from './model'
 function Trend({ value, tone = 'pos' }: { value: number; tone?: 'pos' | 'neg' }) {
   const up = value >= 0
   return (
-    <span className={`mb-ov-hero-delta --${tone}`}>
+    <span className={`mb-ov-hero-delta mb-ov-hero-delta--${tone}`}>
       <span aria-hidden="true">{up ? '▲' : '▼'}</span>
       较上月 {percentText(value)}
     </span>

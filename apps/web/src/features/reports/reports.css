@@ -173,19 +173,21 @@
 }
 
 .mb-rp-metric-value--income,
-.mb-rp-drill-amount--income,
-.mb-rp-drill-value--income {
+.mb-rp-drill-amount--income {
   color: var(--mb-color-income);
 }
 
 .mb-rp-metric-value--expense,
-.mb-rp-drill-amount--expense,
-.mb-rp-drill-value--expense {
+.mb-rp-drill-amount--expense {
   color: var(--mb-color-expense-display);
 }
 
-.mb-rp-drill-value--transfer {
+.mb-rp-metric-value--transfer {
   color: var(--mb-color-transfer);
+}
+
+.mb-rp-metric-value--neutral {
+  color: var(--mb-color-text-primary);
 }
 
 /* 资产负债下钻的时点余额不构成收入 / 支出，用正文色而不是支出红。 */
@@ -628,14 +630,14 @@ progress.mb-rp-flow-progress--out::-moz-progress-bar {
 }
 
 .mb-rp-chart-tooltip-label {
-  fill: var(--mb-color-chart-tooltip-ink) !important;
+  fill: var(--mb-color-chart-tooltip-ink);
   opacity: 0.7;
 }
 
 .mb-rp-chart-tooltip-value {
-  fill: var(--mb-color-chart-tooltip-ink) !important;
-  font-family: var(--mb-font-display) !important;
-  font-size: var(--mb-fs-1) !important;
+  fill: var(--mb-color-chart-tooltip-ink);
+  font-family: var(--mb-font-display);
+  font-size: var(--mb-fs-1);
   font-weight: 600;
 }
 
@@ -648,7 +650,7 @@ progress.mb-rp-flow-progress--out::-moz-progress-bar {
 }
 
 .mb-rp-chart-axis {
-  fill: var(--mb-color-chart-axis) !important;
+  fill: var(--mb-color-chart-axis);
 }
 
 .mb-rp-chart-legend,
@@ -702,31 +704,6 @@ progress.mb-rp-flow-progress--out::-moz-progress-bar {
   padding: var(--mb-s-3) 0;
   color: var(--mb-color-text-tertiary);
   font-size: var(--mb-fs-1);
-}
-
-/* 资金流向 */
-
-.mb-rp-flow-row {
-  display: grid;
-  grid-template-columns: 1fr 64px 1fr;
-  align-items: center;
-  gap: var(--mb-s-2);
-  min-height: 30px;
-}
-
-.mb-rp-flow-name {
-  text-align: center;
-  font-size: var(--mb-fs-1);
-  color: var(--mb-color-text-secondary);
-  white-space: nowrap;
-}
-
-.mb-rp-flow-left progress {
-  transform: scaleX(-1);
-}
-
-.mb-rp-flow-progress {
-  height: 8px !important;
 }
 
 /* 资产分布 */
@@ -903,21 +880,17 @@ progress.mb-rp-flow-progress--out::-moz-progress-bar {
 }
 
 .mb-rp-sankey-value,
-.mb-rp-sankey-balance,
-.mb-rp-sankey-name {
+.mb-rp-sankey-balance {
   fill: var(--mb-color-text-secondary);
-  font-family: var(--mb-font-ui);
+  font-family: var(--mb-font-num);
+  font-variant-numeric: tabular-nums;
   font-size: var(--mb-fs-0);
 }
 
 .mb-rp-sankey-name {
   fill: var(--mb-color-text-primary);
-}
-
-.mb-rp-sankey-value,
-.mb-rp-sankey-balance {
-  font-family: var(--mb-font-num);
-  font-variant-numeric: tabular-nums;
+  font-family: var(--mb-font-ui);
+  font-size: var(--mb-fs-0);
 }
 
 /* 活动图例：色块只标分类，文字承载语义；颜色不是唯一信息载体。 */
@@ -1082,11 +1055,6 @@ progress.mb-rp-flow-progress--out::-moz-progress-bar {
   white-space: nowrap;
 }
 
-.mb-rp-page[data-device='mobile'] .mb-rp-metric-value {
-  line-height: var(--mb-lh-tight);
-  white-space: nowrap;
-}
-
 .mb-rp-page[data-device='mobile'] .mb-rp-metric-hint {
   display: none;
 }
@@ -1095,9 +1063,10 @@ progress.mb-rp-flow-progress--out::-moz-progress-bar {
   grid-column: auto;
 }
 
-.mb-rp-page[data-device='mobile'] .mb-rp-metric.is-main .mb-rp-metric-value,
 .mb-rp-page[data-device='mobile'] .mb-rp-metric-value {
   font-size: var(--mb-fs-2);
+  line-height: var(--mb-lh-tight);
+  white-space: nowrap;
 }
 
 /* 卡片内距由 shared/card.css 的移动端统一规则负责（16px）。 */
@@ -1111,10 +1080,6 @@ progress.mb-rp-flow-progress--out::-moz-progress-bar {
 
 .mb-rp-page[data-device='mobile'] .mb-rp-chart-svg text {
   font-size: var(--mb-fs-1);
-}
-
-.mb-rp-page[data-device='mobile'] .mb-rp-flow-row {
-  grid-template-columns: 1fr 56px 1fr;
 }
 
 .mb-rp-page[data-device='mobile'] .mb-rp-drill-row {
@@ -1160,8 +1125,8 @@ progress.mb-rp-flow-progress--out::-moz-progress-bar {
   white-space: nowrap;
 }
 
-.mb-rp-range-state.is-mixed,
-.mb-rp-range-state.is-future {
+.mb-rp-range-state--mixed,
+.mb-rp-range-state--future {
   border-style: dashed;
 }
 

@@ -484,13 +484,6 @@ describe('视图 ↔ 端点映射', () => {
   })
 
   it('收支明细：合计 / 分类树来自后端，笔数取完整期间流水', () => {
-    const transactions = [
-      tx({ id: 't1', date: '2026-11-01', amount: 1850000, type: 'income', categoryId: 'salary', accountId: 'cmb' }),
-      tx({ id: 't2', date: '2026-11-06', amount: 5300, categoryId: 'food' }),
-      tx({ id: 't3', date: '2026-11-30', amount: 560000, categoryId: 'home', accountId: 'cmb' }),
-      tx({ id: 't4', date: '2026-10-31', amount: 999, categoryId: 'food' }),
-    ]
-    const ledger = ledgerWith(transactions)
     const report = mapFlowReport(INCOME_EXPENSE, [{ label: '11月', income: 1850000, expense: 627760 }])
     expect(report.income).toBe(1850000)
     expect(report.expense).toBe(627760)
@@ -624,10 +617,6 @@ describe('视图 ↔ 端点映射', () => {
 
 describe('期间边界与锚点', () => {
   it('页面合计直接等于后端返回，不受本地流水过滤影响', () => {
-    const ledger = ledgerWith([
-      tx({ id: 'b1', date: '2026-11-01', amount: 100 }),
-      tx({ id: 'b2', date: '2026-11-30', amount: 200 }),
-    ])
     const report = mapFlowReport(INCOME_EXPENSE, [])
     expect(report.income).toBe(1850000)
     expect(report.expense).toBe(627760)

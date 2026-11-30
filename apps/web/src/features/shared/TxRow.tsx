@@ -121,7 +121,7 @@ export function TxRow({
         </span>
       </span>
       <span className="mb-tx-amount-col">
-        <span className={`mb-tx-amount --${transactionTone(transaction)}`}>
+        <span className={`mb-tx-amount mb-tx-amount--${transactionTone(transaction)}`}>
           {signedAmountText(transaction)}
         </span>
       </span>

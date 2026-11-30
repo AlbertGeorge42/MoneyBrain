@@ -459,7 +459,7 @@ export function CompositionDonutSide({
   return (
     <div className="mb-rp-compare-side">
       <div className="mb-rp-compare-head">
-        <span className={`mb-rp-compare-title --${kind}`}>{title}</span>
+        <span className={`mb-rp-compare-title mb-rp-compare-title--${kind}`}>{title}</span>
         {total > 0 && (
           <span
             className="mb-rp-compare-scale"

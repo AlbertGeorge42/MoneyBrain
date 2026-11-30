@@ -5,8 +5,8 @@
  * 逐账户 + 总账双重守恒；现金账户之间转账画成账户 → 账户 link；
  * 移动端自动压缩布局（更窄 viewBox、紧凑行高、账户名不带期初/期末）。
  */
-import { describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render, waitFor } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
+import { cleanup, render } from '@testing-library/react'
 import { MantineProvider } from '@mantine/core'
 import { mapCashReport } from '@/features/reports/apiReports'
 import { CashView } from '@/features/reports/CashView'

@@ -17,7 +17,7 @@ export function CategoryIcon({
 }) {
   const { icon: Icon, tone: defaultTone } = resolveCategoryIcon(iconKey)
   return (
-    <span className={`mb-shared-icon mb-tone-${tone ?? defaultTone} --${size}`} aria-hidden="true">
+    <span className={`mb-shared-icon mb-tone-${tone ?? defaultTone} mb-shared-icon--${size}`} aria-hidden="true">
       <Icon size={size === 'sm' ? 15 : 18} strokeWidth={1.8} />
     </span>
   )

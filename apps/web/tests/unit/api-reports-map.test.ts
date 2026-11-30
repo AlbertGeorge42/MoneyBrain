@@ -80,14 +80,6 @@ describe('mapFlowReport 分类构成', () => {
   })
 
   it('笔数直接透传后端 detail：父级含子级口径由 Domain 上卷', () => {
-    const treeLedger: Ledger = {
-      ...ledger,
-      categories: [
-        { id: 'food', name: '餐饮', type: 'expense' },
-        { id: 'meal', name: '三餐', type: 'expense', parentId: 'food' },
-      ],
-      transactions: [{ ...ledger.transactions[0], categoryId: 'meal' }],
-    }
     const treeData: IncomeExpenseReportData = {
       ...reportData,
       expenseCategoryDetails: [

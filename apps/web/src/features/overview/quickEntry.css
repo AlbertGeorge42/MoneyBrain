@@ -1,85 +1,4 @@
-/* 浮层：记账、交易详情。Modal / Drawer 的结构类名来自 Mantine，视觉值全部走 --mb-*。 */
-
-.mb-ov-overlay {
-  background: var(--mb-color-surface-overlay);
-}
-
-.mb-shared-modal {
-  width: var(--mb-modal-w);
-  max-width: calc(100vw - var(--mb-s-6));
-  border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border-strong);
-  border-radius: var(--mb-radius-lg);
-  background: var(--mb-color-surface-raised);
-  box-shadow: var(--mb-sh-3);
-}
-
-.mb-shared-sheet {
-  max-height: calc(var(--mb-mobile-h) - var(--mb-s-7));
-  border-top-left-radius: var(--mb-radius-lg);
-  border-top-right-radius: var(--mb-radius-lg);
-  background: var(--mb-color-surface-raised);
-}
-
-.mb-ov-overlay-head {
-  padding: var(--mb-s-4) var(--mb-s-5) 0;
-  border-bottom: 0;
-  background: transparent;
-}
-
-.mb-ov-title-wrap {
-  display: block;
-}
-
-.mb-ov-title-copy {
-  display: flex;
-  flex-direction: column;
-  gap: var(--mb-s-1);
-}
-
-.mb-ov-overlay-title {
-  font-family: var(--mb-font-display);
-  font-size: var(--mb-fs-4);
-  font-weight: 600;
-  line-height: var(--mb-lh-tight);
-  color: var(--mb-color-text-primary);
-}
-
-.mb-ov-sub {
-  font-size: var(--mb-fs-0);
-  color: var(--mb-color-text-tertiary);
-}
-
-.mb-ov-body {
-  padding: var(--mb-s-4) var(--mb-s-5) var(--mb-s-5);
-}
-
-.mb-shared-sheet .mb-ov-overlay-head {
-  padding: var(--mb-s-3) var(--mb-page-pad-mobile) 0;
-}
-
-.mb-shared-sheet .mb-ov-body {
-  padding: var(--mb-s-3) var(--mb-page-pad-mobile)
-    calc(var(--mb-s-5) + env(safe-area-inset-bottom));
-}
-
-.mb-ov-close {
-  color: var(--mb-color-text-secondary);
-}
-
-.mb-ov-form {
-  display: flex;
-  flex-direction: column;
-  gap: var(--mb-s-4);
-}
-
-.mb-ov-field {
-  display: flex;
-  flex-direction: column;
-  gap: var(--mb-s-2);
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
+/* 快速记账浮层业务样式。Modal / Sheet 的通用外观由 shared/overlay.css 与 shared/sheet.css 提供。 */
 
 /* ===== 记账浮层（W1） ===== */
 
@@ -189,11 +108,6 @@
   color: var(--mb-color-text-secondary);
 }
 
-.mb-ov-error {
-  font-size: var(--mb-fs-0);
-  color: var(--mb-color-expense);
-}
-
 .mb-ov-entry-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -260,10 +174,6 @@
 
 .mb-ov-accounts-scroll::-webkit-scrollbar {
   display: none;
-}
-
-.mb-ov-field {
-  min-width: 0;
 }
 
 .mb-ov-account {

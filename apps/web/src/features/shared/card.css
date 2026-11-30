@@ -33,11 +33,6 @@
   gap: var(--mb-s-3);
 }
 
-/* report：块级排版，圆角与其它卡片同走 --mb-radius-md。 */
-.mb-rp-card {
-  min-width: 0;
-}
-
 /* 移动端卡片内距统一 16（design-tokens §5.2）：桌面 20，报表卡不再单独 12。 */
 .mb-shell-scroll .mb-shared-card,
 .mb-shell-scroll .mb-rp-card {

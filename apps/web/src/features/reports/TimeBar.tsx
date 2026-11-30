@@ -193,7 +193,7 @@ export function TimeBar({
             <ChevronRight size={18} />
           </IconButton>
         </div>
-        <span className={`mb-rp-range-state --${state}`} aria-live="polite">
+        <span className={`mb-rp-range-state mb-rp-range-state--${state}`} aria-live="polite">
           {RANGE_STATE_LABEL[state]}
         </span>
         <Segmented

@@ -32,8 +32,6 @@ import {
   shiftMonth,
 } from './budgetModel'
 import type { BudgetKind, BudgetPageData, BudgetPageRow, BudgetUsageStatus } from './budgetModel'
-import '../overview/overview.css'
-import '../overview/overlays.css'
 import './budgets.css'
 
 interface BudgetPageProps {
@@ -123,7 +121,7 @@ function Ring({ percent, level, size }: { percent: number; level: string; size: 
         : 'var(--mb-color-accent)'
   return (
     <div
-      className={`mb-bg-ring --${size}`}
+      className={`mb-bg-ring mb-bg-ring--${size}`}
       style={{
         background: `conic-gradient(${ink} ${value}%, var(--mb-color-surface-sunken) 0)`,
       }}

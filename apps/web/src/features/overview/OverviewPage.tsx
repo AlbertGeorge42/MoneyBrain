@@ -30,7 +30,6 @@ import {
   groupRecentTransactions,
 } from './model'
 import './overview.css'
-import '@/features/reports/reports.css'
 
 /** 总览支出分类环：把 category-breakdown 的扁平切片适配成共享环的节点，不算第二份环实现。 */
 function ExpenseDonut({

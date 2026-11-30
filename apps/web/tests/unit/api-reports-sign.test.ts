@@ -5,27 +5,9 @@
 import { describe, expect, it } from 'vitest'
 import type { IncomeExpenseReportData, ReportValue } from '@contracts/types'
 import { mapFlowReport } from '@/features/reports/apiReports'
-import type { Ledger } from '@/features/overview/model'
 
 function value(actual: number): ReportValue {
   return { actual, predicted: 0 }
-}
-
-const ledger: Ledger = {
-  accounts: [{ id: 'wallet', name: '钱包', kind: 'cash', balance: 2_800 }],
-  categories: [{ id: 'food', name: '餐饮', type: 'expense' }],
-  budgets: [],
-  transactions: [
-    {
-      id: 'tx-food',
-      date: '2026-11-04',
-      type: 'expense',
-      categoryId: 'food',
-      note: '生产冷启动',
-      accountId: 'wallet',
-      amount: -2_800,
-    },
-  ],
 }
 
 const reportData: IncomeExpenseReportData = {
