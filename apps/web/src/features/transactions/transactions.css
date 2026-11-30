@@ -18,65 +18,15 @@
   gap: var(--mb-s-3);
 }
 
-.mb-tx-search {
-  position: relative;
-  display: flex;
+/* 搜索在工具栏里的占比属于页面布局；尺寸、焦点与清除由 Shared SearchInput 负责。 */
+.mb-tx-searchfield {
   flex: 1 1 260px;
-  align-items: center;
-  gap: var(--mb-s-2);
-  min-width: 0;
-  height: var(--mb-control-h);
-  padding: 0 var(--mb-s-3);
-  border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border);
-  border-radius: var(--mb-radius-sm);
-  background: var(--mb-color-surface-raised);
 }
 
-.mb-tx-search:focus-within {
-  border-color: var(--mb-color-accent);
-  outline: calc(var(--mb-border-width) * 2) var(--mb-border-style) var(--mb-color-focus);
-  outline-offset: calc(var(--mb-border-width) * 2);
-}
-
-.mb-tx-search-icon {
-  flex: none;
-  color: var(--mb-color-text-tertiary);
-}
-
-.mb-tx-search-input {
-  flex: 1;
-  min-width: 0;
-  height: 100%;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--mb-color-text-primary);
-  font-family: var(--mb-font-ui);
-  font-size: var(--mb-fs-2);
-  outline: none;
-}
-
-.mb-tx-search-input::placeholder {
-  color: var(--mb-color-text-tertiary);
-}
-
-.mb-tx-search-clear {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: var(--mb-s-5);
-  height: var(--mb-s-5);
-  padding: 0;
-  border: 0;
-  border-radius: var(--mb-radius-pill);
-  background: transparent;
-  color: var(--mb-color-text-secondary);
-  cursor: pointer;
-}
-
-.mb-tx-search-clear:hover {
-  background: var(--mb-color-surface-hover);
+@media (max-width: 767px) {
+  .mb-tx-searchfield {
+    flex-basis: 100%;
+  }
 }
 
 .mb-tx-type-group {

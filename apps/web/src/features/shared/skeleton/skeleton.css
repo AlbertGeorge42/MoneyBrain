@@ -22,6 +22,11 @@
   padding-left: var(--mb-s-5);
 }
 
+.mb-shared-setting-row--flush {
+  align-self: stretch;
+  padding-inline: 0;
+}
+
 .mb-set-row-copy {
   display: flex;
   min-width: 0;

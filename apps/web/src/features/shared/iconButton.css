@@ -29,11 +29,12 @@
   height: var(--mb-touch);
 }
 
-/* 移动端触控下限：页内 sm 图标按钮在移动设备态放大到 44px
-   （原 set/rp 各自写死，这里收成一条）。 */
-[data-device='mobile'] .mb-shared-iconbtn--sm {
-  width: var(--mb-touch);
-  height: var(--mb-touch);
+/* 移动端触控下限：sm 的命中区放大到 44，图标尺寸不变。 */
+@media (max-width: 767px) {
+  .mb-shared-iconbtn--sm {
+    width: var(--mb-touch);
+    height: var(--mb-touch);
+  }
 }
 
 .mb-shared-iconbtn:focus-visible {

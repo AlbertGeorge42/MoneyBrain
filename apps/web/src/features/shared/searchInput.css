@@ -1,0 +1,66 @@
+/* 搜索输入：Shared Input 负责外壳尺寸与焦点，这里只负责图标/清除的组合。 */
+
+.mb-shared-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.mb-shared-search-icon {
+  position: absolute;
+  left: var(--mb-s-3);
+  color: var(--mb-color-text-tertiary);
+  pointer-events: none;
+}
+
+.mb-shared-search-input {
+  padding-left: calc(var(--mb-s-3) + var(--mb-s-4) + var(--mb-s-2));
+}
+
+.mb-shared-search--clearable .mb-shared-search-input {
+  padding-right: calc(var(--mb-s-3) + var(--mb-s-5) + var(--mb-s-2));
+}
+
+.mb-shared-search-input::placeholder {
+  color: var(--mb-color-text-tertiary);
+}
+
+/* 隐藏浏览器原生清除图标，避免与组件自己的清除入口重复。 */
+.mb-shared-search-input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.mb-shared-search-clear {
+  position: absolute;
+  right: var(--mb-s-2);
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--mb-s-5);
+  height: var(--mb-s-5);
+  padding: 0;
+  border: 0;
+  border-radius: var(--mb-radius-pill);
+  background: transparent;
+  color: var(--mb-color-text-secondary);
+  cursor: pointer;
+}
+
+/* 视觉 24px，命中区扩到约 40px；不靠放大按钮改变视觉高度。 */
+.mb-shared-search-clear::after {
+  content: '';
+  position: absolute;
+  inset: calc(var(--mb-s-2) * -1);
+}
+
+.mb-shared-search-clear:hover {
+  background: var(--mb-color-surface-hover);
+}
+
+.mb-shared-search-clear:focus-visible {
+  outline: calc(var(--mb-border-width) * 2) var(--mb-border-style) var(--mb-color-focus);
+  outline-offset: 0;
+}

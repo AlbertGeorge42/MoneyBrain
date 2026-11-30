@@ -95,7 +95,7 @@ export function ClearSheet({
         <label className="mb-set-field">
           <FieldLabel>输入「{CLEAR_WORD}」确认</FieldLabel>
           <input
-            className="mb-shared-input mb-shared-input--lg"
+            className="mb-shared-input"
             value={clearWord}
             placeholder={CLEAR_WORD}
             onChange={(event) => onWordChange(event.target.value)}

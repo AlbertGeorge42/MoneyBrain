@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useRef, useState, type Ref } from 'rea
 import { Search, SlidersHorizontal, X } from 'lucide-react'
 import { useLedger } from '@/features/overview/ledgerStore'
 import {
-  CURRENT_MONTH_LABEL,
   TODAY,
   getCategory,
   getCategoryName,
@@ -11,6 +10,7 @@ import { EMPTY_LEDGER } from '@/features/overview/apiLedger'
 import { ColdStartGuide, ErrorPanel, LoadingSkeleton } from '@/features/shared/StateViews'
 import { Card } from '@/features/shared/Card'
 import { Button } from '@/features/shared/Button'
+import { SearchInput } from '@/features/shared/SearchInput'
 import { ControlRow } from '@/features/shared/skeleton/ControlRow'
 import { PageShell } from '@/features/shared/skeleton/PageShell'
 import { ToastViewport } from '@/features/shared/toast'
@@ -66,38 +66,13 @@ interface TransactionsPageProps {
 
 function PageHead({
   device,
-  dataState,
-  count,
-  periodLabel,
 }: {
   device: DeviceMode
-  dataState: DataState
-  count: number
-  periodLabel: string
 }) {
-  // 页头「共 N 笔」已是本月口径（不含未来）；未来记录在列表里以「未来」分组自证。
-  const note =
-    dataState === 'normal'
-      ? `共 ${count} 笔`
-      : dataState === 'loading'
-        ? '正在读取本地账本'
-        : dataState === 'empty'
-          ? '尚未开始记账'
-          : '本地账本读取失败'
-
-  if (device === 'mobile') {
-    return (
-      <p className="mb-shell-page-meta">
-        {periodLabel} · {note}
-      </p>
-    )
-  }
-
+  if (device === 'mobile') return null
   return (
     <div className="mb-shell-page-head">
       <h1 className="mb-shell-page-title">流水</h1>
-      <span className="mb-shell-meta">{periodLabel}</span>
-      <p className="mb-shell-sub">{note}</p>
     </div>
   )
 }
@@ -132,28 +107,16 @@ function Toolbar({
   return (
     <section className="mb-tx-toolbar" aria-label="流水工具栏">
       <div className="mb-tx-toolbar-row">
-        <label className="mb-tx-search" htmlFor="mb-tx-search-input">
-          <Search size={16} className="mb-tx-search-icon" aria-hidden="true" />
-          <input
-            ref={searchRef}
-            id="mb-tx-search-input"
-            className="mb-tx-search-input"
-            type="search"
-            placeholder="搜索备注、账户、分类…"
-            value={query}
-            onChange={(event) => onQuery(event.target.value)}
-            autoComplete="off"
-          />
-          {query && (
-            <Button
-              className="mb-tx-search-clear"
-              aria-label="清空搜索"
-              onClick={() => onQuery('')}
-            >
-              <X size={14} />
-            </Button>
-          )}
-        </label>
+        <SearchInput
+          ref={searchRef}
+          className="mb-tx-searchfield"
+          aria-label="搜索备注、账户、分类"
+          placeholder="搜索备注、账户、分类…"
+          value={query}
+          onValueChange={onQuery}
+          clearable
+          autoComplete="off"
+        />
 
         <div className="mb-tx-type-group" role="group" aria-label="类型筛选">
           {TYPE_OPTIONS.map((option) => (
@@ -346,7 +309,6 @@ export function TransactionsPage({
       : filtered
   // 「本月/未来」以真实账本的今天为准；无快照时退回固定 TODAY 兜底。
   const today = ledger.snapshot?.today ?? TODAY
-  const periodLabel = ledger.snapshot?.periodLabel ?? CURRENT_MONTH_LABEL
   const groups = groupTransactions(sorted, today)
   const { current: monthTotals, future: futureTotals } = splitTotalsByToday(filtered, today, {
     includeExcluded,
@@ -486,7 +448,7 @@ export function TransactionsPage({
   // Ledger 层的显式错误 / 空态优先于 query 加载态，避免被 hydration 阻塞。
   if (dataState === 'empty') {
     return (
-      <PageShell head={<PageHead device={device} dataState={dataState} count={0} periodLabel={periodLabel} />}>
+      <PageShell head={<PageHead device={device} />}>
         <ColdStartGuide
           variant="transactions"
           hasAccount={hasAccount}
@@ -502,7 +464,7 @@ export function TransactionsPage({
 
   if (dataState === 'error' || transactions.status === 'error') {
     return (
-      <PageShell head={<PageHead device={device} dataState={dataState} count={0} periodLabel={periodLabel} />}>
+      <PageShell head={<PageHead device={device} />}>
         <ErrorPanel
           onRetry={() => {
             transactions.refetch()
@@ -515,7 +477,7 @@ export function TransactionsPage({
 
   if (dataState === 'loading' || !hydrated || transactions.status === 'initialLoading') {
     return (
-      <PageShell head={<PageHead device={device} dataState={dataState} count={0} periodLabel={periodLabel} />}>
+      <PageShell head={<PageHead device={device} />}>
         <LoadingSkeleton device={device} variant="transactions" />
       </PageShell>
     )
@@ -523,7 +485,7 @@ export function TransactionsPage({
 
   if (transactions.total === 0) {
     return (
-      <PageShell head={<PageHead device={device} dataState={dataState} count={0} periodLabel={periodLabel} />}>
+      <PageShell head={<PageHead device={device} />}>
         <ColdStartGuide
           variant="transactions"
           hasAccount={hasAccount}
@@ -541,7 +503,7 @@ export function TransactionsPage({
 
   return (
     <PageShell
-      head={<PageHead device={device} dataState={dataState} count={monthTotals.count} periodLabel={periodLabel} />}
+      head={<PageHead device={device} />}
       controls={
         <ControlRow>
           <Toolbar

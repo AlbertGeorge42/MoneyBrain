@@ -32,9 +32,3 @@
   line-height: var(--mb-lh-body);
   color: var(--mb-color-text-secondary);
 }
-
-/* 空态主按钮是唯一 CTA，移动端需要 44px 命中区；视觉高度仍由 Button size 决定。
-   归 Shared 管，报表/预算/设置页不再各自覆盖。 */
-[data-device='mobile'] .mb-shared-empty .mb-shared-btn {
-  min-height: var(--mb-touch);
-}

@@ -156,7 +156,7 @@ export function ImportSheet({
         <label className="mb-set-field">
           <FieldLabel>备份文件（.mbx / .zip / .csv / .json）</FieldLabel>
           <input
-            className="mb-shared-input mb-shared-input--lg mb-set-file"
+            className="mb-shared-input mb-set-file"
             type="file"
             accept=".mbx,.zip,.csv,.json"
             disabled={previewing || importing}
@@ -170,11 +170,7 @@ export function ImportSheet({
           </p>
         )}
 
-        {preview ? <ImportSummary value={preview} /> : (
-          <p className="mb-set-hint">
-            先解析预览：期间跨度、笔数、金额合计、无法识别的账户/分类与疑似重复都会在确认前显示。
-          </p>
-        )}
+        {preview ? <ImportSummary value={preview} /> : null}
       </div>
     </Sheet>
   )

@@ -47,12 +47,9 @@ import {
   type DrillTarget,
 } from './reportsModel'
 import {
-  RANGE_STATE_LABEL,
   bucketEndOf,
   bucketStartOf,
   clampAsOfPoint,
-  formatPointLabel,
-  formatRangeLabel,
   pointDrillRange,
   pointRangeState,
   presetRange,
@@ -335,26 +332,12 @@ export function ReportsPage({
       reportPageState
     )
 
-  // 页头三层：标题 / 区间上下文 / 相对今天的状态，与时间条共用同一套判定，避免两处口径分叉。
-  const headRange =
-    tab === 'balance'
-      ? formatPointLabel(time.point, time.gran, anchor)
-      : formatRangeLabel(time)
-  const headState =
-    RANGE_STATE_LABEL[
-      tab === 'balance'
-        ? pointRangeState(time.point, anchor, time.gran)
-        : rangeState(time.from, time.to, anchor)
-    ]
-
   const content = (
     <PageShell
       head={
         <PageHead
           device={device}
           tab={tab}
-          range={headRange}
-          state={headState}
           onTab={(next) => {
             setTab(next)
             setLedgerConfigOpen(false)

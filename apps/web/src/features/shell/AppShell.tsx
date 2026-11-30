@@ -70,7 +70,6 @@ function DesktopShell({
           <span className="mb-shell-mark" aria-hidden="true">MB</span>
           <span className="mb-shell-copy">
             <span className="mb-shell-name">MoneyBrain</span>
-            <span className="mb-shell-tag">账本 · 本地优先</span>
           </span>
         </div>
         <nav className="mb-shell-side-nav">

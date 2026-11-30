@@ -81,6 +81,7 @@ export function BackupSection({
       <section className="mb-set-datacard">
         {head}
         <SettingRow
+          flush
           label="开启自动备份"
           description={
             effectiveEnabled
@@ -99,7 +100,7 @@ export function BackupSection({
         <label className="mb-set-field">
           <FieldLabel>备份目录（绝对路径）</FieldLabel>
           <input
-            className="mb-shared-input mb-shared-input--lg"
+            className="mb-shared-input"
             value={effectiveDirectory}
             placeholder={config.defaultDirectory}
             onChange={(event) => onDirectoryChange(event.target.value)}
@@ -108,7 +109,7 @@ export function BackupSection({
         <label className="mb-set-field">
           <FieldLabel>备份间隔（小时）</FieldLabel>
           <input
-            className="mb-shared-input mb-shared-input--lg"
+            className="mb-shared-input"
             type="number"
             min={1}
             step={1}
@@ -119,7 +120,7 @@ export function BackupSection({
         <label className="mb-set-field">
           <FieldLabel>保留份数（份）</FieldLabel>
           <input
-            className="mb-shared-input mb-shared-input--lg"
+            className="mb-shared-input"
             type="number"
             min={1}
             step={1}

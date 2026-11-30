@@ -33,10 +33,12 @@
   gap: var(--mb-s-3);
 }
 
-/* 移动端卡片内距统一 16（design-tokens §5.2）：桌面 20，报表卡不再单独 12。 */
-.mb-shell-scroll .mb-shared-card,
-.mb-shell-scroll .mb-rp-card {
-  padding: var(--mb-s-4);
+/* 移动端卡片内距 16、桌面 20：由 Card 自身按视口决定，不依赖 Shell 容器。 */
+@media (max-width: 767px) {
+  .mb-shared-card,
+  .mb-rp-card {
+    padding: var(--mb-s-4);
+  }
 }
 
 /* 错误面板的左侧危险语义边。 */

@@ -98,7 +98,7 @@ export function OpeningSheet({
               <label className="mb-set-field">
                 <FieldLabel>期初余额（元）</FieldLabel>
                 <input
-                  className="mb-shared-input mb-shared-input--lg"
+                  className="mb-shared-input"
                   inputMode="decimal"
                   value={value.amount}
                   disabled={saving}
@@ -113,7 +113,7 @@ export function OpeningSheet({
               <label className="mb-set-field">
                 <FieldLabel>期初余额日期</FieldLabel>
                 <input
-                  className="mb-shared-input mb-shared-input--lg"
+                  className="mb-shared-input"
                   type="date"
                   value={value.date}
                   disabled={saving}

@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react'
 import { TextInput } from '@mantine/core'
-import { ChevronDown, ChevronRight, Search } from 'lucide-react'
+import { ChevronDown, ChevronRight } from 'lucide-react'
 import { minor } from '@domain/index'
 import { Button } from '@/features/shared/Button'
 import { FieldLabel } from '@/features/shared/FieldLabel'
 import { Segmented } from '@/features/shared/Segmented'
 import { Sheet } from '@/features/shared/Sheet'
 import { Modal } from '@/features/shared/Modal'
+import { SearchInput } from '@/features/shared/SearchInput'
 import type { DeviceMode } from '@/features/shared/types'
 import { accountDisplayName } from '@/features/shared/accountIdentity'
 import { formatCurrency } from '@/utils/format'
@@ -105,13 +106,11 @@ function AccountPicker({
       title={<span className="mb-ov-overlay-title">{title}</span>}
     >
       <div className="mb-ov-picker">
-        <TextInput
+        <SearchInput
           aria-label="搜索账户"
           placeholder="搜索账户"
           value={query}
-          onChange={(event) => setQuery(event.currentTarget.value)}
-          leftSection={<Search size={16} />}
-          classNames={{ input: 'mb-shared-input' }}
+          onValueChange={setQuery}
         />
         {matched.length === 0 ? (
           <p className="mb-ov-picker-empty">没有匹配的账户</p>

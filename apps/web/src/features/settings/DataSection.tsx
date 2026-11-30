@@ -81,7 +81,7 @@ export function DataSection({
       )
     }
     if (batches.length === 0) {
-      return <p>还没有导入记录。导入成功后会在这里显示可撤销的批次。</p>
+      return <p>还没有导入记录。</p>
     }
     return (
       <ul className="mb-set-batch-list">
@@ -173,7 +173,6 @@ export function DataSection({
               <ImportIssues summary={lastImport.summary} />
             </>
           )}
-          <p>导入前会先解析并展示预览，确认后才写入；失败不会留下半截数据。</p>
         </>
       </section>
       <section className="mb-set-datacard">

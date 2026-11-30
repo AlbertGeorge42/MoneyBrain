@@ -131,7 +131,6 @@ export function BalanceView({
       colorUniverse={colorUniverse}
       note={
         <p className="mb-rp-chart-note">
-          两环均按账户分类先显示占比，点分类进入该分类下的账户，点账户落到该账户的流水。
           资产环仅含正余额账户
           {report.negativeAssetCount > 0
             ? `（已排除 ${report.negativeAssetCount} 个负余额账户 ${currency(report.negativeAssetTotal)}，资产合计 ${currency(report.assetTotal)}）`

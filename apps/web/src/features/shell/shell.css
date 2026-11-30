@@ -61,11 +61,6 @@
   line-height: var(--mb-lh-tight);
 }
 
-.mb-shell-tag {
-  font-size: var(--mb-fs-0);
-  color: var(--mb-color-text-tertiary);
-}
-
 .mb-shell-side-nav {
   display: flex;
   flex-direction: column;
@@ -345,16 +340,6 @@
   padding-bottom: var(--mb-s-5);
 }
 
-/* 移动端可点击控件统一满足 44px 触控目标 */
-.mb-shell-scroll .mb-shared-link-btn,
-.mb-shell-scroll .mb-shared-btn--primary,
-.mb-shell-scroll .mb-shared-btn--secondary,
-.mb-shared-sheet .mb-shared-link-btn,
-.mb-shared-sheet .mb-shared-btn--primary,
-.mb-shared-sheet .mb-shared-btn--secondary {
-  min-height: var(--mb-touch);
-}
-
 .mb-shell-mobile-nav {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -427,10 +412,7 @@
 
 .mb-shell-side-nav-item:focus-visible,
 .mb-shell-mobile-nav-item:focus-visible,
-.mb-shell-fab:focus-visible,
-.mb-shared-link-btn:focus-visible,
-.mb-shared-btn--primary:focus-visible,
-.mb-shared-btn--secondary:focus-visible {
+.mb-shell-fab:focus-visible {
   outline: calc(var(--mb-border-width) * 2) var(--mb-border-style) var(--mb-color-focus);
   outline-offset: calc(var(--mb-border-width) * 2);
 }

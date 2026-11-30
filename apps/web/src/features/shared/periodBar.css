@@ -32,6 +32,8 @@
   justify-content: center;
   width: var(--mb-btn-h-sm);
   height: var(--mb-btn-h-sm);
+  /* 覆盖 shared Button 基类的 min-height:38，否则 32px 内件被撑到 38，外壳变 50。 */
+  min-height: 0;
   padding: 0;
   border: 0;
   border-radius: var(--mb-radius-sm);
@@ -77,13 +79,15 @@
   font-size: var(--mb-fs-0);
 }
 
-/* 移动端：按钮自身承担 44 命中区，外壳随内件增高到 56。 */
-.mb-shell-scroll .mb-shared-bar,
-.mb-shell-scroll .mb-rp-time-picker {
-  padding: var(--mb-s-1);
-}
+/* 移动端：导航按钮承担 44 命中区，外壳收窄内距；由组件自身按视口决定。 */
+@media (max-width: 767px) {
+  .mb-shared-bar,
+  .mb-rp-time-picker {
+    padding: var(--mb-s-1);
+  }
 
-.mb-shell-scroll .mb-shared-bar-nav {
-  width: var(--mb-touch);
-  height: var(--mb-touch);
+  .mb-shared-bar-nav {
+    width: var(--mb-touch);
+    height: var(--mb-touch);
+  }
 }

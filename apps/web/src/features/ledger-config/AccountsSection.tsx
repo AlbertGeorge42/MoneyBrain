@@ -498,9 +498,7 @@ export function AccountsSection({
         </div>
       </div>
 
-      <p className="mb-set-hint">
-        分组即后端的账户分类（AccountCategory）：只有「一级分类 → 账户」两层。拖动每行左侧的手柄即可上下调整顺序；账户直接挂在所属一级下，净资产与资产构成合计不变。新增分组默认不带「现金等价 / 投资」标识；把带标识的账户移入无标识的分组会改变现金流与投资占比，保存前会提示。
-      </p>
+      <p className="mb-set-hint">拖动每行左侧手柄可调整顺序。</p>
 
       <DndContext
         sensors={sensors}

@@ -11,6 +11,8 @@ interface SettingRowProps {
   value?: ReactNode
   /** 子级设置行缩进。 */
   indent?: boolean
+  /** 位于已带内距的卡片内时，去掉行自身左右内距并铺满。 */
+  flush?: boolean
   variant?: 'inline' | 'stack'
 }
 
@@ -24,12 +26,14 @@ export function SettingRow({
   control,
   value,
   indent = false,
+  flush = false,
   variant = 'inline',
 }: SettingRowProps) {
   const className = [
     'mb-shared-setting-row',
     variant === 'stack' ? 'mb-shared-setting-row--stack' : '',
     indent ? 'mb-shared-setting-row--indented' : '',
+    flush ? 'mb-shared-setting-row--flush' : '',
   ]
     .filter(Boolean)
     .join(' ')

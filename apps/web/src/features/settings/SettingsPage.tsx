@@ -569,7 +569,6 @@ export function SettingsPage({ device, dataState, onRetry }: SettingsPageProps) 
           empty || device !== 'desktop' ? undefined : (
             <header className="mb-set-head">
               <h1 className="mb-set-title">设置</h1>
-              <span className="mb-shell-meta">数据本地优先 · 自动备份可选</span>
             </header>
           )
         }

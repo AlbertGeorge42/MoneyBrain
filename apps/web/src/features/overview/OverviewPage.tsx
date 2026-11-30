@@ -21,7 +21,6 @@ import { RecentTransactions } from './RecentTransactions'
 import { useLedger } from './ledgerStore'
 import type { CategoryColorUniverse } from '@/features/shared/seriesColor'
 import {
-  CURRENT_MONTH_LABEL,
   categoryColorSlots,
   deriveBudgets,
   deriveExpenseCharts,
@@ -93,31 +92,11 @@ interface OverviewPageProps {
   onOpenReports: () => void
 }
 
-function PageHead({
-  device,
-  dataState,
-  periodLabel,
-}: {
-  device: DeviceMode
-  dataState: DataState
-  periodLabel: string
-}) {
-  const note =
-    dataState === 'loading'
-      ? '正在读取本地账本'
-      : dataState === 'empty'
-        ? '尚未开始记账'
-        : dataState === 'error'
-          ? '本地账本读取失败'
-          : null
-  if (device === 'mobile') {
-    return <p className="mb-shell-page-meta">{note ? `${periodLabel} · ${note}` : periodLabel}</p>
-  }
+function PageHead({ device }: { device: DeviceMode }) {
+  if (device === 'mobile') return null
   return (
     <div className="mb-shell-page-head">
       <h1 className="mb-shell-page-title">总览</h1>
-      <span className="mb-shell-meta">{periodLabel}</span>
-      {note && <p className="mb-shell-sub">{note}</p>}
     </div>
   )
 }
@@ -137,7 +116,6 @@ export function OverviewPage({
 }: OverviewPageProps) {
   const { ledger } = useLedger()
   // 有快照时用真实数据所在月份，否则回退到当月标签。
-  const periodLabel = ledger.snapshot?.periodLabel ?? CURRENT_MONTH_LABEL
   const today = ledger.snapshot?.today
   // 引导进度：empty 态按定义没有账户与流水；否则按账本实际内容派生。
   const hasAccount = dataState !== 'empty' && ledger.accounts.length > 0
@@ -173,7 +151,7 @@ export function OverviewPage({
 
   if (dataState === 'loading') {
     return (
-      <PageShell head={<PageHead device={device} dataState={dataState} periodLabel={periodLabel} />}>
+      <PageShell head={<PageHead device={device} />}>
         <LoadingSkeleton device={device} />
       </PageShell>
     )
@@ -181,7 +159,7 @@ export function OverviewPage({
 
   if (dataState === 'empty') {
     return (
-      <PageShell head={<PageHead device={device} dataState={dataState} periodLabel={periodLabel} />}>
+      <PageShell head={<PageHead device={device} />}>
         <ColdStartGuide
           variant="overview"
           hasAccount={hasAccount}
@@ -197,7 +175,7 @@ export function OverviewPage({
 
   if (dataState === 'error') {
     return (
-      <PageShell head={<PageHead device={device} dataState={dataState} periodLabel={periodLabel} />}>
+      <PageShell head={<PageHead device={device} />}>
         <ErrorPanel onRetry={onRetry} />
       </PageShell>
     )
@@ -232,7 +210,7 @@ export function OverviewPage({
   if (device === 'mobile') {
     return (
       <>
-      <PageShell head={<PageHead device={device} dataState={dataState} periodLabel={periodLabel} />}>
+      <PageShell head={<PageHead device={device} />}>
         <MobileHero summary={summary} />
         <MobileSnapshots summary={summary} />
         <AccountEntry
@@ -267,7 +245,7 @@ export function OverviewPage({
 
   return (
     <>
-    <PageShell head={<PageHead device={device} dataState={dataState} periodLabel={periodLabel} />}>
+    <PageShell head={<PageHead device={device} />}>
       <NetWorthHero summary={summary} />
       <AccountEntry
         summary={summary}

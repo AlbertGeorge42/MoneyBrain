@@ -18,6 +18,7 @@ export function Tabs<T extends string>({
   items,
   onChange,
   bordered,
+  scrollable,
   className,
 }: {
   label: string
@@ -25,6 +26,7 @@ export function Tabs<T extends string>({
   items: readonly TabItem<T>[]
   onChange: (next: T) => void
   bordered?: boolean
+  scrollable?: boolean
   className?: string
 }) {
   return (
@@ -36,6 +38,7 @@ export function Tabs<T extends string>({
       role="tablist"
       itemRole="tab"
       bordered={bordered}
+      scrollable={scrollable}
       className={className}
     />
   )

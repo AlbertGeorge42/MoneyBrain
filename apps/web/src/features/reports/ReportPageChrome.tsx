@@ -14,15 +14,11 @@ import { REPORT_TABS } from './reportsShared'
 export function PageHead({
   device,
   tab,
-  range,
-  state,
   onTab,
   onOpenSettings,
 }: {
   device: DeviceMode
   tab: ReportTab
-  range: string
-  state: string
   onTab: (next: ReportTab) => void
   onOpenSettings: () => void
 }) {
@@ -32,8 +28,8 @@ export function PageHead({
         <div className="mb-rp-mobile-head-row">
           <Tabs
             bordered
+            scrollable
             label="报表视图"
-            className="is-mobile"
             value={tab}
             items={REPORT_TABS}
             onChange={onTab}
@@ -53,11 +49,7 @@ export function PageHead({
 
   return (
     <div className="mb-rp-page-head">
-      <div className="mb-rp-page-copy">
-        <h1 className="mb-rp-page-title">报表</h1>
-        <span className="mb-shell-meta">{range}</span>
-        <p className="mb-shell-sub">{state}</p>
-      </div>
+      <h1 className="mb-rp-page-title">报表</h1>
       <div className="mb-rp-head-actions">
         <Tabs
           bordered
@@ -81,7 +73,7 @@ export function ReportsSeedNotice() {
       variant="report"
       icon={<ScanLine size={28} strokeWidth={1.8} />}
       title="演示数据不提供报表"
-      description="报表数字只由后端账本计算。当前是演示模式，切换到真实账本后四张报表才会出数。"
+      description="切换到真实账本后四张报表才会出数。"
     />
   )
 }

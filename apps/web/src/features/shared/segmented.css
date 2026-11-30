@@ -24,10 +24,6 @@
   min-width: 0;
 }
 
-[data-device='mobile'] .mb-shared-seg--fill-mobile .mb-shared-seg-btn {
-  flex: 1 1 0;
-  min-width: 0;
-}
 
 .mb-shared-seg-btn {
   display: inline-flex;
@@ -80,8 +76,40 @@
   outline-offset: var(--mb-border-width);
 }
 
-[data-device='mobile'] .mb-shared-seg-btn {
-  min-height: var(--mb-touch);
+/* 响应式尺寸由 Segmented 自身按视口决定：视觉尺寸与命中区分离。
+   sm/lg 直接抬到 44；xs 保持 28 视觉高度，用伪元素把命中区扩到 44。 */
+@media (max-width: 767px) {
+  .mb-shared-seg--fill-mobile .mb-shared-seg-btn {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .mb-shared-seg-btn:not(.mb-shared-seg-btn--xs) {
+    min-height: var(--mb-touch);
+  }
+
+  .mb-shared-seg-btn--xs {
+    position: relative;
+  }
+
+  .mb-shared-seg-btn--xs::after {
+    content: '';
+    position: absolute;
+    inset: calc((var(--mb-btn-h-xs) - var(--mb-touch)) / 2) 0;
+  }
+}
+
+/* 可横向滚动的分段容器（移动端页签等宽场景）；行为归属组件自身。 */
+@media (max-width: 767px) {
+  .mb-shared-seg--scrollable {
+    width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .mb-shared-seg--scrollable::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

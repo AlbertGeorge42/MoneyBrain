@@ -9,6 +9,7 @@ import { useState } from 'react'
 import { Search, Tag } from 'lucide-react'
 import { Button } from '@/features/shared/Button'
 import { FieldLabel } from '@/features/shared/FieldLabel'
+import { SearchInput } from '@/features/shared/SearchInput'
 import { SettingsSheetHead } from '@/features/shared/SettingsSheetHead'
 import { Sheet } from '@/features/shared/Sheet'
 import type { DeviceMode } from '@/features/shared/types'
@@ -83,11 +84,9 @@ export function IconPickerSheet({
       <div className="mb-set-sheet-body">
         <label className="mb-set-field">
           <FieldLabel>搜索</FieldLabel>
-          <input
-            className="mb-shared-input mb-shared-input--lg"
-            type="search"
+          <SearchInput
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            onValueChange={setQuery}
             placeholder="中文 / 英文，如 咖啡、coffee"
             aria-label="搜索图标"
           />

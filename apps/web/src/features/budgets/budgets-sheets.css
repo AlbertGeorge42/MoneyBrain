@@ -111,10 +111,6 @@
 /* 类型 / 周期分段已统一到 shared/segmented.css；等宽由 Segmented fill 承担，
    不同选项数自动均分，不再需要按 feature 写 grid-template-columns 与最小高度覆盖。 */
 
-.mb-bg-detail .mb-shared-btn--secondary {
-  min-height: var(--mb-control-h);
-}
-
 @media (max-width: 960px) {
   .mb-bg-hero {
     flex-direction: column;
@@ -158,7 +154,8 @@
   min-height: var(--mb-touch);
 }
 
-.mb-bg-detail .mb-bg-over-buttons .mb-shared-btn--secondary {
+/* 三个动作按钮等分：这是按钮组容器的布局，不指定 Button 变体。 */
+.mb-bg-over-buttons > * {
   flex: 1 1 auto;
 }
 

@@ -67,9 +67,6 @@ export function AppearanceSection({
       <p className="mb-set-theme-status" role="status">
         当前生效：{effectiveLabel}
       </p>
-      <p className="mb-set-hint">
-        切换后立即作用于整个应用，并记住选择；「跟随系统」会随操作系统外观自动变化。
-      </p>
     </div>
   )
 }

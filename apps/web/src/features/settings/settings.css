@@ -309,11 +309,6 @@
 }
 /* ===== 自动备份 ===== */
 
-/* 能力行位于卡片内距 16 的容器里：左右内距由卡片提供，行只负责垂直节奏。 */
-.mb-set-datacard > .mb-shared-setting-row {
-  align-self: stretch;
-  padding-inline: 0;
-}
 .mb-set-backup-meta {
   display: flex;
   flex-direction: column;

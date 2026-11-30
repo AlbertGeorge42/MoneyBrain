@@ -51,8 +51,10 @@
   height: 460px;
 }
 
-.mb-settings-host[data-device='mobile'] .mb-shared-settings-list {
-  height: 420px;
+@media (max-width: 767px) {
+  .mb-shared-settings-list {
+    height: 420px;
+  }
 }
 .mb-set-switch {
   position: relative;

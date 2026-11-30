@@ -28,6 +28,8 @@ export interface SegmentedProps<T extends string> {
   fill?: boolean
   /** 仅移动端等宽铺满（时间粒度：桌面按内容、移动端均分整行）。 */
   fillMobile?: boolean
+  /** 容器可横向滚动（移动端页签）；行为归属 Segmented 自身。 */
+  scrollable?: boolean
   bordered?: boolean
   ariaPressed?: boolean
   role?: 'group' | 'tablist'
@@ -44,6 +46,7 @@ export function Segmented<T extends string>({
   tone = 'raised',
   fill = false,
   fillMobile = false,
+  scrollable = false,
   bordered = false,
   ariaPressed = true,
   role = 'group',
@@ -55,6 +58,7 @@ export function Segmented<T extends string>({
     bordered ? 'mb-shared-seg--bordered' : '',
     fill ? 'mb-shared-seg--fill' : '',
     fillMobile ? 'mb-shared-seg--fill-mobile' : '',
+    scrollable ? 'mb-shared-seg--scrollable' : '',
     className,
   ]
     .filter(Boolean)

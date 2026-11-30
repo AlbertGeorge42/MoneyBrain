@@ -339,7 +339,7 @@ function EmptyPage({ onAdd }: { onAdd: () => void }) {
     <EmptyState
       icon={<Plus size={22} />}
       title="还没有预算"
-      description="为支出设置上限、为收入设置目标、为转账记录计划。第一条预算建好后，这一页会显示「可花多少」、接近上限与超支提醒。"
+      description="为支出设置上限、为收入设置目标、为转账记录计划。"
       action={
         <Button variant="primary" onClick={onAdd}>
           新增预算条目
@@ -719,7 +719,6 @@ export function BudgetPage({
         head={
           <BudgetPageHead
             device={device}
-            data={data}
             onAdd={() => onEditorOpenChange(true)}
           />
         }
@@ -743,7 +742,6 @@ export function BudgetPage({
         head={
           <BudgetPageHead
             device={device}
-            data={data}
             onAdd={() => onEditorOpenChange(true)}
           />
         }
@@ -767,7 +765,6 @@ export function BudgetPage({
         head={
           <BudgetPageHead
             device={device}
-            data={data}
             onAdd={() => onEditorOpenChange(true)}
             empty
           />
@@ -803,7 +800,6 @@ export function BudgetPage({
         head={
           <BudgetPageHead
             device={device}
-            data={data}
             onAdd={() => onEditorOpenChange(true)}
           />
         }
@@ -976,24 +972,17 @@ export function BudgetPage({
 
 function BudgetPageHead({
   device,
-  data,
   onAdd,
   empty,
 }: {
   device: DeviceMode
-  data: BudgetPageData
   onAdd: () => void
   empty?: boolean
 }) {
   if (device === 'mobile') return null
-  const count = data.groups.reduce((total, group) => total + group.rows.length, 0)
   return (
     <div className="mb-shell-page-head mb-bg-page-head">
-      <div className="mb-bg-page-copy">
-        <h1 className="mb-shell-page-title">预算</h1>
-        <span className="mb-shell-meta">{data.monthLabel}</span>
-        <p className="mb-shell-sub">{count} 个条目</p>
-      </div>
+      <h1 className="mb-shell-page-title">预算</h1>
       {!empty && (
         <Button variant="primary" className="mb-bg-add" onClick={onAdd}>
           <Plus size={16} /> 新增

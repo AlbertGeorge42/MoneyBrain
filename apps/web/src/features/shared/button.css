@@ -156,6 +156,11 @@
   white-space: nowrap;
 }
 
+.mb-shared-link-btn:focus-visible {
+  outline: calc(var(--mb-border-width) * 2) var(--mb-border-style) var(--mb-color-focus);
+  outline-offset: calc(var(--mb-border-width) * 2);
+}
+
 .mb-shared-link-btn:hover {
   color: var(--mb-color-text-primary);
 }
@@ -203,6 +208,14 @@
   --btn-pad-x: var(--mb-s-2);
   min-height: var(--mb-btn-h-sm);
   font-size: var(--mb-fs-0);
+}
+
+/* 移动端命中区由 Button 自身决定；视觉字号/图标不变。
+   行内文字按钮不占控件高度，保持排除；表格折叠按钮靠双类名特异性保持 28px。 */
+@media (max-width: 767px) {
+  .mb-shared-btn:not(.mb-shared-text-btn) {
+    min-height: var(--mb-touch);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

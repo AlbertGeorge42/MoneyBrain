@@ -18,15 +18,11 @@
   box-shadow: 0 0 0 var(--mb-s-1) var(--mb-color-accent-soft);
 }
 
-/* lg：设置页等需要 44px 字段高度的场景。 */
-.mb-shared-input--lg {
-  min-height: var(--mb-btn-h-lg);
-}
-
-/* 移动端输入框统一 44px 触控高度：视觉高度不变，只抬高命中区。
-   归 Shared 管，各 feature 不再各自覆盖 .mb-shared-input。 */
-[data-device='mobile'] .mb-shared-input {
-  min-height: var(--mb-touch);
+/* 移动端命中区由 Input 自身决定：视觉字号不变，只抬高高度。 */
+@media (max-width: 767px) {
+  .mb-shared-input {
+    min-height: var(--mb-touch);
+  }
 }
 
 /* select：隐藏原生箭头，由布局容器提供图标。 */

@@ -25,13 +25,6 @@
   min-height: var(--mb-s-7);
 }
 
-.mb-rp-page-copy {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: var(--mb-s-3);
-}
-
 /* 页级动作（视图切换 + 设置）固定在页头右缘，不再占用控件行。 */
 .mb-rp-head-actions {
   display: inline-flex;
@@ -112,17 +105,6 @@
   display: flex;
   align-items: center;
   gap: var(--mb-s-2);
-}
-
-/* 报表移动页头页签占满一行；基础视觉与触控高度由 shared/segmented.css 统一提供。 */
-.mb-rp-page[data-device='mobile'] .mb-shared-seg.is-mobile {
-  width: 100%;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.mb-rp-page[data-device='mobile'] .mb-shared-seg.is-mobile::-webkit-scrollbar {
-  display: none;
 }
 
 .mb-rp-page[data-device='mobile'] .mb-rp-time-main {

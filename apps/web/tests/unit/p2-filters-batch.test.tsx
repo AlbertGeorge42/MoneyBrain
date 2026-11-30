@@ -310,11 +310,12 @@ describe('#9 未来记录不计入本月合计', () => {
       </QueryClientProvider>,
     )
 
-    // 原缺陷：页头用筛选总数（4 笔）又叠加「另有 1 笔未来」，读起来像 4+1。
+    // 原缺陷：本月笔数用筛选总数（4 笔）又叠加「另有 1 笔未来」，读起来像 4+1。
     expect(current.count).toBe(3)
     await waitFor(() => {
-      const head = container.querySelector('.mb-shell-sub')?.textContent ?? ''
-      expect(head).toBe('共 3 笔')
+      const live = container.querySelector('[aria-live="polite"]')?.textContent ?? ''
+      expect(live).toContain('当前筛选 3 笔')
+      expect(live).toContain('另有 1 笔未来不计入本月')
     })
   })
 })

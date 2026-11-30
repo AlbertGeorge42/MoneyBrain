@@ -136,7 +136,7 @@ export function RecycleBinPanel({ ledger }: { ledger: Ledger }) {
       <div className="mb-set-list-empty mb-set-list-empty--tall">
         <Trash2 size={24} />
         <p>回收站是空的</p>
-        <span>删除流水 / 账户 / 分类后 6 秒内可在提示中撤销；过期后才会进入这里。</span>
+        <span>删除后 6 秒内可在提示中撤销。</span>
       </div>
     )
   }

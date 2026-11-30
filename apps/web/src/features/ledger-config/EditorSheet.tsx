@@ -250,7 +250,7 @@ export function EditorSheet({
         <label className="mb-set-field">
           <FieldLabel>名称</FieldLabel>
           <input
-            className="mb-shared-input mb-shared-input--lg"
+            className="mb-shared-input"
             value={name}
             onChange={(event) => setName(event.target.value)}
             placeholder={
@@ -286,7 +286,7 @@ export function EditorSheet({
           <label className="mb-set-field">
             <FieldLabel>分组</FieldLabel>
             <select
-              className="mb-shared-input mb-shared-input--lg"
+              className="mb-shared-input"
               value={groupId}
               onChange={(event) => setGroupId(event.target.value)}
             >
@@ -356,7 +356,7 @@ export function EditorSheet({
             <label className="mb-set-field">
               <FieldLabel>期初余额（元）</FieldLabel>
               <input
-                className="mb-shared-input mb-shared-input--lg"
+                className="mb-shared-input"
                 inputMode="decimal"
                 value={initialBalance}
                 onChange={(event) => setInitialBalance(event.target.value)}
@@ -367,7 +367,7 @@ export function EditorSheet({
             <label className="mb-set-field">
               <FieldLabel>期初日期</FieldLabel>
               <input
-                className="mb-shared-input mb-shared-input--lg"
+                className="mb-shared-input"
                 type="date"
                 value={initialBalanceDate}
                 onChange={(event) => setInitialBalanceDate(event.target.value)}
@@ -378,7 +378,7 @@ export function EditorSheet({
               <label className="mb-set-field">
                 <FieldLabel>当前余额（元）</FieldLabel>
                 <input
-                  className="mb-shared-input mb-shared-input--lg"
+                  className="mb-shared-input"
                   inputMode="decimal"
                   value={balance}
                   onChange={(event) => setBalance(event.target.value)}
