@@ -1,5 +1,5 @@
 import { resolveAccountCategoryFlags } from '../../../../packages/domain/src/index.js'
-import { NotFoundError, ValidationError, parseOptionalIconKey } from '../common/index.js'
+import { NotFoundError, ValidationError, parseOptionalCategoryColorToken, parseOptionalIconKey } from '../common/index.js'
 import { getNextSort } from '../common/db.js'
 import * as accountRepo from '../db/repositories/account.repository.js'
 import * as accountCategoryRepo from '../db/repositories/account-category.repository.js'
@@ -42,6 +42,7 @@ export async function createAccountCategory(data: {
   /** 仅根节点可设置；子分类无条件忽略（运行时自动继承根节点值）。 */
   isInvestment?: boolean
   iconKey?: string | null
+  colorToken?: string | null
   sort?: number
 }) {
   // 账户分类只有「一级分类 → 账户」两层（requirements §3.3），不设子分类。
@@ -58,6 +59,7 @@ export async function createAccountCategory(data: {
       isCashEquivalent: data.isCashEquivalent ?? false,
       isInvestment: data.isInvestment ?? false,
       iconKey: parseOptionalIconKey(data.iconKey),
+      colorToken: parseOptionalCategoryColorToken(data.colorToken),
       sort: finalSort,
     },
   })
@@ -74,6 +76,7 @@ export async function updateAccountCategory(
     /** 仅根节点可修改；子分类忽略。 */
     isInvestment?: boolean
     iconKey?: string | null
+    colorToken?: string | null
     sort?: number
   }
 ) {
@@ -84,6 +87,7 @@ export async function updateAccountCategory(
   if (data.name !== undefined) updateData.name = data.name
   if (data.type !== undefined) updateData.type = data.type
   if (data.iconKey !== undefined) updateData.iconKey = parseOptionalIconKey(data.iconKey)
+  if (data.colorToken !== undefined) updateData.colorToken = parseOptionalCategoryColorToken(data.colorToken)
   if (data.sort !== undefined) updateData.sort = data.sort
   if (data.isCashEquivalent !== undefined) updateData.isCashEquivalent = data.isCashEquivalent
   if (data.isInvestment !== undefined) updateData.isInvestment = data.isInvestment

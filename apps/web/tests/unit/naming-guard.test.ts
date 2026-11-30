@@ -339,13 +339,17 @@ describe('前端命名规范守卫（§4 / §10 / §11 / §13）', () => {
     expect(css).toContain(":is(.mb-set-page, .mb-set-config)[data-device='mobile']")
   })
 
-  it('报表页移动端按钮规则不得穿透到浮层，否则折叠箭头被挤成 0 宽', () => {
+  it('报表页移动端不得 blanket 放大按钮，否则折叠箭头被挤成 0 宽', () => {
     const rel = (file: string) => relative(WEB_ROOT, file).split('\\').join('/')
     const reports = files.find((entry) => rel(entry.file).endsWith('features/reports/reports.css'))?.source ?? ''
-    expect(reports).toMatch(
-      /\.mb-rp-page\[data-device='mobile'\] \.mb-shared-btn:not\(\.mb-overlay-frame \.mb-shared-btn\)/,
-    )
+    expect(reports).not.toMatch(/\.mb-rp-page\[data-device='mobile'\] \.mb-shared-btn:not\(/)
     expect(reports).not.toMatch(/\.mb-rp-page\[data-device='mobile'\] \.mb-shared-btn\s*\{/)
+    // 只对空态操作按钮补触控高度，且不覆盖 padding。
+    expect(reports).toMatch(/\.mb-rp-page\[data-device='mobile'\] \.mb-shared-empty \.mb-shared-btn\s*\{[^}]*min-height:\s*var\(--mb-touch\)/)
+    // 流水页的全局触控规则不得用 .mb-shell-scroll .mb-shared-btn 误伤报表折叠按钮。
+    const tx = files.find((entry) => rel(entry.file).endsWith('features/transactions/transactions.css'))?.source ?? ''
+    expect(tx).not.toContain('.mb-shell-scroll .mb-shared-btn,')
+    expect(tx).toContain('.mb-tx-toolbar .mb-shared-btn')
   })
 
   it('配置行拖拽手柄必须清晰可见，二级账户行必须有图标', () => {
@@ -399,5 +403,13 @@ describe('前端命名规范守卫（§4 / §10 / §11 / §13）', () => {
     expect(groupBody).not.toContain('RowMenu')
     expect(cashflow).not.toContain('is-group')
     expect(css).not.toContain('.mb-set-row.is-group')
+
+    // 资产标记是固定业务色：现金红 / 投资蓝 / 其他灰，不跟 chart-series 分类色走。
+    for (const id of ['cash', 'investment', 'other']) {
+      expect(cashflow, `${id} 必须用固定资产 tone`).toContain(`${id}: 'asset-${id}'`)
+      expect(css, `${id} 缺少 tone class`).toContain(`.mb-set-icon.mb-tone-asset-${id}`)
+      expect(buildMbColorVarNames(false), `${id} 缺少固定色 token`).toContain(`--mb-color-asset-${id}`)
+    }
+    expect(cashflow).not.toContain('asset:${id}')
   })
 })

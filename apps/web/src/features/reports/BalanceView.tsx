@@ -11,6 +11,7 @@ import { Segmented } from '@/features/shared/Segmented'
 import { formatPercent } from '@/utils/format'
 import type { LedgerAccountCategory } from '@/features/overview/model'
 import type { DeviceMode } from '@/features/shared/types'
+import type { CategoryColorUniverse } from '@/features/shared/seriesColor'
 import {
   BalanceComposition,
   ChartCard,
@@ -54,6 +55,7 @@ export function BalanceView({
   onSide,
   onDrill,
   trendDesc = '近 12 个月',
+  colorUniverse,
 }: {
   device: DeviceMode
   report: BalanceReport
@@ -63,6 +65,8 @@ export function BalanceView({
   onDrill: (target: DrillTarget) => void
   /** 净值走势说明；预测区间传入窗口口径。 */
   trendDesc?: string
+  /** 账户分类最终槽位表；环图与设置页图标共用同一身份色。 */
+  colorUniverse?: CategoryColorUniverse
 }) {
   const [expanded, setExpanded] = useState<FoldState>({})
   const toggleGroup = (id: string) => setExpanded((current) => toggleFold(current, id))
@@ -124,6 +128,7 @@ export function BalanceView({
       liabilityTotal={report.liabilityTotal}
       device={device}
       onOpen={openAccount}
+      colorUniverse={colorUniverse}
       note={
         <p className="mb-rp-chart-note">
           两环均按账户分类先显示占比，点分类进入该分类下的账户，点账户落到该账户的流水。
@@ -186,6 +191,7 @@ export function BalanceView({
               total={side === 'assets' ? report.positiveAssetTotal : report.liabilityTotal}
               emptyText={side === 'assets' ? '暂无正余额资产' : '暂无负债账户'}
               device={device}
+              colorUniverse={colorUniverse}
               onOpen={openAccount}
             />
           </ChartCard>

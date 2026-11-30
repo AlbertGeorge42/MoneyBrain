@@ -232,6 +232,8 @@ export interface ImportAccountCategory {
   isInvestment?: boolean
   /** 受控图标 key；旧备份缺省时保持原值 / 默认图标。 */
   iconKey?: string | null
+  /** 受控身份色；旧备份缺省时保持原值 / 系统分槽。 */
+  colorToken?: string | null
   children?: ImportAccountCategory[]
 }
 
@@ -252,6 +254,8 @@ export interface ImportTransactionCategory {
   cashFlowType?: string
   /** 受控图标 key；旧备份缺省时保持原值 / 按名称映射。 */
   iconKey?: string | null
+  /** 受控身份色；旧备份缺省时保持原值 / 系统分槽。 */
+  colorToken?: string | null
   sort: number
   children?: ImportTransactionCategory[]
 }

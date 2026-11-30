@@ -5,7 +5,7 @@
  * 抽屉本身只负责输入与校验，不直接改账本。
  */
 import { useEffect, useState } from 'react'
-import { ChevronRight, Trash2 } from 'lucide-react'
+import { Check, ChevronRight, Trash2 } from 'lucide-react'
 import { Button } from '@/features/shared/Button'
 import { FieldLabel } from '@/features/shared/FieldLabel'
 import { SettingsSheetHead } from '@/features/shared/SettingsSheetHead'
@@ -15,6 +15,8 @@ import type { DeviceMode } from '@/features/shared/types'
 import { todayLocal } from '@/features/overview/apiLedger'
 import { parseMoneyInput } from '@/utils/money'
 import { resolveCategoryIcon, type CategoryIconGroupId } from '@/features/overview/categoryIcons'
+import { CATEGORY_COLOR_TOKENS } from '@contracts/constants'
+import { SERIES_COLORS, SERIES_COLOR_LABELS } from '@/features/shared/seriesColor'
 import type { AccountKind, Ledger, TxType } from '@/features/overview/model'
 import { CATEGORY_TABS } from './model'
 import { IconPickerSheet } from './IconPickerSheet'
@@ -49,6 +51,8 @@ export interface EditorSaveValue {
   initialBalanceDate: string
   /** 受控图标 key；账户 / 分类 / 账户分组通用，null = 自动。 */
   iconKey?: string | null
+  /** 受控身份色 token；分类 / 账户分组专用，null = 系统分槽 / 继承一级。 */
+  colorToken?: string | null
 }
 
 export function EditorSheet({
@@ -105,6 +109,8 @@ export function EditorSheet({
   const openingDate = account?.initialBalanceDate ?? todayLocal()
   // 账户、分类与一级账户分组都可配图标；空串表示「自动」（回退所属分组），保存时转成 null。
   const initialIconKey = account?.iconKey ?? category?.iconKey ?? group?.iconKey ?? ''
+  // 分类与一级账户分组可自定义身份色；空串表示「自动」（一级分槽 / 二级继承一级）。
+  const initialColorToken = category?.colorToken ?? group?.colorToken ?? ''
 
   const [name, setName] = useState(initialName)
   const [kind, setKind] = useState<AccountKind>(initialKind)
@@ -113,6 +119,7 @@ export function EditorSheet({
   const [initialBalance, setInitialBalance] = useState(String(openingBalance))
   const [initialBalanceDate, setInitialBalanceDate] = useState(openingDate)
   const [iconKey, setIconKey] = useState(initialIconKey)
+  const [colorToken, setColorToken] = useState(initialColorToken)
   const [iconPickerOpen, setIconPickerOpen] = useState(false)
 
   const currentCategory = account?.categoryId
@@ -189,6 +196,7 @@ export function EditorSheet({
       initialBalance: initialBalanceCents,
       initialBalanceDate,
       iconKey: iconKey || null,
+      colorToken: editor.kind === 'category' || editor.kind === 'accountGroup' ? colorToken || null : undefined,
     })
   }
 
@@ -201,11 +209,6 @@ export function EditorSheet({
             item.name.trim() === name.trim(),
         )
       : []
-  const editedGroupAccountCount =
-    editor.kind === 'accountGroup' && editor.groupId
-      ? ledger.accounts.filter((item) => item.categoryId === editor.groupId).length
-      : 0
-
   // 推荐逻辑：账户与其分组优先展示账户类（钱包 / 银行卡 / 房产 / 股票 / 基金 / 负债），
   // 收入分类优先展示收入类。只调整分组顺序并标注「推荐」，不预选任何值——默认仍是「自动」。
   const recommendedGroup: CategoryIconGroupId | null =
@@ -260,10 +263,46 @@ export function EditorSheet({
           />
         </label>
 
+        {editor.kind === 'category' && (
+          <div className="mb-set-field">
+            <FieldLabel>类型</FieldLabel>
+            <div className="mb-set-static">
+              {CATEGORY_TABS.find((tab) => tab.type === editor.type)?.label}
+              {editor.parentId ? ' · 二级' : ' · 一级'}
+            </div>
+          </div>
+        )}
+
+        {editor.kind === 'accountGroup' && (
+          <div className="mb-set-field">
+            <FieldLabel>归属</FieldLabel>
+            <div className="mb-set-static">
+              {editor.type === 'liability' ? '负债' : '资产'}
+            </div>
+          </div>
+        )}
+
+        {editor.kind === 'account' && (
+          <label className="mb-set-field">
+            <FieldLabel>分组</FieldLabel>
+            <select
+              className="mb-shared-input mb-shared-input--lg"
+              value={groupId}
+              onChange={(event) => setGroupId(event.target.value)}
+            >
+              <option value="">{editor.mode === 'create' ? '选择分组' : '未分组'}</option>
+              {groupOptions.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {groupOptionLabel(item)}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+
         {(editor.kind === 'account' || editor.kind === 'category' || editor.kind === 'accountGroup') && (
           <div className="mb-set-field">
             <FieldLabel>图标</FieldLabel>
-            {/* 图标网格收在独立抽屉里：这里只留当前图标与入口。 */}
             <Button
               className="mb-set-icon-current"
               aria-label="选择图标"
@@ -273,79 +312,47 @@ export function EditorSheet({
                 <CurrentIcon size={18} strokeWidth={1.8} />
               </span>
               <span className="mb-set-icon-current-text">
-                {iconKey
-                  ? '已选图标'
-                  : editor.kind === 'account'
-                    ? '自动（跟随分组）'
-                    : '自动（按名称匹配）'}
+                {iconKey ? '已选图标' : '自动'}
               </span>
               <ChevronRight size={16} />
             </Button>
-            <p className="mb-set-hint">
-              {editor.kind === 'account'
-                ? '图标会显示在账户列表中；选「自动」时跟随所属账户分组的图标。'
-                : '图标会显示在流水与分类详情中；选「自动」时按分类名称匹配，匹配不到则使用通用标签。'}
-            </p>
           </div>
         )}
 
-        {editor.kind === 'accountGroup' && (
-          <>
-            <div className="mb-set-field">
-              <FieldLabel>归属</FieldLabel>
-              <div className="mb-set-static">
-                {editor.type === 'liability' ? '负债账户分组' : '资产账户分组'}
-              </div>
+        {(editor.kind === 'category' || editor.kind === 'accountGroup') && (
+          <div className="mb-set-field">
+            <div className="mb-set-color-head">
+              <FieldLabel>颜色</FieldLabel>
+              <button
+                type="button"
+                className={`mb-set-color-auto${colorToken === '' ? ' is-selected' : ''}`}
+                aria-pressed={colorToken === ''}
+                onClick={() => setColorToken('')}
+              >
+                自动
+              </button>
             </div>
-            <p className="mb-set-hint">
-              分组即后端的账户分类，只有「一级分类 → 账户」两层。新建分组默认不带「现金等价 / 投资」标记，账户移入后按该分组的标记参与现金流与投资占比计算。
-            </p>
-            {duplicateGroup.length > 0 && (
-              <p className="mb-set-hint mb-set-hint--warning">
-                已存在同名分组「{duplicateGroup[0].name}」（#
-                {duplicateGroup[0].id.slice(-4)}），保存后将并存并按尾号区分。
-              </p>
-            )}
-            {editor.mode === 'edit' && (
-              <p className="mb-set-hint">
-                该分组下现有 {editedGroupAccountCount} 个账户。有账户引用时后端会拒绝删除。
-              </p>
-            )}
-          </>
+            <div className="mb-set-color-grid" role="group" aria-label="预设颜色">
+              {CATEGORY_COLOR_TOKENS.map((token, slot) => (
+                <button
+                  key={token}
+                  type="button"
+                  className={`mb-set-color-chip${colorToken === token ? ' is-selected' : ''}`}
+                  style={{ ['--chip-color' as string]: SERIES_COLORS[slot] }}
+                  aria-label={SERIES_COLOR_LABELS[slot]}
+                  title={SERIES_COLOR_LABELS[slot]}
+                  aria-pressed={colorToken === token}
+                  onClick={() => setColorToken(token)}
+                >
+                  {colorToken === token && <Check size={16} strokeWidth={2.5} />}
+                </button>
+              ))}
+            </div>
+          </div>
         )}
 
         {editor.kind === 'account' && (
           <>
-            <label className="mb-set-field">
-              <FieldLabel>账户分组</FieldLabel>
-              <select
-                className="mb-shared-input mb-shared-input--lg"
-                value={groupId}
-                onChange={(event) => setGroupId(event.target.value)}
-              >
-                <option value="">{editor.mode === 'create' ? '请选择分组' : '未分组'}</option>
-                {groupOptions.map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {item.type === 'liability' ? '负债' : '资产'} · {groupOptionLabel(item)}
-                  </option>
-                ))}
-              </select>
-            </label>
-            {groupId && (
-              <p className="mb-set-hint">
-                {(() => {
-                  const selected = groupOptions.find((item) => item.id === groupId)
-                  return selected
-                    ? `将计入${selected.type === 'liability' ? '负债' : '资产'}；余额按账户本身计算。`
-                    : null
-                })()}
-              </p>
-            )}
-            {flagChanged && (
-              <p className="mb-set-hint mb-set-hint--warning">
-                该分组与账户原分类的「现金等价 / 投资」标识不同；保存后现金流与投资占比会按新标识重算，净资产与资产构成不受影响。
-              </p>
-            )}
             <label className="mb-set-field">
               <FieldLabel>期初余额（元）</FieldLabel>
               <input
@@ -358,7 +365,7 @@ export function EditorSheet({
               />
             </label>
             <label className="mb-set-field">
-              <FieldLabel>期初余额日期</FieldLabel>
+              <FieldLabel>期初日期</FieldLabel>
               <input
                 className="mb-shared-input mb-shared-input--lg"
                 type="date"
@@ -367,11 +374,6 @@ export function EditorSheet({
                 disabled={accountHasTransactions}
               />
             </label>
-            <p className="mb-set-hint">
-              {accountHasTransactions
-                ? '该账户已有流水，期初余额已冻结。要修正余额请改「当前余额」，系统会生成一条可见的平账记录。'
-                : '期初余额 = 期初日期当天开始前的余额，当天交易照常计入。负债账户填负值（如信用卡欠款 ¥5,000 填 -5000）。'}
-            </p>
             {editor.mode === 'edit' && (
               <label className="mb-set-field">
                 <FieldLabel>当前余额（元）</FieldLabel>
@@ -384,31 +386,22 @@ export function EditorSheet({
                 />
               </label>
             )}
-            {editor.mode === 'edit' && (
-              <p className="mb-set-hint">
-                {accountHasTransactions
-                  ? '改「当前余额」不会改动期初，而是按差额自动生成一条平账记录（不计入收支与预算）。'
-                  : '账户尚无流水，当前余额与期初余额等价。'}
-              </p>
-            )}
-            {editor.mode === 'edit' && (
-              <p className="mb-set-hint">
-                账户顺序在账户列表中拖拽调整。
-              </p>
+            {accountHasTransactions && (
+              <p className="mb-set-hint">已有流水，期初余额冻结；改当前余额会生成平账记录。</p>
             )}
           </>
         )}
 
-        {editor.kind === 'category' && (
-          <div className="mb-set-field">
-            <FieldLabel>类型</FieldLabel>
-            <div className="mb-set-static">
-              {CATEGORY_TABS.find((tab) => tab.type === editor.type)?.label}
-              {editor.parentId ? ' · 二级分类' : ' · 一级分类'}
-            </div>
-          </div>
+        {flagChanged && (
+          <p className="mb-set-hint mb-set-hint--warning">
+            切换分组会改变现金等价 / 投资标识，现金流与投资占比将重算。
+          </p>
         )}
-
+        {duplicateGroup.length > 0 && (
+          <p className="mb-set-hint mb-set-hint--warning">
+            已有同名分组 #{duplicateGroup[0].id.slice(-4)}，保存后并存。
+          </p>
+        )}
         {error && <p className="mb-tx-form-error" role="alert">{error}</p>}
       </div>
 
@@ -417,11 +410,7 @@ export function EditorSheet({
         device={device}
         value={iconKey}
         recommendedGroup={recommendedGroup}
-        hint={
-          editor.kind === 'account'
-            ? '图标会显示在账户列表中；选「自动」时跟随所属账户分组的图标。'
-            : undefined
-        }
+        hint={editor.kind === 'account' ? '选「自动」时跟随所属分组的图标' : undefined}
         onSelect={setIconKey}
         onClose={() => setIconPickerOpen(false)}
       />

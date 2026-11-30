@@ -56,6 +56,8 @@ export interface FlowTreeNode {
   noBudget?: boolean
   /** 卡片合并「其他」时记录被并入的根分类，用于同口径下钻。 */
   mergedIds?: string[]
+  /** 类别身份 id（根分类 id）；图表按它与设置页共用同一类别色。 */
+  colorId?: string
 }
 
 export interface FlowReport {
@@ -92,6 +94,8 @@ export interface BalanceRow {
 export interface BalanceGroup {
   id: string
   name: string
+  /** 账户分类根 id；构成环据此与设置页共用同一身份色。 */
+  colorId?: string
   amount: number
   /** 该分组金额中的预测部分；≠ 0 时行内标「预测」。 */
   predicted?: number
@@ -138,13 +142,26 @@ export function buildBalanceGroups(
 ): BalanceGroup[] {
   const byId = new Map(categories?.map((category) => [category.id, category]) ?? [])
   const roots = new Map<string, BalanceGroup>()
+  // 设置页按「根账户分类 id」分槽；子分类也归入其根，避免环与图标不同色。
+  const rootIdOf = (id: string): string => {
+    let current = byId.get(id)
+    const visited = new Set<string>()
+    while (current?.parentId && !visited.has(current.id)) {
+      visited.add(current.id)
+      const parent = byId.get(current.parentId)
+      if (!parent) break
+      current = parent
+    }
+    return current?.id ?? id
+  }
 
-  const rootOf = (id: string, name: string): BalanceGroup => {
+  const rootOf = (id: string, name: string, colorId: string): BalanceGroup => {
     const existing = roots.get(id)
     if (existing) return existing
     const created: BalanceGroup = {
       id,
       name,
+      colorId,
       amount: 0,
       predicted: 0,
       accountCount: 0,
@@ -157,7 +174,11 @@ export function buildBalanceGroups(
   for (const row of rows) {
     const category = row.categoryId ? byId.get(row.categoryId) : undefined
     // 与设置页同口径：分类本身就是一层分组，子分类不再向父级归并。
-    const root = rootOf(category?.id ?? `kind:${row.kind}`, category?.name ?? row.kind)
+    const root = rootOf(
+      category?.id ?? `kind:${row.kind}`,
+      category?.name ?? row.kind,
+      category ? rootIdOf(category.id) : `kind:${row.kind}`,
+    )
     root.accounts.push(row)
     root.amount += row.amount
     root.predicted = (root.predicted ?? 0) + (row.predicted ?? 0)
@@ -186,6 +207,7 @@ export function buildBalanceTrees(groups: BalanceGroup[]): FlowTreeNode[] {
   return groups.map((group) => ({
     id: group.id,
     name: group.name,
+    colorId: group.colorId,
     amount: group.amount,
     count: group.accountCount,
     share: shareOf(group.amount),

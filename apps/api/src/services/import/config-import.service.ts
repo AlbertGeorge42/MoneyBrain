@@ -18,7 +18,7 @@ import {
   incSkipped,
 } from './shared.js'
 import * as accountRepo from '../../db/repositories/account.repository.js'
-import { parseDateLocal, parseOptionalIconKey } from '../../common/index.js'
+import { parseDateLocal, parseOptionalCategoryColorToken, parseOptionalIconKey } from '../../common/index.js'
 import * as accountCategoryRepo from '../../db/repositories/account-category.repository.js'
 import * as transactionCategoryRepo from '../../db/repositories/transaction-category.repository.js'
 import * as investmentAssetClassRepo from '../../db/repositories/investment-asset-class.repository.js'
@@ -70,6 +70,7 @@ async function importAccountCategories(
                 ...(item.isCashEquivalent !== undefined && { isCashEquivalent: item.isCashEquivalent }),
                 ...(item.isInvestment !== undefined && { isInvestment: item.isInvestment }),
                 ...(item.iconKey !== undefined && { iconKey: parseOptionalIconKey(item.iconKey) }),
+                ...(item.colorToken !== undefined && { colorToken: parseOptionalCategoryColorToken(item.colorToken) }),
               },
             },
             tx,
@@ -88,6 +89,7 @@ async function importAccountCategories(
               isCashEquivalent: item.isCashEquivalent ?? false,
               isInvestment: item.isInvestment ?? false,
               iconKey: parseOptionalIconKey(item.iconKey),
+              colorToken: parseOptionalCategoryColorToken(item.colorToken),
               sort,
             },
           },
@@ -234,6 +236,7 @@ async function importTransactionCategories(
                 cashFlowType: parentId === null ? (item.cashFlowType ?? existing.cashFlowType) : null,
                 sort: item.sort ?? existing.sort,
                 ...(item.iconKey !== undefined && { iconKey: parseOptionalIconKey(item.iconKey) }),
+                ...(item.colorToken !== undefined && { colorToken: parseOptionalCategoryColorToken(item.colorToken) }),
               },
             },
             tx,
@@ -252,6 +255,7 @@ async function importTransactionCategories(
               parentId,
               cashFlowType: parentId === null ? item.cashFlowType : null,
               iconKey: parseOptionalIconKey(item.iconKey),
+              colorToken: parseOptionalCategoryColorToken(item.colorToken),
               sort,
             },
           },

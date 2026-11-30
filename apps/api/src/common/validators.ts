@@ -11,7 +11,7 @@ import {
   type LocalDate,
   type Minor,
 } from '../../../../packages/domain/src/index.js'
-import { isCategoryIconKey } from '../../../../packages/contracts/constants.js'
+import { isCategoryColorToken, isCategoryIconKey } from '../../../../packages/contracts/constants.js'
 import type { ProjectionGranularity } from '../../../../packages/contracts/types/index.js'
 import { ValidationError } from './error.js'
 import { hasValue } from './utils.js'
@@ -62,6 +62,21 @@ export const parseOptionalIconKey = (value: unknown): string | null | undefined 
   if (value === null || value === '') return null
   if (!isCategoryIconKey(value)) {
     throw new ValidationError('图标取值不在允许集合内；可用图标见设置页的图标选择器')
+  }
+  return value
+}
+
+/**
+ * 可选的分类身份色 token。
+ * - 缺省：不修改（更新场景）
+ * - null / 空串：清空，一级由 id 稳定分槽、二级继承一级
+ * - 其他：必须命中受控 16 色色板，绝不静默落库 HEX
+ */
+export const parseOptionalCategoryColorToken = (value: unknown): string | null | undefined => {
+  if (value === undefined) return undefined
+  if (value === null || value === '') return null
+  if (!isCategoryColorToken(value)) {
+    throw new ValidationError('颜色取值不在允许集合内；可用颜色见设置页的预设色板')
   }
   return value
 }

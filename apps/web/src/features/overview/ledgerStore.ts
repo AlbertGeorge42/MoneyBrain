@@ -52,6 +52,8 @@ export interface LedgerAccountGroupInput {
   type: 'asset' | 'liability'
   /** 受控图标 key；null = 前端默认图标。 */
   iconKey?: string | null
+  /** 受控身份色 token；null = 按 id 稳定分槽。 */
+  colorToken?: string | null
 }
 
 /** 设置页分类表单：parentId 为父分类的真实 id。 */
@@ -61,12 +63,15 @@ export interface LedgerCategoryInput {
   parentId?: string | null
   /** 受控图标 key；null = 回退到按名称映射。 */
   iconKey?: string | null
+  /** 受控身份色 token；null = 一级按 id 分槽 / 二级继承一级。 */
+  colorToken?: string | null
 }
 
-/** 设置页分类 / 账户分组的改名与图标更新。 */
+/** 设置页分类 / 账户分组的改名、图标与颜色更新。 */
 export interface LedgerLabelUpdateInput {
   name: string
   iconKey?: string | null
+  colorToken?: string | null
 }
 
 /** 预算表单：金额为分；分类 id 为展示 id（API 模式由 context 翻成真实 id）。 */

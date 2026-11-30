@@ -18,6 +18,7 @@ import {
 import { barHeight, currency } from './reportsModel'
 import type { FlowTreeNode } from './reportsModel'
 import { DonutChart, type DonutKind } from '@/features/shared/DonutChart'
+import type { CategoryColorUniverse } from '@/features/shared/seriesColor'
 
 // 构成环的唯一实现已下沉到 shared；这里再导出一次，保持报表侧既有 import 路径不变。
 export { DonutChart, type DonutKind, type DonutNode } from '@/features/shared/DonutChart'
@@ -300,7 +301,7 @@ interface DonutSideConfig {
   nodes: FlowTreeNode[]
   total: number
   emptyText: string
-  colorUniverse?: readonly string[]
+  colorUniverse?: CategoryColorUniverse
 }
 
 /**
@@ -353,7 +354,7 @@ export function CompositionBars({
   /** 每一行都可点：打开与行金额同口径的下钻（含被并入的小类）。 */
   onOpen?: (node: FlowTreeNode, kind: DonutKind) => void
   namedCount?: number
-  colorUniverse?: { income?: readonly string[]; expense?: readonly string[] }
+  colorUniverse?: { income?: CategoryColorUniverse; expense?: CategoryColorUniverse }
 }) {
   return (
     <DonutCompare
@@ -391,6 +392,7 @@ export function BalanceComposition({
   device = 'desktop',
   onOpen,
   note,
+  colorUniverse,
 }: {
   assetTrees: FlowTreeNode[]
   liabilityTrees: FlowTreeNode[]
@@ -400,6 +402,8 @@ export function BalanceComposition({
   device?: DeviceMode
   onOpen?: (node: FlowTreeNode, kind: DonutKind) => void
   note?: ReactNode
+  /** 账户分类根 id → 最终槽位表；与设置页账户图标同色。 */
+  colorUniverse?: CategoryColorUniverse
 }) {
   return (
     <DonutCompare
@@ -412,6 +416,7 @@ export function BalanceComposition({
         nodes: assetTrees,
         total: assetTotal,
         emptyText: '暂无正余额资产',
+        colorUniverse,
       }}
       right={{
         title: '负债构成',
@@ -419,6 +424,7 @@ export function BalanceComposition({
         nodes: liabilityTrees,
         total: liabilityTotal,
         emptyText: '暂无负债账户',
+        colorUniverse,
       }}
       note={note}
     />
@@ -436,6 +442,7 @@ export function CompositionDonutSide({
   emptyText,
   namedCount = 6,
   colorUniverse,
+  colorById,
 }: {
   title: string
   kind: DonutKind
@@ -445,7 +452,9 @@ export function CompositionDonutSide({
   onOpen?: (node: FlowTreeNode, kind: DonutKind) => void
   emptyText: string
   namedCount?: number
-  colorUniverse?: readonly string[]
+  colorUniverse?: CategoryColorUniverse
+  /** 固定语义色（如现金流活动色）；命中节点身份时优先于类别身份色。 */
+  colorById?: ReadonlyMap<string, string>
 }) {
   return (
     <div className="mb-rp-compare-side">
@@ -470,6 +479,7 @@ export function CompositionDonutSide({
         emptyText={emptyText}
         namedCount={namedCount}
         colorUniverse={colorUniverse}
+        colorById={colorById}
       />
     </div>
   )

@@ -19,8 +19,10 @@ import { MobileHero, MobileSnapshots, NetWorthHero } from './Hero'
 import { NetWorthTrend } from './NetWorthTrend'
 import { RecentTransactions } from './RecentTransactions'
 import { useLedger } from './ledgerStore'
+import type { CategoryColorUniverse } from '@/features/shared/seriesColor'
 import {
   CURRENT_MONTH_LABEL,
+  categoryColorSlots,
   deriveBudgets,
   deriveExpenseCharts,
   deriveNetWorthTrend,
@@ -40,13 +42,14 @@ function ExpenseDonut({
   slices: ExpenseCategorySlice[]
   device: DeviceMode
   onOpen?: (node: DonutNode) => void
-  colorUniverse?: readonly string[]
+  colorUniverse?: CategoryColorUniverse
 }) {
   const visible = slices.filter((slice) => slice.amount > 0)
   const total = visible.reduce((sum, slice) => sum + slice.amount, 0)
   const nodes: DonutNode[] = visible.map((slice) => ({
     id: slice.id,
     name: slice.name,
+    colorId: slice.id,
     amount: slice.amount,
     count: 0,
     share: total > 0 ? (slice.amount / total) * 100 : 0,
@@ -211,7 +214,8 @@ export function OverviewPage({
   const trend = deriveNetWorthTrend(summary.netWorth, ledger.snapshot?.trend)
   const expenseCharts = deriveExpenseCharts(ledger)
   // 近 12 个月支出一级分类全集：总览与报表共用，保证同一分类跨页面、跨月份同色。
-  const categoryUniverse = expenseCharts.categories.map((slice) => slice.name.trim())
+  // 图表与设置页共用同一份最终槽位表：显式 colorToken 优先，其余按 id 稳定分槽。
+  const categoryUniverse = categoryColorSlots(ledger)
   const openCategory = (node: DonutNode) => {
     const ids = node.id === 'rest' && node.mergedIds ? node.mergedIds : [node.id]
     setDrill({

@@ -3,6 +3,7 @@
  * 展开状态由页面持有，这里只按固定四列派生可见行；数据范围回显在页面控件行标记。
  */
 import type { FoldState } from '@/features/shared/foldState'
+import type { CategoryColorUniverse } from '@/features/shared/seriesColor'
 import type { DeviceMode } from '@/features/shared/types'
 import {
   ChartCard,
@@ -48,7 +49,7 @@ export function FlowView({
   expanded: FoldState
   onFold: (id: string) => void
   onDrill: (node: FlowTreeNode, kind: DonutKind) => void
-  colorUniverse?: { income?: readonly string[]; expense?: readonly string[] }
+  colorUniverse?: { income?: CategoryColorUniverse; expense?: CategoryColorUniverse }
 }) {
   const flowOptions = (kind: 'income' | 'expense') => ({
     unit: '笔',

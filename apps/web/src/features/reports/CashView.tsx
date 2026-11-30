@@ -20,6 +20,14 @@ import {
 import { cashTotalOf } from './reportSettings'
 import type { CashSankey } from './cashSankeyModel'
 
+/** 现金流活动色：与桑基 ribbon、设置页活动分组共用同一批 token。 */
+const ACTIVITY_COLOR_TOKENS: ReadonlyMap<string, string> = new Map([
+  ['经营', 'var(--mb-color-activity-operating)'],
+  ['投资', 'var(--mb-color-activity-investing)'],
+  ['筹资', 'var(--mb-color-activity-financing)'],
+  ['未分类', 'var(--mb-color-text-tertiary)'],
+])
+
 /** 现金流活动分组 → 环节点：一级是活动分组，二级是分类；node id 用 categoryId，便于下钻。 */
 function cashDonutNodes(groups: CashGroup[], side: 'in' | 'out'): DonutNode[] {
   const total = cashTotalOf(groups)
@@ -27,6 +35,8 @@ function cashDonutNodes(groups: CashGroup[], side: 'in' | 'out'): DonutNode[] {
     .filter((group) => group.total > 0)
     .map((group) => ({
       id: `${side}:${group.key}`,
+      // 身份按活动分组固定，环图据此套活动色而不是按名称重新分槽。
+      colorId: `${side}:${group.key}`,
       name: group.name,
       amount: group.total,
       count: group.count,
@@ -87,6 +97,16 @@ export function CashView({
   const mobileMinRows = Math.max(inflowRows.length, outflowRows.length)
   const inflowNodes = cashDonutNodes(report.inflowGroups, 'in')
   const outflowNodes = cashDonutNodes(report.outflowGroups, 'out')
+  const activityColors = new Map<string, string>()
+  for (const [side, groups] of [
+    ['in', report.inflowGroups],
+    ['out', report.outflowGroups],
+  ] as const) {
+    for (const group of groups) {
+      const token = ACTIVITY_COLOR_TOKENS.get(group.key)
+      if (token) activityColors.set(`${side}:${group.key}`, token)
+    }
+  }
   // 环节点 id 与下钻分类的对应：活动分组键 → 其全部分类；分类键 → 自身。
   // 表格行直接持 CashChild.categoryId，不走这张表；两者都喂同一个 cashDrillTarget。
   const categoryIdsByNode = new Map<string, string[]>()
@@ -159,6 +179,7 @@ export function CashView({
               total={side === 'in' ? inflowTotal : outflowTotal}
               emptyText={side === 'in' ? '该期间没有流入' : '该期间没有流出'}
               device={device}
+              colorById={activityColors}
               onOpen={(node) => {
                 const categoryIds = categoryIdsOfNode(node, categoryIdsByNode)
                 if (categoryIds.length === 0) return

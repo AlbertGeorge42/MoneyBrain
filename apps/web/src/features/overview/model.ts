@@ -10,6 +10,8 @@ import {
   type CashFlowActivityKey, type Minor,
 } from '@domain/index'
 import { formatDay, parseDay } from '@/utils/date'
+import { categoryTone, resolveCategorySlots } from '@/features/shared/seriesColor'
+import { categoryColorSlotOfToken } from '@contracts/constants'
 
 export type TxType = 'expense' | 'income' | 'transfer' | 'refund' | 'adjustment'
 export type AccountKind = 'cash' | 'deposit' | 'investment' | 'credit'
@@ -50,6 +52,8 @@ export interface LedgerAccountCategory {
   effectiveIsInvestment?: boolean
   /** 用户设置的受控图标 key；null / 缺省 = 前端默认图标。 */
   iconKey?: string | null
+  /** 用户选择的受控身份色 token；null / 缺省 = 按 id 稳定分槽。 */
+  colorToken?: string | null
 }
 
 export interface LedgerCategory {
@@ -63,6 +67,8 @@ export interface LedgerCategory {
   effectiveCashFlowType?: CashFlowActivityKey | null
   /** 用户设置的受控图标 key；null / 缺省 = 回退到按名称映射。 */
   iconKey?: string | null
+  /** 用户选择的受控身份色 token；null / 缺省 = 一级按 id 分槽 / 二级继承一级。 */
+  colorToken?: string | null
 }
 
 export interface LedgerBudget {
@@ -642,6 +648,76 @@ export function getAccountIconKey(ledger: Ledger, accountId: string): string | u
   return group?.iconKey ?? undefined
 }
 
+/** 收支分类全集根 id：用于类别身份色的稳定分槽（一次传全集消解碰撞）。 */
+export function categoryRootIds(ledger: Ledger): string[] {
+  return ledger.categories.filter((category) => !category.parentId).map((category) => category.id)
+}
+
+/** 账户分类全集根 id：账户身份色与账户分组共用同一套稳定分槽。 */
+export function accountCategoryRootIds(ledger: Ledger): string[] {
+  return (ledger.accountCategories ?? [])
+    .filter((category) => !category.parentId)
+    .map((category) => category.id)
+}
+
+/**
+ * 收支分类最终槽位表：显式 colorToken 优先占槽，未指定的一级按 id 稳定分槽并避让。
+ * 设置页与图表都消费这张表，保证同一分类跨页同色。
+ */
+export function categoryColorSlots(ledger: Ledger): Map<string, number> {
+  const roots = ledger.categories.filter((category) => !category.parentId)
+  const explicit = new Map<string, number>()
+  for (const category of roots) {
+    const slot = categoryColorSlotOfToken(category.colorToken)
+    if (slot !== null) explicit.set(category.id, slot)
+  }
+  return resolveCategorySlots(categoryRootIds(ledger), explicit)
+}
+
+/** 账户分类最终槽位表：显式 colorToken 优先，其余按 id 稳定分槽。 */
+export function accountCategoryColorSlots(ledger: Ledger): Map<string, number> {
+  const roots = (ledger.accountCategories ?? []).filter((category) => !category.parentId)
+  const explicit = new Map<string, number>()
+  for (const category of roots) {
+    const slot = categoryColorSlotOfToken(category.colorToken)
+    if (slot !== null) explicit.set(category.id, slot)
+  }
+  return resolveCategorySlots(accountCategoryRootIds(ledger), explicit)
+}
+
+/**
+ * 收支分类图标 tone：
+ * - 二级有自己的 colorToken → 独立色（不随一级改变）
+ * - 否则继承一级最终色（一级显式色或自动分槽）
+ */
+export function categoryToneOf(ledger: Ledger, categoryId: string): string {
+  const category = ledger.categories.find((item) => item.id === categoryId)
+  const ownSlot = categoryColorSlotOfToken(category?.colorToken)
+  if (ownSlot !== null) return categoryTone(ownSlot)
+  const rootId = getCategoryRootId(ledger, categoryId)
+  return categoryTone(categoryColorSlots(ledger).get(rootId) ?? 0)
+}
+
+/** 账户（分组）图标 tone：按根分组最终色；账户跟随所属分组。 */
+export function accountToneOf(ledger: Ledger, accountId: string, groupId?: string | null): string {
+  const slots = accountCategoryColorSlots(ledger)
+  const account = ledger.accounts.find((item) => item.id === accountId)
+  const rootId = groupId ?? account?.categoryId ?? ''
+  const group = (ledger.accountCategories ?? []).find((item) => item.id === rootId)
+  const id = group?.parentId ? group.parentId : rootId
+  const ownSlot = categoryColorSlotOfToken(group?.colorToken)
+  return categoryTone(ownSlot ?? slots.get(id || '__ungrouped') ?? 0)
+}
+
+/** 账户分组图标 tone：按根分组最终色。 */
+export function accountGroupToneOf(ledger: Ledger, groupId: string): string {
+  const group = (ledger.accountCategories ?? []).find((item) => item.id === groupId)
+  const ownSlot = categoryColorSlotOfToken(group?.colorToken)
+  if (ownSlot !== null) return categoryTone(ownSlot)
+  const rootId = group?.parentId ?? groupId
+  return categoryTone(accountCategoryColorSlots(ledger).get(rootId) ?? 0)
+}
+
 export function accountKindLabel(kind: AccountKind): string {
   switch (kind) {
     case 'cash':
@@ -655,11 +731,22 @@ export function accountKindLabel(kind: AccountKind): string {
   }
 }
 
-export function transactionTone(transaction: LedgerTransaction): 'income' | 'expense' | 'transfer' {
-  if (transaction.type === 'income' || transaction.type === 'refund') return 'income'
-  if (transaction.type === 'expense') return 'expense'
-  if (transaction.type === 'adjustment') return transaction.amount < 0 ? 'expense' : 'income'
-  return 'transfer'
+export type TransactionTone = 'income' | 'expense' | 'transfer' | 'refund' | 'adjustment'
+
+/** 交易类型色：流水/详情里图标与金额只表达「这是什么行为」，与分类身份色分离。 */
+export function transactionTone(transaction: LedgerTransaction): TransactionTone {
+  switch (transaction.type) {
+    case 'income':
+      return 'income'
+    case 'expense':
+      return 'expense'
+    case 'refund':
+      return 'refund'
+    case 'adjustment':
+      return 'adjustment'
+    default:
+      return 'transfer'
+  }
 }
 
 export function transactionDirection(transaction: LedgerTransaction): string {

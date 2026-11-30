@@ -39,8 +39,8 @@ function serializeCategoryTree<T>(
   return result
 }
 
-function serializeAccountCategory(category: { name: string; type: string; sort: number; isCashEquivalent: boolean; isInvestment: boolean; iconKey?: string | null; children: unknown[] }): ImportAccountCategory {
-  // 旧账本 iconKey 为 null：不写进备份，保持导出格式向后兼容。
+function serializeAccountCategory(category: { name: string; type: string; sort: number; isCashEquivalent: boolean; isInvestment: boolean; colorToken?: string | null; children: unknown[] }): ImportAccountCategory {
+  // 旧账本 iconKey / colorToken 为 null：不写进备份，保持导出格式向后兼容。
   return serializeCategoryTree(category, (node) => {
     const c = node as Parameters<typeof serializeAccountCategory>[0]
     return {
@@ -49,11 +49,12 @@ function serializeAccountCategory(category: { name: string; type: string; sort: 
       sort: c.sort,
       isCashEquivalent: c.isCashEquivalent,
       isInvestment: c.isInvestment,
+      ...(c.colorToken != null && { colorToken: c.colorToken }),
     }
   })
 }
 
-function serializeTransactionCategory(category: { name: string; type: string; cashFlowType?: string; iconKey?: string | null; sort: number; children: unknown[] }): ImportTransactionCategory {
+function serializeTransactionCategory(category: { name: string; type: string; cashFlowType?: string; colorToken?: string | null; sort: number; children: unknown[] }): ImportTransactionCategory {
   return serializeCategoryTree(category, (node) => {
     const c = node as Parameters<typeof serializeTransactionCategory>[0]
     return {
@@ -61,6 +62,7 @@ function serializeTransactionCategory(category: { name: string; type: string; ca
       type: c.type,
       cashFlowType: c.cashFlowType,
       sort: c.sort,
+      ...(c.colorToken != null && { colorToken: c.colorToken }),
     }
   })
 }
@@ -80,6 +82,7 @@ export async function exportConfig(): Promise<string> {
       sort: c.sort,
       isCashEquivalent: c.isCashEquivalent,
       isInvestment: c.isInvestment,
+      colorToken: c.colorToken,
     }))
   )
   data.accountCategories = accountCategoryTree.map((cat) => serializeAccountCategory(cat as Parameters<typeof serializeAccountCategory>[0]))
@@ -111,6 +114,7 @@ export async function exportConfig(): Promise<string> {
       type: c.type,
       sort: c.sort,
       cashFlowType: c.cashFlowType ?? undefined,
+      colorToken: c.colorToken,
     }))
   )
   data.transactionCategories = transactionCategoryTree.map((cat) => serializeTransactionCategory(cat as Parameters<typeof serializeTransactionCategory>[0]))

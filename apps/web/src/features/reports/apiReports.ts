@@ -130,6 +130,7 @@ function treeOf(
     .map((detail) => ({
       id: detail.categoryId,
       name: detail.name,
+      colorId: detail.categoryId,
       amount: amountOf(detail),
       predicted: predictedOf(detail),
       count: detail.count,
@@ -498,6 +499,7 @@ function projectionTreeOf(
     .map((detail) => ({
       id: detail.categoryId,
       name: detail.name,
+      colorId: detail.categoryId,
       amount: amountOf(detail),
       predicted: predictedOf(detail),
       noBudget: !detail.hasBudget ? true : undefined,

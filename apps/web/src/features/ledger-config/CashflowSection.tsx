@@ -58,10 +58,26 @@ const CASHFLOW_TABS: readonly { id: CashflowTab; label: string }[] = [
   { id: 'expense', label: '支出分类' },
 ]
 
+/** 活动分组的固定语义色：与 Sankey / 图例共用 --mb-color-activity-*。 */
+const ACTIVITY_TONES: Record<ActivityGroupId, string | undefined> = {
+  operating: 'activity-operating',
+  investing: 'activity-investing',
+  financing: 'activity-financing',
+  unassigned: undefined,
+}
+
+/** 资产标记是固定业务语义，不随用户自定义分类色漂移：现金红、投资蓝、其他灰。 */
+const ASSET_TONES: Record<AssetMarkId, string> = {
+  cash: 'asset-cash',
+  investment: 'asset-investment',
+  other: 'asset-other',
+}
+
 /** 固定一级分组行：与可配置一级行同结构（折叠位 + 图标 + 名称 + 行尾手柄），但不提供 ⋯ 菜单。 */
 function FixedGroupRow({
   label,
   icon: Icon,
+  tone,
   open,
   empty,
   onToggle,
@@ -69,6 +85,7 @@ function FixedGroupRow({
 }: {
   label: string
   icon: LucideIcon
+  tone?: string
   open: boolean
   empty: boolean
   onToggle: () => void
@@ -86,7 +103,7 @@ function FixedGroupRow({
         >
           {open ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
         </Button>
-        <span className="mb-set-icon">
+        <span className={`mb-set-icon${tone ? ` mb-tone-${tone}` : ''}`}>
           <Icon size={16} />
         </span>
         <span className="mb-set-name">{label}</span>
@@ -163,6 +180,7 @@ export function CashflowSection({
                 key={group.id}
                 label={group.label}
                 icon={ASSET_MARK_ICONS[group.id]}
+                tone={ASSET_TONES[group.id]}
                 open={open}
                 empty={empty}
                 onToggle={() => onToggleExpanded(groupKey)}
@@ -172,7 +190,7 @@ export function CashflowSection({
                   return (
                   <div key={category.id} className="mb-set-row is-child">
                     <span className="mb-set-child-space" aria-hidden="true" />
-                    <span className="mb-set-icon">
+                    <span className={`mb-set-icon mb-tone-${ASSET_TONES[group.id]}`}>
                       <Icon size={16} />
                     </span>
                     <span className="mb-set-name">{category.name}</span>
@@ -234,6 +252,7 @@ export function CashflowSection({
               key={group.id}
               label={group.label}
               icon={ACTIVITY_ICONS[group.id]}
+              tone={ACTIVITY_TONES[group.id]}
               open={open}
               empty={empty}
               onToggle={() => onToggleExpanded(groupKey)}
@@ -241,7 +260,7 @@ export function CashflowSection({
               {groupRows.map(({ row }) => (
                 <div key={row.id} className="mb-set-row is-child">
                   <span className="mb-set-child-space" aria-hidden="true" />
-                  <span className="mb-set-icon">
+                  <span className={`mb-set-icon${ACTIVITY_TONES[group.id] ? ` mb-tone-${ACTIVITY_TONES[group.id]}` : ''}`}>
                     <Tag size={16} />
                   </span>
                   <span className="mb-set-name">{row.name}</span>

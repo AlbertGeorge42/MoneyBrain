@@ -1,5 +1,5 @@
 import { Router, type Request } from 'express'
-import { asyncHandler, success, validateRequest, ValidationError, validateIdParam, validateBatchSort, parseOptionalUuid, parseOptionalIconKey } from '../common/index.js'
+import { asyncHandler, success, validateRequest, ValidationError, validateIdParam, validateBatchSort, parseOptionalUuid, parseOptionalIconKey, parseOptionalCategoryColorToken } from '../common/index.js'
 import {
   getAccountCategories,
   createAccountCategory,
@@ -17,11 +17,13 @@ const validateCategoryPayload = (req: Request) => {
   }
   parseOptionalUuid((req.body as Record<string, unknown>).id, 'id')
   parseOptionalIconKey((req.body as Record<string, unknown>).iconKey)
+  parseOptionalCategoryColorToken((req.body as Record<string, unknown>).colorToken)
 }
 
 const validateCategoryUpdatePayload = (req: Request) => {
   validateIdParam(req)
   parseOptionalIconKey((req.body as Record<string, unknown>).iconKey)
+  parseOptionalCategoryColorToken((req.body as Record<string, unknown>).colorToken)
 }
 
 router.get('/', asyncHandler(async (req, res) => {
@@ -31,7 +33,7 @@ router.get('/', asyncHandler(async (req, res) => {
 }))
 
 router.post('/', validateRequest(validateCategoryPayload), asyncHandler(async (req, res) => {
-  const { id, name, type, parentId, isCashEquivalent, isInvestment, iconKey, sort } = req.body
+  const { id, name, type, parentId, isCashEquivalent, isInvestment, iconKey, colorToken, sort } = req.body
   const category = await createAccountCategory({
     id,
     name,
@@ -40,6 +42,7 @@ router.post('/', validateRequest(validateCategoryPayload), asyncHandler(async (r
     isCashEquivalent,
     isInvestment,
     iconKey,
+    colorToken,
     sort,
   })
   return success(res, category, 201)
@@ -51,7 +54,7 @@ router.put('/sort/batch', validateRequest(validateBatchSort), asyncHandler(async
 }))
 
 router.put('/:id', validateRequest(validateCategoryUpdatePayload), asyncHandler(async (req, res) => {
-  const { name, type, parentId, isCashEquivalent, isInvestment, iconKey, sort } = req.body
+  const { name, type, parentId, isCashEquivalent, isInvestment, iconKey, colorToken, sort } = req.body
   const category = await updateAccountCategory(req.params.id, {
     name,
     type,
@@ -59,6 +62,7 @@ router.put('/:id', validateRequest(validateCategoryUpdatePayload), asyncHandler(
     isCashEquivalent,
     isInvestment,
     iconKey,
+    colorToken,
     sort,
   })
   return success(res, category)

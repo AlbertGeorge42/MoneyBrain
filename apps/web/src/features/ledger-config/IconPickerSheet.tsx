@@ -129,7 +129,7 @@ export function IconPickerSheet({
           )}
         </div>
         <p className="mb-set-hint">
-          {hint ?? '图标会显示在流水与分类详情中；选「自动」时按分类名称匹配，匹配不到则使用通用标签。'}
+          {hint ?? '选「自动」时按分类名称匹配图标'}
         </p>
       </div>
     </Sheet>

@@ -318,7 +318,7 @@ function DetailView({
           <dt>分类</dt>
           <dd>
             <span className="mb-tx-detail-category">
-              <CategoryIcon iconKey={iconKey} />
+              <CategoryIcon iconKey={iconKey} tone={tone} />
               {category}
             </span>
           </dd>

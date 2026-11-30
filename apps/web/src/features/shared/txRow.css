@@ -171,7 +171,7 @@
 }
 
 .mb-tx-refund-tag--full {
-  color: var(--mb-color-warning);
+  color: var(--mb-color-refund);
 }
 
 .mb-tx-sep {

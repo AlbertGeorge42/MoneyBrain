@@ -5,11 +5,23 @@
  * 组件层覆盖总览环形（弧 + 图例）、报表构成环与账户圆点。
  */
 import { describe, expect, it } from 'vitest'
+import { createElement } from 'react'
 import { render } from '@testing-library/react'
-import { CATEGORY_COLORS, SERIES_COLORS, stableColorMap, stableSlotMap } from '@/features/shared/seriesColor'
+import {
+  CATEGORY_COLORS,
+  REST_SLOT,
+  SERIES_COLORS,
+  SERIES_COLOR_LABELS,
+  stableColorMap,
+  stableSlotMap,
+  categoryColorToken,
+} from '@/features/shared/seriesColor'
 import { AccountEntry } from '@/features/overview/AccountEntry'
 import { DonutChart } from '@/features/reports/charts'
 import type { FlowTreeNode } from '@/features/reports/reportsModel'
+import { buildBalanceGroups, buildBalanceTrees } from '@/features/reports/reportsModel'
+import { accountCategoryColorSlots } from '@/features/overview/model'
+import { createTestLedger } from '@/test-fixtures/ledger'
 import type {
   ExpenseCategorySlice,
   LedgerAccount,
@@ -278,5 +290,132 @@ describe('组件取色跟随身份', () => {
       />,
     )
     expect(toneOf(container)).toEqual(before)
+  })
+})
+
+describe('类别身份色按 id 绑定', () => {
+  it('图表按 colorId 取色：分类改名不换色，与传 id 全集分槽一致', () => {
+    const ids = ['root-food', 'root-home', 'root-shop']
+    const slices: ExpenseCategorySlice[] = ids.map((id, index) => ({
+      id,
+      name: ['餐饮', '居住', '购物'][index],
+      amount: (3 - index) * 10_000,
+    }))
+    // 用 id 作 colorUniverse：与设置页 categoryRootIds(ledger) 同口径。
+    const { container } = render(overviewDonutWithColorIds(slices, ids))
+    const colors = expenseColors(container)
+    const expectedSlots = stableSlotMap(ids, SERIES_COLORS.length)
+    for (const slice of slices) {
+      const style = colors.get(slice.id) ?? ''
+      expect(style).toContain(SERIES_COLORS[expectedSlots.get(slice.id)!])
+    }
+
+    // 改名后同 id 仍同色。
+    const renamed = slices.map((slice, index) => ({ ...slice, name: `别名-${index}` }))
+    const { container: renamedContainer } = render(overviewDonutWithColorIds(renamed, ids))
+    expect(expenseColors(renamedContainer)).toEqual(colors)
+  })
+})
+
+/** 用根分类 id 作 colorId / colorUniverse 的总览环适配，等价于 OverviewPage。 */
+function overviewDonutWithColorIds(
+  slices: ExpenseCategorySlice[],
+  ids: readonly string[],
+) {
+  const visible = slices.filter((slice) => slice.amount > 0)
+  return (
+    <DonutChart
+      nodes={visible.map((slice) => ({
+        id: slice.id,
+        name: slice.name,
+        colorId: slice.id,
+        amount: slice.amount,
+        count: 0,
+        share: 0,
+        level: 0 as const,
+        children: [],
+      }))}
+      total={visible.reduce((sum, slice) => sum + slice.amount, 0)}
+      device="desktop"
+      kind="expense"
+      title="支出分类"
+      emptyText="无"
+      colorUniverse={ids}
+    />
+  )
+}
+
+describe('预设色板完整性', () => {
+  it('16 色 token 与色板一一对应、编号连续无重复', () => {
+    expect(SERIES_COLORS).toHaveLength(16)
+    expect(new Set(SERIES_COLORS).size).toBe(16)
+    for (let slot = 0; slot < 16; slot += 1) {
+      expect(SERIES_COLORS[slot]).toBe(`var(--mb-chart-series-${slot + 1})`)
+    }
+  })
+
+  it('token 编号即色谱顺序：1=红 → 14=紫红 → 15/16=中性灰', () => {
+    expect(SERIES_COLOR_LABELS).toEqual([
+      '红', '朱红', '橙', '琥珀', '黄绿', '绿', '青绿', '青',
+      '青蓝', '天蓝', '蓝', '靛蓝', '紫', '紫红', '灰', '石墨灰',
+    ])
+    // 「其余 N 类」用中性灰（series-16），不能用彩色槽
+    expect(REST_SLOT).toBe(15)
+    expect(SERIES_COLORS[REST_SLOT]).toBe('var(--mb-chart-series-16)')
+  })
+})
+
+describe('图表与设置取色一致', () => {
+  it('资产负债环按账户分类根 id 取设置页同一身份色', () => {
+    const base = createTestLedger()
+    const categories = (base.accountCategories ?? []).map((category) =>
+      category.id === 'grp-cash' ? { ...category, colorToken: 'series-12' } : category,
+    )
+    const ledger = { ...base, accountCategories: categories }
+    const trees = buildBalanceTrees(
+      buildBalanceGroups(
+        [
+          { id: 'wx', name: '微信零钱', kind: 'cash', amount: 100, categoryId: 'grp-cash' },
+          { id: 'brk', name: '长桥证券', kind: 'investment', amount: 200, categoryId: 'grp-invest' },
+        ],
+        categories,
+      ),
+    )
+    expect(trees.find((tree) => tree.id === 'grp-cash')?.colorId).toBe('grp-cash')
+    const { container } = render(
+      createElement(DonutChart, {
+        nodes: trees,
+        total: 300,
+        title: '资产构成',
+        emptyText: '无资产',
+        colorUniverse: accountCategoryColorSlots(ledger),
+      }),
+    )
+    expect(donutColors(container).get('grp-cash')).toContain(categoryColorToken(11))
+  })
+
+  it('现金流活动环用活动色 token，不按活动名重新分槽', () => {
+    const nodes: FlowTreeNode[] = [
+      {
+        id: 'in:经营',
+        colorId: 'in:经营',
+        name: '经营',
+        amount: 300,
+        count: 1,
+        share: 100,
+        level: 0,
+        children: [],
+      },
+    ]
+    const { container } = render(
+      createElement(DonutChart, {
+        nodes,
+        total: 300,
+        title: '流入构成',
+        emptyText: '无流入',
+        colorById: new Map([['in:经营', 'var(--mb-color-activity-operating)']]),
+      }),
+    )
+    expect(donutColors(container).get('in:经营')).toContain('var(--mb-color-activity-operating)')
   })
 })

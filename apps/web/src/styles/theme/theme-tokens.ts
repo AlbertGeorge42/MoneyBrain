@@ -163,11 +163,12 @@ const LIGHT_COLOR_VARS: MbColorVars = {
   '--mb-color-on-danger': '#ffe9e7',
   '--mb-color-warning': '#8a5a00',
 
-  /* 交易类型语义色：只标识「这是什么类型」，不改变金额方向（金额仍用 income / expense）。 */
-  '--mb-color-refund': '#0f766e',
-  '--mb-color-refund-bg': '#dff1ee',
-  '--mb-color-reconciliation': '#5f6366',
-  '--mb-color-reconciliation-bg': '#eceeef',
+  /* 交易类型语义色：标识「这是什么行为」，与金额方向色（income / expense）分离。
+     退款=黄、平账/调整=紫，均与收入绿/支出红/转账青及 warning 橙拉开。 */
+  '--mb-color-refund': '#8a6d00',
+  '--mb-color-refund-bg': '#fbf6d0',
+  '--mb-color-adjustment': '#7c3aed',
+  '--mb-color-adjustment-bg': '#f1e9ff',
 
   /* 进度条填充专属：只用于条面，不参与文字色；对卡片底 ≥4.0、
      对轨道 ≥1.6 明度比且 ΔE00 ≥20（实测见 design-tokens §2.7）。
@@ -191,16 +192,25 @@ const LIGHT_COLOR_VARS: MbColorVars = {
   /* 图表序列色只用于图表填充（环形 / 堆叠条 / 桑基），不用于分类图标；
      前 7 槽按色盲 ΔE 排序后保持不动，8–10 槽补齐红 / 绿 / 棕；
      构成图仍按 6 具名 +「其余」合并，总览等展示全部分类时同图最多 10 色不重复。 */
-  '--mb-chart-series-1': '#1b6fa8',
-  '--mb-chart-series-2': '#c25e00',
-  '--mb-chart-series-3': '#0c7a80',
-  '--mb-chart-series-4': '#6b4fd1',
-  '--mb-chart-series-5': '#8a7a0a',
-  '--mb-chart-series-6': '#c24a8a',
-  '--mb-chart-series-7': '#8c9188',
-  '--mb-chart-series-8': '#b03a3a',
-  '--mb-chart-series-9': '#2e7d32',
-  '--mb-chart-series-10': '#6f4e37',
+  '--mb-chart-series-1': '#C44545',
+  '--mb-chart-series-2': '#C85A32',
+  '--mb-chart-series-3': '#C87524',
+  '--mb-chart-series-4': '#A98216',
+  '--mb-chart-series-5': '#718F22',
+  '--mb-chart-series-6': '#39834A',
+  '--mb-chart-series-7': '#25866B',
+  '--mb-chart-series-8': '#147F83',
+  '--mb-chart-series-9': '#12728d',
+  '--mb-chart-series-10': '#367FAF',
+  /* 11–16 槽：黄绿 / 青 / 紫 / 金棕 / 珊瑚红 / 青绿，色相与前 10 槽错开；
+     经 CIEDE2000 全矩阵校验，任意两槽最小 ΔE00 ≥ 11、浅色对白卡 ≥ 2.6；
+     作为分类身份色可持久化到 colorToken，浅深两套保持同一色相语义。 */
+  '--mb-chart-series-11': '#315FA8',
+  '--mb-chart-series-12': '#474591',
+  '--mb-chart-series-13': '#7049B2',
+  '--mb-chart-series-14': '#a153b8',
+  '--mb-chart-series-15': '#858B91',
+  '--mb-chart-series-16': '#59636D',
   /* 二级环（子分类）在父色相上做明度阶梯：浅色只向深调，整段区间不含 100%，
      任何子级都不等于父色（父色只作锚点），相邻子级跨 7 槽实测 ΔE00 ≥ 3.0、对白卡 ≥ 3.8。 */
   '--mb-chart-sub-from': '90%',
@@ -222,6 +232,15 @@ const LIGHT_COLOR_VARS: MbColorVars = {
   '--mb-color-activity-investing-bg': '#eef4ff',
   '--mb-color-activity-financing': '#ab7acd',
   '--mb-color-activity-financing-bg': '#f8f0ff',
+
+  /* 现金流设置里的资产标记固定分组：现金红、投资蓝、其他灰。
+     属固定业务语义，不参与用户可自定义的 chart-series 分类身份色。 */
+  '--mb-color-asset-cash': '#C44545',
+  '--mb-color-asset-cash-bg': '#f9eaea',
+  '--mb-color-asset-investment': '#315FA8',
+  '--mb-color-asset-investment-bg': '#eaf0fa',
+  '--mb-color-asset-other': '#6B7280',
+  '--mb-color-asset-other-bg': '#eff0f1',
 
   /* 主卡随主题切换层级：浅色 = surface-raised 卡片（不常驻深底），靠尺寸与排版做焦点。
      涨跌色直接取文字档语义色，保证 12px chip 在白底 ≥ 4.5:1。 */
@@ -275,11 +294,12 @@ const DARK_COLOR_VARS: MbColorVars = {
   '--mb-color-on-danger': '#ffe9e7',
   '--mb-color-warning': '#e5b54a',
 
-  /* 交易类型语义色：只标识「这是什么类型」，不改变金额方向（金额仍用 income / expense）。 */
-  '--mb-color-refund': '#4fd1c5',
-  '--mb-color-refund-bg': '#12302e',
-  '--mb-color-reconciliation': '#a6acb2',
-  '--mb-color-reconciliation-bg': '#252a2e',
+  /* 交易类型语义色：标识「这是什么行为」，与金额方向色（income / expense）分离。
+     退款=黄、平账/调整=紫，暗色提亮保彩度。 */
+  '--mb-color-refund': '#f2d024',
+  '--mb-color-refund-bg': '#3a3008',
+  '--mb-color-adjustment': '#b9a0f5',
+  '--mb-color-adjustment-bg': '#2b1d4a',
 
   /* 暗色提亮但保留彩度（不是浅色反相），口径同浅色 */
   '--mb-progress-normal': '#3fa572',
@@ -297,16 +317,22 @@ const DARK_COLOR_VARS: MbColorVars = {
   '--mb-color-cat-6': '#ff7ab6',
   /* 图表序列色：暗色另调一套（沿用浅色档会失去对暗底对比），规则同浅色；
      8–10 槽与浅色槽位一一对应：红 / 绿 / 棕，只提亮不改色相语义。 */
-  '--mb-chart-series-1': '#6fa8dc',
-  '--mb-chart-series-2': '#e08a3c',
-  '--mb-chart-series-3': '#45c9c0',
-  '--mb-chart-series-4': '#a78bfa',
-  '--mb-chart-series-5': '#d6c24a',
-  '--mb-chart-series-6': '#e86fb2',
-  '--mb-chart-series-7': '#8a9196',
-  '--mb-chart-series-8': '#e57373',
-  '--mb-chart-series-9': '#5fbf7f',
-  '--mb-chart-series-10': '#bfa28a',
+  '--mb-chart-series-1': '#F07878',
+  '--mb-chart-series-2': '#F08A62',
+  '--mb-chart-series-3': '#EBA04F',
+  '--mb-chart-series-4': '#D7B84F',
+  '--mb-chart-series-5': '#A8C95A',
+  '--mb-chart-series-6': '#65C982',
+  '--mb-chart-series-7': '#55C6A0',
+  '--mb-chart-series-8': '#4BC4BE',
+  '--mb-chart-series-9': '#44b6d3',
+  '--mb-chart-series-10': '#72B6E5',
+  '--mb-chart-series-11': '#7298E3',
+  '--mb-chart-series-12': '#7977e3',
+  '--mb-chart-series-13': '#AD8AE8',
+  '--mb-chart-series-14': '#ce92dd',
+  '--mb-chart-series-15': '#A0A6AD',
+  '--mb-chart-series-16': '#77838E',
   /* 二级环：暗色只向浅调，整段区间不含 100%，子级全部比父色浅且互不相同；
      相邻子级跨 7 槽实测 ΔE00 ≥ 2.24（最差为亮青 #45C9C0），对暗卡 ≥ 6.9，对比度只增不减。 */
   '--mb-chart-sub-from': '84%',
@@ -326,6 +352,14 @@ const DARK_COLOR_VARS: MbColorVars = {
   '--mb-color-activity-investing-bg': '#1d293f',
   '--mb-color-activity-financing': '#d29df2',
   '--mb-color-activity-financing-bg': '#302239',
+
+  /* 资产标记固定分组色：暗色独立提亮保彩度，口径同浅色。 */
+  '--mb-color-asset-cash': '#F07878',
+  '--mb-color-asset-cash-bg': '#3a1f1f',
+  '--mb-color-asset-investment': '#7298E3',
+  '--mb-color-asset-investment-bg': '#1f2b45',
+  '--mb-color-asset-other': '#A0A6AD',
+  '--mb-color-asset-other-bg': '#2a2f34',
 
   /* 暗色主卡比普通卡片高一档（raised #16191B → #1D2226），靠底色与 1px 高光边分层 */
   '--mb-color-hero-bg': '#1d2226',

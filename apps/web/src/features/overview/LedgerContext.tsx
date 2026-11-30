@@ -473,7 +473,7 @@ export function LedgerProvider({
     async (input: LedgerAccountGroupInput): Promise<LedgerCreateOutcome> => {
       try {
         const created = await accountCategoryApi
-          .create({ name: input.name, type: input.type, parentId: null, iconKey: input.iconKey })
+          .create({ name: input.name, type: input.type, parentId: null, iconKey: input.iconKey, colorToken: input.colorToken })
           .then(unwrapApiData)
         await refreshRemote()
         return { ok: true, id: created.id }
@@ -574,7 +574,7 @@ export function LedgerProvider({
       try {
         const parentId = input.parentId ?? null
         const created = await transactionCategoryApi
-          .create({ name: input.name, type: input.type, parentId, iconKey: input.iconKey })
+          .create({ name: input.name, type: input.type, parentId, iconKey: input.iconKey, colorToken: input.colorToken })
           .then(unwrapApiData)
         await refreshRemote()
         return { ok: true, id: created.id }

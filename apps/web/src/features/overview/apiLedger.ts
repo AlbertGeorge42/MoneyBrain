@@ -207,6 +207,7 @@ export function buildLedgerFromApi(payload: LedgerApiPayload, today = todayLocal
     cashFlowType: category.cashFlowType,
     effectiveCashFlowType: category.effectiveCashFlowType,
     iconKey: category.iconKey,
+    colorToken: category.colorToken,
   }))
 
   const accountCategories: LedgerAccountCategory[] = payload.accountCategories.map((category) => ({
@@ -220,6 +221,7 @@ export function buildLedgerFromApi(payload: LedgerApiPayload, today = todayLocal
     effectiveIsCashEquivalent: category.effectiveIsCashEquivalent,
     effectiveIsInvestment: category.effectiveIsInvestment,
     iconKey: category.iconKey,
+    colorToken: category.colorToken,
   }))
 
   const accounts: LedgerAccount[] = payload.accounts.map((account) => {
@@ -389,6 +391,7 @@ export function buildMetadataLedger(core: LedgerCorePayload): Ledger {
       cashFlowType: category.cashFlowType,
       effectiveCashFlowType: category.effectiveCashFlowType,
       iconKey: category.iconKey,
+    colorToken: category.colorToken,
     })),
     accountCategories: core.accountCategories.map((category) => ({
       id: category.id,
@@ -401,6 +404,7 @@ export function buildMetadataLedger(core: LedgerCorePayload): Ledger {
       effectiveIsCashEquivalent: category.effectiveIsCashEquivalent,
       effectiveIsInvestment: category.effectiveIsInvestment,
       iconKey: category.iconKey,
+    colorToken: category.colorToken,
     })),
     budgets: core.budgets.map((budget) => ({
       id: budget.id,

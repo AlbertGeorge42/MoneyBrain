@@ -248,11 +248,13 @@ export function useLedgerConfigController({
           ? await updateAccountGroup(editor.groupId, {
               name: value.name,
               iconKey: value.iconKey,
+              colorToken: value.colorToken,
             })
           : await createAccountGroup({
               name: value.name,
               type: editor.type,
               iconKey: value.iconKey,
+              colorToken: value.colorToken,
             })
         : editor.kind === 'account'
           ? editor.mode === 'edit' && editor.accountId
@@ -278,12 +280,14 @@ export function useLedgerConfigController({
             ? await updateCategory(editor.categoryId, {
                 name: value.name,
                 iconKey: value.iconKey,
+                colorToken: value.colorToken,
               })
             : await createCategory({
                 name: value.name,
                 type: editor.type,
                 parentId: editor.parentId ?? null,
                 iconKey: value.iconKey,
+                colorToken: value.colorToken,
               })
     setEditorSaving(false)
     if (!result.ok) {

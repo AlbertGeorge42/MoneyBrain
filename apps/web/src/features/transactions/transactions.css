@@ -364,6 +364,14 @@
   color: var(--mb-color-transfer);
 }
 
+.--refund {
+  color: var(--mb-color-refund);
+}
+
+.--adjustment {
+  color: var(--mb-color-adjustment);
+}
+
 /* 批量勾选 */
 
 .mb-tx-check-btn {
@@ -851,7 +859,11 @@
 
 /* ===== 移动端触控 ===== */
 
-.mb-shell-scroll .mb-shared-btn,
+/* 只约束流水页自己的按钮；不要写成 .mb-shell-scroll .mb-shared-btn——
+   那会误伤同一滚动容器里的报表折叠按钮（28px 视觉方块），撑成 44px 撑乱表格行。 */
+.mb-tx-toolbar .mb-shared-btn,
+.mb-tx-chips .mb-shared-btn,
+.mb-tx-batchbar .mb-shared-btn,
 .mb-shell-scroll .mb-tx-type,
 .mb-shell-scroll .mb-tx-chip,
 .mb-shell-scroll .mb-tx-chip-clear,

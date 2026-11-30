@@ -659,6 +659,11 @@ export function deriveCashSankey(
 ): CashSankey {
   if (report.projectionMode) return projectionSankey(ledger, report)
   const { from, to } = report.period
+  // API 账本只带当日余额快照、不带历史流水，无法回放区间时点的逐账户余额；
+  // 后端 /reports/cash-flow 已给出期初 / 期末总额与逐账户流量，此时只做总额守恒。
+  // 测试夹具等自带流水的账本仍走原逐账户回放与断言。
+  const replayBalances =
+    !report.apiSankey || ((ledger as { transactions?: readonly unknown[] }).transactions?.length ?? 0) > 0
   const apiEndpoints = report.apiSankey?.nodes ?? []
   const apiLinks = report.apiSankey?.links ?? []
   const endpointMap = new Map<string, SankeyEndpoint>(apiEndpoints.map((node) => [node.id, node]))
@@ -919,7 +924,8 @@ export function deriveCashSankey(
   }
 
   // ── 账户层与逐账户流量 ─────────────────────────────────────────────────
-  const layer = accountLayer(ledger, includedAccounts, from, to)
+  // API 模式只用本期流涉及的账户，不按当前余额伪造期初 / 期末。
+  const layer = replayBalances ? accountLayer(ledger, includedAccounts, from, to) : new Map<string, AccountRuntime>()
   for (const runtime of layer.values()) {
     if (!builder.nodeMap.has(runtime.nodeId)) {
       // 没有流水但有余额的账户也要出现，才能承载期初 / 期末读数。
@@ -978,8 +984,10 @@ export function deriveCashSankey(
 
   const accounts = [...layer.values()].map((runtime) => {
     const account = runtime.account
-    account.difference =
-      account.opening + account.inflow - account.outflow + account.transferIn - account.transferOut - account.closing
+    // 无历史流水时没有逐账户时点余额，残差不代表对账失败；可回放账本才做逐账户断言。
+    account.difference = replayBalances
+      ? account.opening + account.inflow - account.outflow + account.transferIn - account.transferOut - account.closing
+      : 0
     return account
   })
 
@@ -989,7 +997,8 @@ export function deriveCashSankey(
       const account = layer.get(node.id.slice('acct:'.length))?.account
       if (!account) continue
       node.amount = Math.max(account.inflow + account.transferIn, account.outflow + account.transferOut)
-      node.account = account
+      // 无历史流水时账户 opening / closing 恒为 0，不挂到节点，避免画出假的余额读数。
+      node.account = replayBalances ? account : undefined
       node.children = accountChildren(node, builder.nodeMap, links)
     } else if (node.layer === 0) {
       node.amount = links.filter((link) => link.sourceId === node.id).reduce((sum, link) => sum + link.amount, 0)
@@ -1038,7 +1047,10 @@ export function deriveCashSankey(
   const totalDifference = opening + inflow - outflow - closing
   partial.difference = totalDifference
 
-  if (Math.abs(computedOpening - opening) > 1 || Math.abs(computedClosing - closing) > 1) {
+  if (
+    replayBalances &&
+    (Math.abs(computedOpening - opening) > 1 || Math.abs(computedClosing - closing) > 1)
+  ) {
     return {
       ...partial,
       status: 'invalid',
@@ -1054,12 +1066,14 @@ export function deriveCashSankey(
     }
   }
 
-  const accountBroken = assertAccountConservation(accounts)
-  if (accountBroken) {
-    return {
-      ...partial,
-      status: 'invalid',
-      reason: `现金流不守恒：${accountBroken}。为避免误读，本图已停画。`,
+  if (replayBalances) {
+    const accountBroken = assertAccountConservation(accounts)
+    if (accountBroken) {
+      return {
+        ...partial,
+        status: 'invalid',
+        reason: `现金流不守恒：${accountBroken}。为避免误读，本图已停画。`,
+      }
     }
   }
 

@@ -25,6 +25,7 @@ export {
   validateIdParam,
   parseOptionalUuid,
   parseOptionalIconKey,
+  parseOptionalCategoryColorToken,
   parseOptionalCashFlowType,
   validateBatchSort,
   validateDateRange,

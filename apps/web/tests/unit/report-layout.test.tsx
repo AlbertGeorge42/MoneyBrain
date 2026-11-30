@@ -117,6 +117,17 @@ describe('左右双表合计行强制对齐', () => {
     // 折叠行 / 补齐行 / 空态行统一固定行高，表头也固定高度。
     expect(css).toMatch(/\.mb-rp-table tbody tr\s*\{[^}]*height:\s*var\(--mb-tbl-row-h\)/)
     expect(css).toMatch(/\.mb-rp-cols > \.mb-rp-table-card > \.mb-rp-sec-head\s*\{[^}]*min-height:/)
+    // 折叠按钮复用 shared Button，必须清掉基类 padding / min-height：
+    // 否则 28px 方块被撑成 38px，箭头挤没且折叠行比补齐行高，合计行错位。
+    const fold = css.match(/\.mb-shared-btn\.mb-rp-fold\s*\{[^}]*\}/)?.[0] ?? ''
+    expect(fold).toMatch(/padding:\s*0/)
+    expect(fold).toMatch(/min-height:\s*0/)
+    // 移动端不再 blanket 放大所有按钮（会二次覆盖折叠按钮 / 图标按钮的尺寸与 padding），
+    // 只对空态操作按钮补 44px 触控高度，且不改 padding。
+    expect(css).not.toMatch(/\.mb-rp-page\[data-device='mobile'\] \.mb-shared-btn:not\(/)
+    expect(css).toMatch(/\.mb-rp-page\[data-device='mobile'\] \.mb-shared-empty \.mb-shared-btn\s*\{[^}]*min-height:\s*var\(--mb-touch\)/)
+    // 移动端数据行 / 补齐行 / 合计行显式等高，并压掉继承来的 min-height。
+    expect(css).toMatch(/\.mb-rp-table-card\[data-device='mobile'\] \.mb-rp-table tbody tr[\s\S]{0,300}?min-height:\s*0[\s\S]{0,80}?height:\s*var\(--mb-tbl-row-h\)/)
   })
 })
 

@@ -9,6 +9,7 @@ import {
   hasValue,
   parseOptionalUuid,
   parseOptionalIconKey,
+  parseOptionalCategoryColorToken,
   parseOptionalCashFlowType,
 } from '../common/index.js'
 import {
@@ -33,15 +34,17 @@ const validateCategoryPayload = (req: Request) => {
   }
   parseOptionalUuid((req.body as Record<string, unknown>).id, 'id')
   parseOptionalIconKey((req.body as Record<string, unknown>).iconKey)
+  parseOptionalCategoryColorToken((req.body as Record<string, unknown>).colorToken)
   parseOptionalCashFlowType(cashFlowType)
 }
 
 const validateCategoryUpdatePayload = (req: Request) => {
   validateIdParam(req)
 
-  const { name, type, parentId, cashFlowType, iconKey, sort } = req.body as Record<string, unknown>
-  const hasUpdatableField = [name, type, parentId, cashFlowType, iconKey, sort].some(value => value !== undefined)
+  const { name, type, parentId, cashFlowType, iconKey, colorToken, sort } = req.body as Record<string, unknown>
+  const hasUpdatableField = [name, type, parentId, cashFlowType, iconKey, colorToken, sort].some(value => value !== undefined)
   parseOptionalIconKey(iconKey)
+  parseOptionalCategoryColorToken(colorToken)
   parseOptionalCashFlowType(cashFlowType)
 
   if (!hasUpdatableField) {

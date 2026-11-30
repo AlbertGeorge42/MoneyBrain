@@ -538,10 +538,27 @@ describe('视图 ↔ 端点映射', () => {
     expect(hidden?.name).toBe('其他（已隐藏 1 组）')
   })
 
-  it('桑基失败态：逐账户期初与后端不一致时说明差额并停画', () => {
+  it('API 账本只有当日余额快照时桑基按后端合计绘制，不画假的账户余额', () => {
     const ledger = ledgerWith([])
+    const report = mapCashReport(CASH_FLOW, ledger, '2026-11-01', '2026-11-06')
+    const sankey = deriveCashSankey(ledger, report, ALL_VISIBLE)
+    expect(sankey.status).toBe('ready')
+    expect(sankey.difference).toBe(0)
+    expect(
+      sankey.accounts.every((account) =>
+        account.opening === 0 && account.closing === 0 && account.difference === 0),
+    ).toBe(true)
+    expect(sankey.nodes.filter((node) => node.layer === 1).every((node) => !node.account)).toBe(true)
+    const { container } = render(createElement(CashSankeyChart, { data: sankey }))
+    expect(container.querySelector('.mb-rp-sankey-svg')).not.toBeNull()
+    expect(container.querySelector('.mb-rp-sankey-balance')).toBeNull()
+  })
+
+  it('桑基失败态：逐账户期初与后端不一致时说明差额并停画', () => {
+    // 带流水的账本可回放逐账户余额；只有当日快照的 API 账本不做这项断言。
+    const ledger = cashConsistentLedger()
     const report = {
-      ...mapCashReport(CASH_FLOW, ledger, '2026-10-01', '2026-10-31'),
+      ...mapCashReport(CASH_FLOW, ledger, '2026-11-01', '2026-11-06'),
       openingCash: 0,
     }
     const sankey = deriveCashSankey(ledger, report, ALL_VISIBLE)

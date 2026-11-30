@@ -68,7 +68,11 @@ export function TxRow({
       }}
     >
       {leading}
-      <CategoryIcon iconKey={iconKey} size={variant === 'mobile' ? 'md' : 'sm'} />
+      <CategoryIcon
+        iconKey={iconKey}
+        size={variant === 'mobile' ? 'md' : 'sm'}
+        tone={transactionTone(transaction)}
+      />
       <span className="mb-tx-main">
         <span className="mb-tx-primary">
           <span className="mb-tx-cat-name">{categoryName}</span>

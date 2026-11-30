@@ -21,6 +21,8 @@ model AccountCategory {
   /// 仅根分类（parentId = null）有值；子分类恒为 null，计算属性由根继承解析。
   isInvestment     Boolean?
   iconKey          String? // 受控图标 key（CATEGORY_ICON_KEYS）；null = 前端默认图标
+  /// 受控类别身份色（CATEGORY_COLOR_TOKENS）；null = 按 id 稳定分槽
+  colorToken       String?
   accounts         Account[]
   createdAt        DateTime           @default(now())
   updatedAt        DateTime           @updatedAt
@@ -65,6 +67,8 @@ model TransactionCategory {
   type         String              // 'income' | 'expense' | 'transfer'
   cashFlowType String?
   iconKey      String?             // 受控图标 key（CATEGORY_ICON_KEYS）；null = 按名称映射
+  /// 受控类别身份色（CATEGORY_COLOR_TOKENS）；null = 一级按 id 分槽 / 二级继承一级
+  colorToken   String?
   parentId     String?
   sort         Int                 @default(0)
   parent       TransactionCategory?  @relation("TransactionCategoryTree", fields: [parentId], references: [id], onDelete: NoAction, onUpdate: NoAction)

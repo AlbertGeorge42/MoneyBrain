@@ -9,7 +9,7 @@
  */
 import { useEffect, useMemo, useState } from 'react'
 import { useLedger } from '@/features/overview/ledgerStore'
-import { deriveExpenseCharts, ledgerAnchorDay } from '@/features/overview/model'
+import { accountCategoryColorSlots, categoryColorSlots, ledgerAnchorDay } from '@/features/overview/model'
 import { ErrorPanel, LoadingSkeleton } from '@/features/shared/StateViews'
 import { FieldLabel } from '@/features/shared/FieldLabel'
 import { EmptyState } from '@/features/shared/EmptyState'
@@ -156,16 +156,18 @@ export function ReportsPage({
   const flowState = rangeState(time.from, time.to, anchor)
   const investState = rangeState(time.from, time.to, anchor)
   const cashWindow = periodWindow(time.from, time.to, anchor, time.gran)
-  // 支出用与总览相同的近 12 个月分类全集；收入用收入一级分类全集。
-  const categoryUniverse = useMemo(
-    () => ({
-      income: ledger.categories
-        .filter((category) => !category.parentId && category.type === 'income')
-        .map((category) => category.name.trim()),
-      expense: deriveExpenseCharts(ledger).categories.map((slice) => slice.name.trim()),
-    }),
-    [ledger],
-  )
+  // 类别身份色：与设置页共用同一份最终槽位表（显式 colorToken 优先，其余按 id 分槽），
+  // 按收支拆成两张子表，同一分类在设置页 / 图表 / 图例共用颜色，月份切换不换色。
+  const categoryUniverse = useMemo(() => {
+    const slots = categoryColorSlots(ledger)
+    const roots = (type: string) =>
+      ledger.categories.filter((category) => !category.parentId && category.type === type)
+    const submap = (type: string) =>
+      new Map(roots(type).map((category) => [category.id, slots.get(category.id) ?? 0]))
+    return { income: submap('income'), expense: submap('expense') }
+  }, [ledger])
+  // 账户分类身份色：资产负债环与设置页账户分类图标共用同一张最终槽位表。
+  const accountUniverse = useMemo(() => accountCategoryColorSlots(ledger), [ledger])
 
   // API 模式：合计口径全部来自后端报表端点，查询自身也有加载 / 失败态。
   const apiReady = apiMode && dataState === 'normal'
@@ -372,6 +374,7 @@ export function ReportsPage({
               side={balanceSide}
               onSide={setBalanceSide}
               onDrill={setDrill}
+              colorUniverse={accountUniverse}
             />
           )}
           {tab === 'balance' && balanceState !== 'past' && (
@@ -384,6 +387,7 @@ export function ReportsPage({
                 onSide={setBalanceSide}
                 onDrill={setDrill}
                 trendDesc="预测窗口逐点"
+                colorUniverse={accountUniverse}
               />
             ) : (
               <EmptyState

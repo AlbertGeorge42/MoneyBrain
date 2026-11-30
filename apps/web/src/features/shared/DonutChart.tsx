@@ -14,7 +14,7 @@ import { useEffect, useId, useRef, useState, type RefObject } from 'react'
 import { minor } from '@domain/index'
 import { formatCurrency } from '@/utils/format'
 import { Button } from './Button'
-import { SERIES_COLORS, stableSlotMap } from './seriesColor'
+import { REST_SLOT, SERIES_COLORS, stableSlotMap, type CategoryColorUniverse } from './seriesColor'
 import type { DeviceMode } from './types'
 import './donut.css'
 
@@ -30,6 +30,8 @@ export interface DonutNode {
   mergedIds?: string[]
   /** 金额中的预测部分；下钻据此标「预测」。 */
   predicted?: number
+  /** 类别身份 id（根分类 id）；提供时图表按它与设置页共用同一类别色。 */
+  colorId?: string
 }
 
 export type DonutKind = 'income' | 'expense' | 'asset' | 'liability'
@@ -79,7 +81,6 @@ function mergeTail(nodes: DonutNode[], keep: number): DonutNode[] {
 }
 
 /** 「其余 N 类」优先用第 7 槽（索引 6）的中性灰；该槽被具名分类占用时，退到本图未用的槽。 */
-const REST_SLOT = 6
 
 function donutArc(
   cx: number,
@@ -119,6 +120,7 @@ export function DonutChart({
   emptyText,
   namedCount = 6,
   colorUniverse,
+  colorById,
 }: {
   nodes: DonutNode[]
   total: number
@@ -129,8 +131,10 @@ export function DonutChart({
   emptyText: string
   /** 一级具名类别上限（固定 6）；其余并入「其余 N 类」。 */
   namedCount?: number
-  /** 全账本分类名；同一分类在总览/报表共用槽位，月份切换不改色。 */
-  colorUniverse?: readonly string[]
+  /** 全账本分类身份 id 或已解析槽位表（含用户显式色）；跨页共用同一口径。 */
+  colorUniverse?: CategoryColorUniverse
+  /** 固定语义色覆盖（如现金流活动色）；按 identityOf 命中，优先于类别身份色。 */
+  colorById?: ReadonlyMap<string, string>
 }) {
   const [bodyRef, measuredWidth] = useChartWidth()
   const [drillId, setDrillId] = useState<string | null>(null)
@@ -148,20 +152,28 @@ export function DonutChart({
   const isDrilled = Boolean(drilled && subChildren.length > 0)
   const levelNodes = isDrilled ? mergeTail(subChildren, 5) : roots
   const rootIndex = drilled ? roots.findIndex((node) => node.id === drilled.id) : -1
-  // 一级具名分类按分类名取色，金额排序不参与；「其余 N 类」优先占中性槽。
-  const rootSlots = stableSlotMap(
-    [
-      ...(colorUniverse ?? []),
-      ...roots.filter((node) => node.id !== 'rest').map((node) => node.name.trim()),
-    ],
-    SERIES_COLORS.length,
-  )
+  // 一级具名分类按身份 id 取色（与设置页 categoryToneOf 同一口径），金额排序不参与；
+  // 未提供 colorId 的历史调用退回按 name，仍保持同一张图内稳定。
+  const identityOf = (node: DonutNode) => (node.colorId ?? node.name.trim())
+  const rootSlots =
+    colorUniverse instanceof Map
+      ? new Map(colorUniverse)
+      : stableSlotMap(
+          [
+            ...((colorUniverse ?? []) as readonly string[]),
+            ...roots.filter((node) => node.id !== 'rest').map(identityOf),
+          ],
+          SERIES_COLORS.length,
+        )
   const usedSlots = new Set(rootSlots.values())
   const restSlot = usedSlots.has(REST_SLOT)
     ? [...SERIES_COLORS.keys()].find((slot) => !usedSlots.has(slot)) ?? REST_SLOT
     : REST_SLOT
-  const rootColorOf = (node: DonutNode) =>
-    SERIES_COLORS[node.id === 'rest' ? restSlot : rootSlots.get(node.name.trim()) ?? restSlot]
+  const rootColorOf = (node: DonutNode) => {
+    if (node.id === 'rest') return SERIES_COLORS[restSlot]
+    const identity = identityOf(node)
+    return colorById?.get(identity) ?? SERIES_COLORS[rootSlots.get(identity) ?? restSlot]
+  }
   const parentColor = drilled ? rootColorOf(drilled) : SERIES_COLORS[REST_SLOT]
   const amountSum = levelNodes.reduce((sum, node) => sum + node.amount, 0)
   const denom = amountSum > 0 ? amountSum : drilled?.amount ?? total

@@ -19,7 +19,7 @@
 }
 
 .mb-shared-refund-badge--full {
-  color: var(--mb-color-warning);
+  color: var(--mb-color-refund);
 }
 
 .mb-shared-refund-items {

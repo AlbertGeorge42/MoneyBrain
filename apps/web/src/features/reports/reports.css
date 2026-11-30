@@ -370,7 +370,9 @@
   white-space: nowrap;
 }
 
-.mb-rp-fold {
+/* .mb-shared-btn.mb-rp-fold 双类名提高特异性，压过共享 Button 基类的
+   padding / min-height，避免其注入顺序变化后把 28px 折叠按钮撑成 38px。 */
+.mb-shared-btn.mb-rp-fold {
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -378,6 +380,8 @@
   flex: none;
   width: var(--mb-btn-h-xs);
   height: var(--mb-btn-h-xs);
+  padding: 0;
+  min-height: 0;
   border: 0;
   border-radius: var(--mb-radius-sm);
   background: transparent;
@@ -439,6 +443,16 @@
 /* 移动端表格：所有列一屏内显示，不横滑、不吸顶。 */
 .mb-rp-table-card[data-device='mobile'] .mb-rp-table {
   font-size: var(--mb-fs-0);
+}
+
+/* 移动端数据行与合计行必须严格等高：显式压掉可能从 shared 组件继承来的
+   min-height（触控目标规则），不让任何一行被撑高。 */
+.mb-rp-table-card[data-device='mobile'] .mb-rp-table tbody tr,
+.mb-rp-table-card[data-device='mobile'] .mb-rp-table tbody td,
+.mb-rp-table-card[data-device='mobile'] .mb-rp-table tfoot tr.is-total td {
+  min-height: 0;
+  height: var(--mb-tbl-row-h);
+  line-height: var(--mb-tbl-row-h);
 }
 
 .mb-rp-table-card[data-device='mobile'] .mb-rp-table th,
@@ -1028,11 +1042,11 @@ progress.mb-rp-flow-progress--out::-moz-progress-bar {
   width: 100%;
 }
 
-/* 只放大报表页自身的按钮；浮层（设置抽屉等）虽挂在页面 DOM 内，但走共享 Overlay 的触控口径，
-   不能被这里的 padding 覆盖——否则 28px 折叠按钮的 SVG 会被挤成 0 宽。 */
-.mb-rp-page[data-device='mobile'] .mb-shared-btn:not(.mb-overlay-frame .mb-shared-btn) {
-  min-height: var(--mb-btn-h-lg);
-  padding: 0 18px;
+/* 报表页移动端只放大空态操作按钮的触控高度，不改 padding。
+   页头设置按钮已是 44×44（见 .mb-rp-settings-btn--icon），表格折叠按钮是
+   28px 视觉方块 + 伪元素 44px 命中区，都不需要也不能被统一放大。 */
+.mb-rp-page[data-device='mobile'] .mb-shared-empty .mb-shared-btn {
+  min-height: var(--mb-touch);
 }
 
 .mb-rp-page[data-device='mobile'] .mb-rp-metrics {

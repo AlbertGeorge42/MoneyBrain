@@ -24,7 +24,7 @@ import { Collapse, type CollapseTiming } from '@/features/shared/Collapse'
 import { Tabs } from '@/features/shared/Tabs'
 import { isKeyExpanded, type ExpandedKeys } from '@/features/shared/foldState'
 import { CategoryIcon } from '@/features/overview/category'
-import { getCategoryIconKey, type Ledger, type TxType } from '@/features/overview/model'
+import { categoryToneOf, getCategoryIconKey, type Ledger, type TxType } from '@/features/overview/model'
 import {
   restrictToVerticalAxis,
   sameScopeClosestCenter,
@@ -141,7 +141,7 @@ function CategoryRowItem({
           <span className="mb-set-child-space" aria-hidden="true" />
         )}
         <span className="mb-set-icon">
-          {iconKey ? <CategoryIcon iconKey={iconKey} /> : <Tag size={16} />}
+          <CategoryIcon iconKey={iconKey} tone={categoryToneOf(ledger, row.id)} />
         </span>
         <span className="mb-set-name">{row.name}</span>
         <RowMenu

@@ -133,6 +133,8 @@ export interface AccountCategory {
   effectiveIsInvestment: boolean
   /** 受控图标 key（见 CATEGORY_ICON_KEYS）；null = 使用前端默认图标。 */
   iconKey: string | null
+  /** 受控身份色（见 CATEGORY_COLOR_TOKENS）；null = 按 id 稳定分槽。 */
+  colorToken: string | null
   createdAt: string
   updatedAt: string
 }
@@ -211,6 +213,8 @@ export interface TransactionCategory {
   effectiveCashFlowType: CashFlowActivityKey | null
   /** 受控图标 key（见 CATEGORY_ICON_KEYS）；null = 回退到按名称映射。 */
   iconKey: string | null
+  /** 受控身份色（见 CATEGORY_COLOR_TOKENS）；null = 一级按 id 分槽 / 二级继承一级。 */
+  colorToken: string | null
   createdAt: string
   updatedAt: string
 }
