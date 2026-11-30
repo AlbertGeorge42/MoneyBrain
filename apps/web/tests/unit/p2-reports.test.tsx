@@ -32,7 +32,10 @@ const MONTH_POINT = '2026-10-31'
 const WEB_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 
 describe('报表设置直达分类抽屉：移动端全屏、toast 不压「完成」', () => {
-  const reports = readFileSync(resolve(WEB_ROOT, 'src/features/reports/reports.css'), 'utf8')
+  const reports = readFileSync(
+    resolve(WEB_ROOT, 'src/features/ledger-config/ledger-config-editors.css'),
+    'utf8',
+  )
   const toast = readFileSync(resolve(WEB_ROOT, 'src/features/shared/toast.css'), 'utf8')
 
   it('中间层 380px 设置弹窗已移除，配置抽屉在移动端占满高度', () => {

@@ -15,7 +15,7 @@ const WEB_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const SRC_ROOT = join(WEB_ROOT, 'src')
 
 /** 规范 §4.2：CSS class 的 domain 注册表（封闭集合） */
-const DOMAINS = new Set(['tx', 'rp', 'set', 'bg', 'dp', 'ov', 'shared', 'shell', 'overlay'])
+const DOMAINS = new Set(['tx', 'rp', 'set', 'settings', 'bg', 'dp', 'ov', 'shared', 'shell', 'overlay'])
 const SCAN_EXTENSIONS = new Set(['.css', '.ts', '.tsx'])
 
 function listSourceFiles(dir: string): string[] {
@@ -225,7 +225,8 @@ describe('前端命名规范守卫（§4 / §10 / §11 / §13）', () => {
 
   it('设置行折叠按钮必须清掉 shared Button 的 padding/min-height，且占位与按钮同宽', () => {
     const rel = (file: string) => relative(WEB_ROOT, file).split('\\').join('/')
-    const css = files.find((entry) => rel(entry.file).endsWith('features/settings/settings.css'))?.source ?? ''
+    // 配置行样式已收敛到 ledger-config；settings.css 只保留设置页外壳。
+    const css = files.find((entry) => rel(entry.file).endsWith('features/ledger-config/ledger-config-list.css'))?.source ?? ''
     const fold = css.match(/\.mb-set-fold\s*\{[^}]*\}/)?.[0] ?? ''
     // shared Button 基类 padding s-3 + min-height 38 会把 28px 方块里的 SVG 挤成一条线。
     expect(fold).toMatch(/padding:\s*0/)
@@ -335,38 +336,49 @@ describe('前端命名规范守卫（§4 / §10 / §11 / §13）', () => {
         expect(page, `${name} 不应自己接 ${section}`).not.toContain(`<${section}`)
       }
     }
-    const css = src('features/settings/settings.css')
-    expect(css).toContain(":is(.mb-set-page, .mb-set-config)[data-device='mobile']")
+    // 两页都挂 mb-settings-host，移动端配置行样式只按这个 host 写一次。
+    const settings = src('features/settings/SettingsPage.tsx')
+    const section = src('features/ledger-config/LedgerConfigSection.tsx')
+    expect(settings).toContain('mb-set-page mb-settings-host')
+    expect(section).toContain('mb-set-config mb-settings-host')
+    const css = src('features/ledger-config/ledger-config-list.css')
+    expect(css).toContain(".mb-settings-host[data-device='mobile']")
   })
 
   it('报表页移动端不得 blanket 放大按钮，否则折叠箭头被挤成 0 宽', () => {
     const rel = (file: string) => relative(WEB_ROOT, file).split('\\').join('/')
-    const reports = files.find((entry) => rel(entry.file).endsWith('features/reports/reports.css'))?.source ?? ''
+    const reports = files
+      .filter((entry) => rel(entry.file).includes('features/reports/') && entry.file.endsWith('.css'))
+      .map((entry) => entry.source)
+      .join('\n')
     expect(reports).not.toMatch(/\.mb-rp-page\[data-device='mobile'\] \.mb-shared-btn:not\(/)
     expect(reports).not.toMatch(/\.mb-rp-page\[data-device='mobile'\] \.mb-shared-btn\s*\{/)
-    // 只对空态操作按钮补触控高度，且不覆盖 padding。
-    expect(reports).toMatch(/\.mb-rp-page\[data-device='mobile'\] \.mb-shared-empty \.mb-shared-btn\s*\{[^}]*min-height:\s*var\(--mb-touch\)/)
+    // 触控高度由 shared Button 唯一实现；折叠按钮靠双类名特异性保持 28px。
+    const sharedButton = files.find((entry) => rel(entry.file).endsWith('features/shared/button.css'))?.source ?? ''
+    expect(sharedButton).toMatch(
+      /@media \(max-width: 767px\)\s*\{[^}]*\.mb-shared-btn:not\(\.mb-shared-text-btn\)\s*\{[^}]*min-height:\s*var\(--mb-touch\)/,
+    )
     // 流水页的全局触控规则不得用 .mb-shell-scroll .mb-shared-btn 误伤报表折叠按钮。
     const tx = files.find((entry) => rel(entry.file).endsWith('features/transactions/transactions.css'))?.source ?? ''
     expect(tx).not.toContain('.mb-shell-scroll .mb-shared-btn,')
-    expect(tx).toContain('.mb-tx-toolbar .mb-shared-btn')
+    expect(tx).toContain('.mb-tx-actions .mb-shared-btn')
   })
 
   it('配置行拖拽手柄必须清晰可见，二级账户行必须有图标', () => {
     const rel = (file: string) => relative(WEB_ROOT, file).split('\\').join('/')
-    const css = files.find((entry) => rel(entry.file).endsWith('features/settings/settings.css'))?.source ?? ''
+    const css = files.find((entry) => rel(entry.file).endsWith('features/ledger-config/ledger-config-list.css'))?.source ?? ''
     const drag = css.match(/\.mb-set-drag\s*\{[^}]*\}/)?.[0] ?? ''
     // 曾是 14px + opacity .55，二级行没有图标锚点时几乎看不见。
     expect(drag).not.toContain('opacity:')
     expect(drag).toMatch(/width:\s*24px/)
     // 移动端曾为省 18px 名称宽度把二级手柄 display:none，导致二级行完全不能拖。
     expect(css).not.toMatch(/is-child[^\n]*\.mb-set-(drag|child-space)[^{]*\{[^}]*display:\s*none/)
-    const childPad = css.match(/:is\(\.mb-set-page, \.mb-set-config\) \.mb-set-row\.is-child\s*\{[^}]*\}/)?.[0] ?? ''
+    const childPad = css.match(/\.mb-settings-host \.mb-set-row\.is-child\s*\{[^}]*\}/)?.[0] ?? ''
     expect(childPad).toContain('var(--mb-s-3)')
     // 一级 / 二级图标对齐：折叠位与占位在两端都必须同宽，子级不靠额外缩进。
     expect(css).not.toMatch(/\.mb-set-row\.is-child[^{]*\{[^}]*padding-left:\s*calc/)
-    const mobileSpace = css.match(/:is\(\.mb-set-page, \.mb-set-config\)\[data-device='mobile'\] \.mb-set-child-space\s*\{[^}]*\}/)?.[0] ?? ''
-    const mobileFold = css.match(/:is\(\.mb-set-page, \.mb-set-config\)\[data-device='mobile'\] \.mb-set-fold\s*\{[^}]*\}/)?.[0] ?? ''
+    const mobileSpace = css.match(/\.mb-settings-host\[data-device='mobile'\] \.mb-set-child-space\s*\{[^}]*\}/)?.[0] ?? ''
+    const mobileFold = css.match(/\.mb-settings-host\[data-device='mobile'\] \.mb-set-fold\s*\{[^}]*\}/)?.[0] ?? ''
     expect(mobileSpace).toContain('var(--mb-btn-h-lg)')
     expect(mobileFold).toContain('var(--mb-btn-h-lg)')
     const childName = css.match(/\.mb-set-row\.is-child \.mb-set-name\s*\{[^}]*\}/)?.[0] ?? ''

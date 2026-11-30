@@ -323,7 +323,7 @@ describe('视图 ↔ 端点映射', () => {
     const adapter = source('features/reports/apiReports.ts')
     expect(adapter).toContain('reportApi.getBalanceSheet')
     expect(adapter).toContain('ledger.snapshot?.trend')
-    expect(adapter).toContain('reportApi.getIncomeExpense')
+    expect(adapter).toMatch(/reportApi\s*\.getIncomeExpense/)
     expect(adapter).toContain('reportApi.getCashFlow')
     expect(adapter).toContain('reportApi.getInvestmentAnalysis')
 

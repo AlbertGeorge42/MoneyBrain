@@ -261,12 +261,11 @@ export function resolvePoint(anchor: string, gran: Granularity, today?: string):
 }
 
 /**
- * 按当前粒度移动整段选择范围，保持周期数量不变。
- * 跨度直接用 `spanBuckets` 求得，例如月 10–11 上一期为 8–9。
+ * 按当前粒度把整段选择范围平移一个自然周期，起止同移、周期数量不变。
+ * 例如季 Q2–Q3 上一期为 Q1–Q2，年 2025–2026 上一期为 2024–2025。
  */
 export function shiftSelection(selection: DateRange, gran: Granularity, delta: number): DateRange {
-  const span = spanBuckets(selection.from, selection.to, gran)
-  return shiftRange(selection.from, selection.to, gran, delta * span)
+  return shiftRange(selection.from, selection.to, gran, delta)
 }
 
 /** 未来预设：从「下月月初」起连续 N 个自然月（不含今天所在月）。 */

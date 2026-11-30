@@ -396,8 +396,8 @@ describe('未来时间轴：三态与上限', () => {
 
   it('周期导航按当前粒度移动整个范围，保持周期数量', () => {
     expect(shiftSelection({ from: '2026-10-01', to: '2026-11-30' }, 'month', -1)).toEqual({
-      from: '2026-08-01',
-      to: '2026-09-30',
+      from: '2026-09-01',
+      to: '2026-10-31',
     })
     expect(shiftSelection({ from: '2026-04-01', to: '2026-09-30' }, 'quarter', -1)).toEqual({
       from: '2026-01-01',

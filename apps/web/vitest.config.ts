@@ -1,6 +1,9 @@
 import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 import path from 'path'
+import { fileURLToPath } from 'node:url'
+
+const webRoot = fileURLToPath(new URL('.', import.meta.url))
 
 export default defineConfig({
   plugins: [react()],
@@ -24,9 +27,9 @@ export default defineConfig({
   },
   resolve: {
     alias: {
-      '@': path.resolve(__dirname, './src'),
-      '@contracts': path.resolve(__dirname, '../../packages/contracts'),
-      '@domain': path.resolve(__dirname, '../../packages/domain/src'),
+      '@': path.resolve(webRoot, './src'),
+      '@contracts': path.resolve(webRoot, '../../packages/contracts'),
+      '@domain': path.resolve(webRoot, '../../packages/domain/src'),
     },
   },
 })

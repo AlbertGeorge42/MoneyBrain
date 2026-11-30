@@ -18,6 +18,18 @@ import { restrictToVerticalAxis, verticalDragStyle } from '@/features/ledger-con
 
 const WEB_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const source = (relative: string) => readFileSync(resolve(WEB_ROOT, 'src', relative), 'utf8')
+// 原 reports.css 已拆成多份按职能命名的样式文件；这些结构断言覆盖整组报表样式。
+const reportCss = () =>
+  [
+    'features/reports/reports-page.css',
+    'features/reports/report-table.css',
+    'features/reports/report-charts.css',
+    'features/reports/report-shared.css',
+    'features/reports/cash-sankey.css',
+    'features/reports/report-drill.css',
+  ]
+    .map((file) => source(file))
+    .join('\n')
 
 const COLUMNS = [{ label: '分类' }, { label: '金额', align: 'num' as const }]
 const row = (id: string, name: string) => ({ id, cells: [name, '1'] })
@@ -112,7 +124,7 @@ describe('左右双表合计行强制对齐', () => {
     for (const file of ['BalanceView.tsx', 'FlowView.tsx', 'CashView.tsx']) {
       expect(source(`features/reports/${file}`), file).toContain('<ReportTablePair')
     }
-    const css = source('features/reports/reports.css')
+    const css = reportCss()
     expect(css).toMatch(/\.mb-rp-cols\s*\{[^}]*align-items:\s*stretch/)
     // 折叠行 / 补齐行 / 空态行统一固定行高，表头也固定高度。
     expect(css).toMatch(/\.mb-rp-table tbody tr\s*\{[^}]*height:\s*var\(--mb-tbl-row-h\)/)
@@ -125,7 +137,10 @@ describe('左右双表合计行强制对齐', () => {
     // 移动端不再 blanket 放大所有按钮（会二次覆盖折叠按钮 / 图标按钮的尺寸与 padding），
     // 只对空态操作按钮补 44px 触控高度，且不改 padding。
     expect(css).not.toMatch(/\.mb-rp-page\[data-device='mobile'\] \.mb-shared-btn:not\(/)
-    expect(css).toMatch(/\.mb-rp-page\[data-device='mobile'\] \.mb-shared-empty \.mb-shared-btn\s*\{[^}]*min-height:\s*var\(--mb-touch\)/)
+    // 触控高度由 shared Button 唯一实现，报表不再复制一份空态按钮规则。
+    expect(source('features/shared/button.css')).toMatch(
+      /@media \(max-width: 767px\)\s*\{[^}]*\.mb-shared-btn:not\(\.mb-shared-text-btn\)\s*\{[^}]*min-height:\s*var\(--mb-touch\)/,
+    )
     // 移动端数据行 / 补齐行 / 合计行显式等高，并压掉继承来的 min-height。
     expect(css).toMatch(/\.mb-rp-table-card\[data-device='mobile'\] \.mb-rp-table tbody tr[\s\S]{0,300}?min-height:\s*0[\s\S]{0,80}?height:\s*var\(--mb-tbl-row-h\)/)
   })
@@ -145,7 +160,7 @@ describe('报表明细行双端同风格', () => {
     expect(tableSource).not.toContain('CardRow')
     expect(tableSource).not.toContain('is-scroll')
     expect(source('features/reports/reportRows.ts')).not.toContain('flattenTreeCards')
-    const css = source('features/reports/reports.css')
+    const css = reportCss()
     expect(css).not.toContain('mb-rp-crow')
     expect(css).not.toContain('is-scroll')
   })
@@ -201,7 +216,7 @@ describe('报表明细行双端同风格', () => {
   })
 
   it('移动端子行缩进比表头多一级，账户行再多一级', () => {
-    const css = source('features/reports/reports.css')
+    const css = reportCss()
     // 表头/合计、is-child、is-child-2 三档递增，不能合并成同一缩进。
     const head = /is-foldable th:first-child[\s\S]*?padding-left:\s*calc\(([^;]+)\)/.exec(css)
     const child = /tr\.is-child td:first-child[\s\S]*?padding-left:\s*calc\(([^;]+)\)/.exec(css)
@@ -272,7 +287,7 @@ describe('账户分类与构成环口径', () => {
   })
 
   it('PC 图表区上下堆叠：走势在上、构成在下，不再左右并排', () => {
-    const css = source('features/reports/reports.css')
+    const css = reportCss()
     const grid = /\.mb-rp-chart-grid\s*\{([^}]+)\}/.exec(css)
     expect(grid).not.toBeNull()
     expect(grid![1]).toMatch(/grid-template-columns:\s*1fr/)
@@ -315,7 +330,7 @@ describe('账户分类与构成环口径', () => {
     expect(overview).toContain('<DonutChart')
     expect(overview).not.toContain('donutArc')
     // 样式同源：环与图例只由 shared/donut.css 定义。
-    const css = source('features/reports/reports.css')
+    const css = reportCss()
     expect(css).not.toContain('.mb-rp-donut-arc')
     expect(source('features/overview/overview.css')).not.toContain('.mb-expense-pie-arc')
   })
