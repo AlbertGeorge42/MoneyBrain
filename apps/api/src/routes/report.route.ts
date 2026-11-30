@@ -3,6 +3,7 @@ import {
   asyncHandler,
   parseAsOfQuery,
   parseBooleanQuery,
+  parseProjectionGranularity,
   parseProjectionWindowQuery,
   success,
   validateRequest,
@@ -26,7 +27,17 @@ router.get('/balance-sheet', validateRequest(validateDateQuery), asyncHandler(as
 router.get('/income-expense', validateRequest(validateDateRange), asyncHandler(async (req, res) => {
   const includePredictions = req.query.includePredictions === 'true'
   const includeExcluded = req.query.includeExcluded === 'true'
-  const result = await generateIncomeExpense(String(req.query.startDate), String(req.query.endDate), includePredictions, includeExcluded)
+  // granularity 可选：带上了才在同一次请求里附带走势分桶，避免前端逐桶再请求。
+  const granularity = req.query.granularity === undefined
+    ? undefined
+    : parseProjectionGranularity(req.query.granularity)
+  const result = await generateIncomeExpense(
+    String(req.query.startDate),
+    String(req.query.endDate),
+    includePredictions,
+    includeExcluded,
+    granularity,
+  )
   return success(res, result)
 }))
 

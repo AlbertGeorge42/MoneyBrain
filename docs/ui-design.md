@@ -137,14 +137,16 @@ PC 与移动是**两套独立结构**，不是同一棵树的响应式缩放：�
 
 ### 3.2 报表
 
-- 统一时间条：`day / week / month / year` 四粒度，四张报表共享同一期间；切换视图不改变期间。
-- **日期选择器按粒度分档**：日看日历网格、周看周列表、月看 12 个月、年看年份窗口；日期显示只到该粒度（月粒度不显示日），快速选择只提供该粒度支持的预设（不支持的不出现，而不是置灰）。
+- 统一时间条：`day / week / month / quarter / year` 五粒度，四张报表（资产负债 / 收支 / 现金流 / 投资分析）共用同一时间选择器；投资页只消费派生出的 `from/to`，统计逻辑/Hook/API 不感知时间状态形状。**时间状态分三层**：`selectionRange`（用户原始选择）与 `pointAnchor`（资产负债原始锚点日）稳定保存，`granularity` 独立保存；实际查询范围 `dateRange = resolveRange(selectionRange, granularity)`、时点 `point = resolvePoint(pointAnchor, granularity)` 全部由纯函数派生。切粒度只改粒度，不写原始选择，因此 A → B → A 必然回到同一结果；`resolveRange` 对起止分别对齐自然周期，支持多周期跨度。
+- **派生范围驱动查询**：Query Key、API 参数、图表分桶与下钻统一使用派生 `dateRange/point`，`selectionRange` 与 `preset` 不进入缓存键。未来端超出上限时只裁剪派生值、不改原始选择；已发生锚点切到月/季/年可拿到完整自然周期，实际与预测仍按 `today` 分界。相同实际范围可跨不同原始选择复用缓存。
+- **日期导航按当前粒度移动整段范围**：上一期 / 下一期按当前粒度平移整个 `selectionRange`，保持周期数量不变（月 10–11 上一期为 8–9；季 Q2–Q3 上一期为 Q1–Q2）；资产负债时点按单周期步进。移动时同步更新原始选择，派生范围随之重算。「自选」保留原起止，切回自然粒度按原始选择重新对齐。
+- **日期选择器按粒度分档**：日看日历网格、周看周列表、月看 12 个月、季看一年 4 季、年看年份窗口；日期显示只到该粒度（月粒度不显示日），快速选择只提供该粒度支持的预设（不支持的不出现，而不是置灰）。
 - 明细表两组 + 二级项可折叠，**默认全部收起**；列集合固定，不提供显示口径配置。**下钻从报表 → 明细 → 相关流水抽屉**，条件（账户 + 期间 + 分类）全程带上，笔数与金额同源。四张报表的表格行与构成环是同一对象的两个等价入口：一级、二级行点击都开下钻抽屉（折叠箭头有 `stopPropagation`，点箭头只展开、点行才下钻）；现金流环与表格共用 `cashDrillTarget` 构造 `DrillTarget`，避免两处口径漂移。
 - **对账差以角标说明**，不常驻整行对账条：`经营净额 不含修正 ¥2.40`。差额必须为 0，见 [requirements.md](requirements.md) §3.6。手续费已由后端计入现金流（桑基单列「手续费」支出节点），前端不再显示「不计」提示。
 - 构成图「其余」与下钻同口径；现金流桑基**守恒优先于好看**，流入必须等于流出 + 净额。
 - 收支表父子行：子级只做拆分展示，不挂冗余角标；构成环与表格共用同一份分类树。
 - **全项目只有一种占比环**：总览支出分类环与收支 / 资产负债 / 现金流构成环都走 `shared/DonutChart` 的同一份绘制与样式——图例恒在环下方（移动端 44px 命中区）、Top 6 + 「其余 N 类」、两级下钻、相同环厚与取色。`mergeTail` **先按金额降序再取 Top 6**，「其余」只收尾部最小类，避免后端拖拽顺序把大分类挤进其余导致占比虚高；取色按分类身份哈希、与顺序无关，排序不跳色。总览不再有右侧可折叠图例的另一种环，其扁平切片 → 环节点适配内联在 `OverviewPage`，没有独立适配文件。预算页的 `Ring` 是单值完成度指示（conic-gradient、不可点），语义不同，不并入占比环。
-- **四条环下钻链路统一为「环 → 抽屉 → 可编辑详情」**：收支 / 资产负债 / 现金流 / 总览的环点击都构造同一份 `DrillTarget`，走 `buildDrillFor` + 唯一 `DrillDrawer`，不再跳流水页。抽屉标题就是下钻对象名（不加「· 下钻」后缀），关闭只用右上角 X，不再重复放「关闭」按钮。抽屉统一显示「语义化指标 + 子项栏 + 相关流水」：指标名由 `DrillTarget.amountLabel` 按场景给出——资产负债「时点余额」、收支「所选期间收入 / 支出」、现金流「所选期间流入 / 流出」、总览「近 12 个月支出」，不再一律写「当期合计」。子项栏按环的一级语义命名——收支「二级类别」、资产负债「账户」、现金流「分类」；已是末级（账户 / 二级分类）或总览没有子项时整栏不渲染，不显示「没有下一级」。相关流水用流水页同一个 `TxRow`，靠抽屉自身滚动承载；点行打开 `TransactionDetailPanel` 继续查看 / 编辑 / 删除，关闭详情回到下钻抽屉。**下钻区间按报表语义分流**（`reportsTime.ts` 的 `pointDrillRange` 是时点口径的唯一实现）：资产负债是时点余额，相关流水按当前时间粒度回溯一个桶——月粒度取时点所在月、年粒度取所在年、周 / 日同理（`point` → 桶起点），含转入该账户的转账，但不铺全历史以免笔数过多；收支 / 现金流是期间发生额，仍按当前所选期间取。切换粒度、期间或 tab 时关闭下钻，避免旧 target 配新区间。
+- **四条环下钻链路统一为「环 → 抽屉 → 可编辑详情」**：收支 / 资产负债 / 现金流 / 总览的环点击都构造同一份 `DrillTarget`，走 `buildDrillFor` + 唯一 `DrillDrawer`，不再跳流水页。抽屉标题就是下钻对象名（不加「· 下钻」后缀），关闭只用右上角 X，不再重复放「关闭」按钮。抽屉统一显示「语义化指标 + 子项栏 + 相关流水」：指标名由 `DrillTarget.amountLabel` 按场景给出——资产负债「时点余额」、收支「所选期间收入 / 支出」、现金流「所选期间流入 / 流出」、总览「近 12 个月支出」，不再一律写「当期合计」。子项栏按环的一级语义命名——收支「二级类别」、资产负债「账户」、现金流「分类」；已是末级（账户 / 二级分类）或总览没有子项时整栏不渲染，不显示「没有下一级」。相关流水用流水页同一个 `TxRow`，靠抽屉自身滚动承载；点行打开 `TransactionDetailPanel` 继续查看 / 编辑 / 删除，关闭详情回到下钻抽屉。**下钻区间按报表语义分流**（`reportsTime.ts` 的 `pointDrillRange` 是时点口径的唯一实现）：资产负债是时点余额，相关流水按当前时间粒度回溯一个桶——月粒度取时点所在月、季度取所在季、年粒度取所在年、周 / 日同理（`point` → 桶起点），含转入该账户的转账，但不铺全历史以免笔数过多；收支 / 现金流是期间发生额，仍按当前所选期间取。切换粒度、期间或 tab 时关闭下钻，避免旧 target 配新区间。
 - **账户「其余」按合并集合下钻**：某账户分类下账户 > 5 时二级环出现「其余 N 个账户」合并块，点击后按全部涉及的账户取相关流水；不再有「在流水中查看」按钮与「暂不支持多选」说明。其余三张环的「其余」合并桶同样带 `mergedIds`、按并集下钻。
 - **下钻展示细节**：资产负债时点余额用正文色（不是支出红），空态写「该时段没有相关流水」、期间报表写「该期间…」；只有收支「二级类别」子项显示「N 笔」（账户与现金流分类子项的 count 没有笔数语义，不显示）；预测金额与主指标都标「预测」。主金额语义色的 class 是连写的 `mb-rp-drill-amount--<tone>`，不要拆成两个 class（否则 CSS 选择器命中不了）。
 - **PC 图表区上下堆叠，移动端构成环跟随分段**：PC 图表区固定单列——走势图在上、构成图在下，双环内部仍左右并排（支出左 / 收入右、资产左 / 负债右）。移动端顶部图表区只留走势图；构成环移到分段 tab 下方、表格上方，以单环形式只显示当前分段那一侧（收支 / 资产负债 / 现金流三张都跟随 tab 切换），与 PC 共用同一份 `CompositionDonutSide`。
@@ -185,7 +187,7 @@ PC 与移动是**两套独立结构**，不是同一棵树的响应式缩放：�
 | 混合 `mixed` | 起点在 `asOf` 前、终点在 `asOf` 后 | 桶内分段展示 |
 | 全未来 `future` | `from > asOf` | 只展示预测数据源 |
 
-`asOf` 是今天（有账本快照时取快照里的今天）。四粒度同一套参数 `asOf / from / to / granularity`：day 上限 3 个月、week 6 个月、month 12 个月、year 3 年；不传窗口参数时默认「月粒度、从 `asOf` 所在自然月起连续 12 个月」；超限返回 400 与可操作文案。`fromMonth / months` 已删除，不恢复。
+`asOf` 取 `max(客户端今天, 最新流水日)`：有账本快照时今天来自快照，最新流水来自交易摘要；录入未来日期流水时预测起点随之向后，但历史报表仍按服务端今天判定「当天」。五粒度同一套参数 `asOf / from / to / granularity`：day 上限 3 个月、week 6 个月、month 12 个自然月末、quarter 12 个自然季末、year 3 年；不传窗口参数时默认「月粒度、从 `asOf` 所在自然月起连续 12 个月」；超限返回 400 与可操作文案。`fromMonth / months` 已删除，不恢复。
 
 ### 4.2 三来源与互斥
 
@@ -198,6 +200,7 @@ PC 与移动是**两套独立结构**，不是同一棵树的响应式缩放：�
 | `planned` | 同窗口预算展开累计增量，只来自 `generatePredictedOccurrences`，已剔除被覆盖点位 |
 | `total` | `actual + committed + planned` |
 
+- **当天不显示预测值**：历史报表的预算预测与 projection 的 `planned` 都从当天（或 projection 的 `asOf`）次日起展开；`asOf` 所在日只显示 `actual`，避免「已发生」视图混入当天预算点位。
 - `planned: null` 表示**没有预算来源**，不得用 `0` 冒充，界面显示「—」，分类行标「无预算」（`hasBudget=false`）。
 - `covered[]` 只作解释：被真实交易覆盖的计划点位已从 `planned` 剔除、金额只留 `committed`，前端不二次抵扣。
 - **同一 occurrence 互斥**：类型相同 + 来源账户相同 + 转入账户相同 + **分类相同** + 真实交易日期落在同一预算周期 `[periodStart, periodEnd]`；一对一配对、**同日优先**、金额不参与匹配。未被匹配的两侧都保留并在明细可见。匹配在 `projection-events.ts`，前端不做抵扣。
@@ -207,7 +210,8 @@ PC 与移动是**两套独立结构**，不是同一棵树的响应式缩放：�
 
 | 端点 | 参数 | 返回要点 |
 |---|---|---|
-| `GET /api/analytics/asset-projection` | `asOf + from/to + granularity`，`includePlanned` / `includeCommitted`（默认 true） | `base{assets,liabilities,netWorth}`；`points[].{actual,planned,committed,total,covered,accounts[],categories[]}` |
+| `GET /api/reports/income-expense` | `startDate/endDate`，`includePredictions` / `includeExcluded`；可选 `granularity` | 主合计与分类树；带 `granularity` 时同一次请求附带 `series[].{label,from,to,income,expense}`，前端不再逐桶查询 |
+| `GET /api/analytics/asset-projection` | `asOf + from/to + granularity`（`day / week / month / quarter / year`），`includePlanned` / `includeCommitted`（默认 true） | `base{assets,liabilities,netWorth}`；`points[].{actual,planned,committed,total,covered,accounts[],categories[]}` |
 | `GET /api/reports/income-expense-projection` | 同上，另支持 `includeExcluded` | `income / expense / balance` 三来源、`incomeCategoryDetails / expenseCategoryDetails`（`actual/committed/planned(null)/total/hasBudget`）、`points[]`、`predictionNote` |
 | `GET /api/reports/cash-flow-projection` | 同上 | 窗口级 `cashInflow / cashOutflow / netCashFlow`、`byActivity` 三来源 item、窗口级 `sankey` 默认返回、逐桶 `points[]` |
 | `GET /api/budgets/period-plan` | 同上 | 只供预算页使用；报表未来收支**不再**消费 |

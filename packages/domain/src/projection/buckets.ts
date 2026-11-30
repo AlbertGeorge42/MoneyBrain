@@ -1,10 +1,13 @@
 import {
   addDays,
   addMonths,
+  endOfQuarter,
   isoWeekLabel,
   startOfMonth,
   startOfNextMonth,
+  startOfNextQuarter,
   startOfNextYear,
+  startOfQuarter,
   startOfWeek,
   startOfYear,
   type LocalDate,
@@ -20,6 +23,8 @@ export function bucketStartOf(granularity: ProjectionGranularity, value: LocalDa
       return startOfWeek(value)
     case 'month':
       return startOfMonth(value)
+    case 'quarter':
+      return startOfQuarter(value)
     case 'year':
       return startOfYear(value)
   }
@@ -33,6 +38,8 @@ function nextBucketStart(granularity: ProjectionGranularity, start: LocalDate): 
       return addDays(start, 7)
     case 'month':
       return startOfNextMonth(start)
+    case 'quarter':
+      return startOfNextQuarter(start)
     case 'year':
       return startOfNextYear(start)
   }
@@ -46,13 +53,17 @@ function bucketLabelOf(granularity: ProjectionGranularity, start: LocalDate): st
       return isoWeekLabel(start)
     case 'month':
       return start.slice(0, 7)
+    case 'quarter': {
+      const quarter = Math.floor((Number(start.slice(5, 7)) - 1) / 3) + 1
+      return `${start.slice(0, 4)}-Q${quarter}`
+    }
     case 'year':
       return start.slice(0, 4)
   }
 }
 
 /**
- * 未来查看上限：日 3 个月 / 周 6 个月 / 月 12 个自然月末 / 年 3 年。
+ * 未来查看上限：日 3 个月 / 周 6 个月 / 月 12 个自然月末 / 季 12 个自然季末 / 年 3 年。
  * 只约束结束日期 to，过去区间不设限；是否拒绝请求由 API 层决定。
  */
 export function futureLimitOf(granularity: ProjectionGranularity, asOf: LocalDate): LocalDate {
@@ -63,6 +74,8 @@ export function futureLimitOf(granularity: ProjectionGranularity, asOf: LocalDat
       return addMonths(asOf, 6)
     case 'month':
       return addDays(startOfNextMonth(addMonths(startOfMonth(asOf), 12)), -1)
+    case 'quarter':
+      return endOfQuarter(addMonths(startOfQuarter(asOf), 36))
     case 'year':
       return `${Number(asOf.slice(0, 4)) + 3}-12-31` as LocalDate
   }

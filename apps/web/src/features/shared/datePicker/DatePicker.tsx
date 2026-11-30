@@ -6,7 +6,7 @@
  * 按内容收缩、动作区常驻规范）。内部值一律 YYYY-MM-DD，展示与请求参数同源。
  *
  * 粒度决定三件事：面板长什么样、日期显示到哪一级、快速选择提供哪些项。
- * 日看日历网格、周看周列表、月看 12 个月、年看年份窗口；
+ * 日看日历网格、周看周列表、月看 12 个月、季看 4 季、年看年份窗口；
  * 显示只到该粒度（月粒度不显示日），点击单元按「起取桶首、止取桶末」写入。
  */
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react'
@@ -188,11 +188,12 @@ export function DatePicker({
     close(true)
   }
 
-  const cellDisabled = (start: string) => Boolean(maxDate && start > maxDate)
+  const cellDisabled = (start: string, end: string) =>
+    Boolean(maxDate && (start > maxDate || end > maxDate))
 
   const pickCell = (index: number) => {
     const cell = cells[index]
-    if (!cell || cellDisabled(cell.start)) return
+    if (!cell || cellDisabled(cell.start, cell.end)) return
     setError(null)
     setFocusIndex(index)
     if (isPoint) {
@@ -337,9 +338,11 @@ export function DatePicker({
       ? '周粒度：起取周一、止取周日'
       : gran === 'month'
         ? '月粒度：起取月初、止取月末'
-        : gran === 'year'
-          ? '年粒度：起取年初、止取年末'
-          : null
+        : gran === 'quarter'
+          ? '季粒度：起取季初、止取季末'
+          : gran === 'year'
+            ? '年粒度：起取年初、止取年末'
+            : null
 
   const panel = (
     <div
@@ -462,7 +465,7 @@ export function DatePicker({
               key={cell.start}
               data-date={cell.start}
               tabIndex={index === focusIndex ? 0 : -1}
-              disabled={cellDisabled(cell.start)}
+              disabled={cellDisabled(cell.start, cell.end)}
               aria-pressed={activeDay}
               aria-label={gran === 'day' ? cell.start : cell.label}
               className={classes}
@@ -557,8 +560,8 @@ export function DatePicker({
               className="mb-dp-zone"
               aria-haspopup="dialog"
               aria-expanded={open}
-              aria-label={`结束日期，当前 ${zoneText(value.to)}`}
-              onClick={(event) => onTrigger(event, 'from')}
+            aria-label={`结束日期，当前 ${zoneText(value.to)}`}
+            onClick={(event) => onTrigger(event, 'to')}
               onKeyDown={onZoneKeyDown}
             >
               <span className="mb-dp-zone-label">止</span>

@@ -3,7 +3,9 @@ import * as accountRepo from '../../db/repositories/account.repository.js'
 import { rootLogger, toMinor } from '../../common/index.js'
 import {
   accumulatePredictedChanges,
+  addDays,
   buildBalanceSheet,
+  localDate,
   neg,
   sub,
   sumPredictedByType,
@@ -51,11 +53,11 @@ export async function generateBalanceSheet(date: string): Promise<BalanceSheetRe
   let predictionNote: string | undefined
   let predictedChanges: Map<string, Minor> = new Map()
 
-  if (targetDate > now) {
-    const predictions = await generatePredictions(
-      formatDateLocal(now),
-      formatDateLocal(targetDate)
-    )
+  const today = formatDateLocal(now)
+  const targetDay = formatDateLocal(targetDate)
+  // 当天仍属于「已发生」：预测点位统一从次日起，避免历史时点混入当天预算。
+  if (targetDay > today) {
+    const predictions = await generatePredictions(addDays(localDate(today), 1), targetDay)
 
     if (predictions.length > 0) {
       const accountLookup = new Map(accounts.map(a => [a.id, a]))

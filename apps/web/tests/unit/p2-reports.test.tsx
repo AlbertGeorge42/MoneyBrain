@@ -22,18 +22,12 @@ import {
   formatPointLabel,
   formatRangeLabel,
   pointDrillRange,
-  type ReportTime,
 } from '@/features/reports/reportsTime'
 import { TODAY } from '@/features/overview/model'
 import { createTestLedger } from '@/test-fixtures/ledger'
 
-const MONTH_TIME: ReportTime = {
-  gran: 'month',
-  point: '2026-10-31',
-  from: '2026-10-01',
-  to: '2026-10-28',
-  preset: 'thisMonth',
-}
+const MONTH_RANGE = { from: '2026-10-01', to: '2026-10-28' }
+const MONTH_POINT = '2026-10-31'
 
 const WEB_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 
@@ -57,8 +51,8 @@ describe('报表设置直达分类抽屉：移动端全屏、toast 不压「完�
 
 describe('#10 期间措辞统一', () => {
   it('期间与时点标签写成同一句「2026 年 10 月 · 截至 10-28」', () => {
-    expect(formatRangeLabel(MONTH_TIME)).toBe('2026 年 10 月 · 截至 10-28')
-    expect(formatPointLabel(MONTH_TIME.point, MONTH_TIME.gran, TODAY)).toBe(
+    expect(formatRangeLabel(MONTH_RANGE, 'month')).toBe('2026 年 10 月 · 截至 10-28')
+    expect(formatPointLabel(MONTH_POINT, 'month', TODAY)).toBe(
       '2026 年 10 月 · 截至 10-28',
     )
   })

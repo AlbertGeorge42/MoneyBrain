@@ -6,7 +6,7 @@
  * - GET /transaction-categories
  * - GET /budgets + GET /budgets/statuses（预算已用金额用后端领域口径）
  * - GET /analytics/dashboard（本月/上月收支 + 最近交易）
- * - GET /analytics/asset-trend（近 12 个月净资产走势）
+ * - GET /analytics/bootstrap（近 12 个月净资产走势 + 当前账户余额）
  * - GET /analytics/trends?type=expense（近 12 个月支出趋势）
  * - GET /analytics/category-breakdown?type=expense（近 12 个月支出分类构成）
  *

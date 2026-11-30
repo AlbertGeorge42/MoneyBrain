@@ -322,14 +322,13 @@ describe('视图 ↔ 端点映射', () => {
   it('四个视图各自调用对应报表端点，不拿流水重算合计', () => {
     const adapter = source('features/reports/apiReports.ts')
     expect(adapter).toContain('reportApi.getBalanceSheet')
-    expect(adapter).toContain('analyticsApi.getAssetTrend')
+    expect(adapter).toContain('ledger.snapshot?.trend')
     expect(adapter).toContain('reportApi.getIncomeExpense')
     expect(adapter).toContain('reportApi.getCashFlow')
     expect(adapter).toContain('reportApi.getInvestmentAnalysis')
 
     const api = source('services/api.ts')
     expect(api).toContain("'/reports/balance-sheet'")
-    expect(api).toContain("'/analytics/asset-trend'")
     expect(api).toContain("'/reports/income-expense'")
     expect(api).toContain("'/reports/cash-flow'")
     expect(api).toContain("'/reports/investment-analysis'")

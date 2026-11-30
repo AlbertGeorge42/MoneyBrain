@@ -9,8 +9,8 @@ import type { Minor } from '../money.js'
  * 不得在映射里补算金额或改写口径。
  */
 
-/** 日 / ISO 周 / 自然月 / 自然年。季度不属于投影粒度（预算周期才用 quarterly）。 */
-export type ProjectionGranularity = 'day' | 'week' | 'month' | 'year'
+/** 日 / ISO 周 / 自然月 / 自然季 / 自然年。 */
+export type ProjectionGranularity = 'day' | 'week' | 'month' | 'quarter' | 'year'
 
 /** 一个投影桶：start / end 为闭区间，endExclusive 为半开上界。 */
 export interface ProjectionBucket {

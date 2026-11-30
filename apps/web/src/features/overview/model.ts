@@ -258,7 +258,7 @@ const TREND_BASE: TrendPoint[] = [
 
 /** 走势最后一点始终与当前净资产联动；记账后曲线末端随净值变化。 */
 export function deriveNetWorthTrend(netWorth: number, series?: TrendPoint[]): TrendPoint[] {
-  // 真实数据的 12 个月点位来自 /analytics/asset-trend；
+  // 真实数据的 12 个月点位来自 /analytics/bootstrap 的 assetTrend；
   // 最后一点仍与当前净资产联动，保证曲线末端与页头数字一致。
   const base = series && series.length > 0 ? series : TREND_BASE
   return base.map((point, index) =>

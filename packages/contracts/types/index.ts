@@ -505,6 +505,16 @@ export interface ReportCategoryDetail {
   children?: ReportCategoryDetail[]
 }
 
+export interface IncomeExpenseSeriesPoint {
+  /** 与前端走势图一致的桶标签：日 MM-DD / 周 YYYY-Www / 月 YYYY-MM / 年 YYYY。 */
+  label: string
+  /** 桶与原查询区间的交集，闭区间日历日。 */
+  from: string
+  to: string
+  income: Minor
+  expense: Minor
+}
+
 export interface IncomeExpenseReportData {
   startDate: string
   endDate: string
@@ -528,6 +538,8 @@ export interface IncomeExpenseReportData {
   expenseByCategory: Record<string, Minor>
   incomeCategoryDetails: ReportCategoryDetail[]
   expenseCategoryDetails: ReportCategoryDetail[]
+  /** 仅在请求带 granularity 时返回；走势与主合计同源，避免前端逐桶请求。 */
+  series?: IncomeExpenseSeriesPoint[]
   predictionNote?: string
 }
 
@@ -987,7 +999,7 @@ export interface RollbackResult {
 // ===== 预算推演（资产 / 现金流） =====
 
 /** 推演桶粒度：日 / ISO 周 / 自然月 / 自然年。 */
-export type ProjectionGranularity = 'day' | 'week' | 'month' | 'year'
+export type ProjectionGranularity = 'day' | 'week' | 'month' | 'quarter' | 'year'
 
 /**
  * 资产/负债水平（整数分）。

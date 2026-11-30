@@ -111,6 +111,13 @@ test('分桶基线：month 自然月，末桶 end 可溢出 to', () => {
   assert.equal(buildProjectionBuckets('month', D('2026-11-06'), D('2027-01-15')).length, 3)
 })
 
+test('分桶基线：quarter 自然季，标签 YYYY-Qn', () => {
+  assert.deepEqual(bucketSnapshot('quarter', '2026-08-01', '2026-12-31'), [
+    ['2026-Q3', '2026-07-01', '2026-09-30', '2026-10-01'],
+    ['2026-Q4', '2026-10-01', '2026-12-31', '2027-01-01'],
+  ])
+})
+
 test('分桶基线：year 自然年，跨年周 2026-W53 单桶', () => {
   assert.deepEqual(bucketSnapshot('year', '2026-11-06', '2028-06-30'), [
     ['2026', '2026-01-01', '2026-12-31', '2027-01-01'],
@@ -134,20 +141,22 @@ test('分桶基线：过去区间不设限，from 向外对齐到桶起点', () 
   ])
 })
 
-test('未来上限基线：日 3 个月 / 周 6 个月 / 月 12 个月末 / 年 3 年', () => {
+test('未来上限基线：日 3 个月 / 周 6 个月 / 月 12 个月末 / 季 12 季末 / 年 3 年', () => {
   assert.equal(futureLimitOf('day', D('2026-11-06')), '2027-02-06')
   assert.equal(futureLimitOf('week', D('2026-11-06')), '2027-05-06')
   assert.equal(futureLimitOf('month', D('2026-11-06')), '2027-11-30')
+  assert.equal(futureLimitOf('quarter', D('2026-11-06')), '2029-12-31')
   assert.equal(futureLimitOf('year', D('2026-11-06')), '2029-12-31')
 })
 
-test('bucketStartOf 基线：四粒度归到所在桶起点', () => {
+test('bucketStartOf 基线：五粒度归到所在桶起点', () => {
   assert.deepEqual({
     day: bucketStartOf('day', D('2026-11-06')),
     week: bucketStartOf('week', D('2026-11-06')),
     month: bucketStartOf('month', D('2026-11-06')),
+    quarter: bucketStartOf('quarter', D('2026-11-06')),
     year: bucketStartOf('year', D('2026-11-06')),
-  }, { day: '2026-11-06', week: '2026-11-02', month: '2026-11-01', year: '2026-01-01' })
+  }, { day: '2026-11-06', week: '2026-11-02', month: '2026-11-01', quarter: '2026-10-01', year: '2026-01-01' })
 })
 
 // ===== 三来源合成 =====

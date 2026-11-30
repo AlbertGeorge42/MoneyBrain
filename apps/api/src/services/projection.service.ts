@@ -70,7 +70,7 @@ function toMinorBalances(accounts: Account[], cache: BalanceCache, target: Date)
 }
 
 /**
- * 四粒度资产推演：API 只取数、组装领域输入，计算全部交给 Domain。
+ * 五粒度资产推演：API 只取数、组装领域输入，计算全部交给 Domain。
  */
 async function assetProjectionRange(params: ProjectionQueryParams): Promise<AssetProjectionResult> {
   const buckets = buildProjectionBuckets(params.asOf, params.granularity, params.from, params.to)
@@ -146,7 +146,7 @@ async function loadCashAccounts(): Promise<Account[]> {
 }
 
 /**
- * 四粒度现金流推演：API 只取数、组装领域输入与报表图表，点位计算交给 Domain。
+ * 五粒度现金流推演：API 只取数、组装领域输入与报表图表，点位计算交给 Domain。
  */
 async function cashFlowProjectionRange(params: ProjectionQueryParams): Promise<CashFlowProjectionResult> {
   const buckets = buildProjectionBuckets(params.asOf, params.granularity, params.from, params.to)

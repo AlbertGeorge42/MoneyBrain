@@ -1,11 +1,14 @@
 /**
  * 报表未来时间轴（P2 / P4）
  *
- * 覆盖：三态判定、四粒度未来上限、按粒度换算的取数窗口、
+ * 覆盖：三态判定、五粒度未来上限、按粒度换算的取数窗口、
  * 时间条统一未来（无视图级禁用），以及预测端点映射回既有视图模型的口径：
  * 三来源、planned=null、无预算标注、窗口级桑基直译。
  */
 import { describe, expect, it } from 'vitest'
+import { readFileSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { render, screen } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { MantineProvider } from '@mantine/core'
@@ -25,8 +28,12 @@ import {
   futureHorizon,
   futureRange,
   listBuckets,
+  normalizeSelection,
   pointRangeState,
   rangeState,
+  resolvePoint,
+  resolveRange,
+  shiftSelection,
   validateRange,
   type Granularity,
   type ReportTime,
@@ -43,6 +50,7 @@ function periodWindow(from: string, to: string, today: string, gran: Granularity
 }
 
 const TODAY = '2026-11-06'
+const WEB_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 
 function renderWrapped(node: ReactNode) {
   return render(<MantineProvider>{node}</MantineProvider>)
@@ -303,22 +311,25 @@ describe('未来时间轴：三态与上限', () => {
     expect(pointRangeState('2026-12-31', TODAY, 'month')).toBe('future')
   })
 
-  it('四粒度未来上限按后端规则：日 3 月 / 周 6 月 / 月 12 月 / 年 3 年', () => {
+  it('五粒度未来上限按后端规则：日 3 月 / 周 6 月 / 月 12 月 / 季 12 季 / 年 3 年', () => {
     expect(futureHorizon(TODAY, 'day')).toBe('2027-02-06')
     expect(futureHorizon(TODAY, 'week')).toBe('2027-05-06')
     expect(futureHorizon(TODAY, 'month')).toBe('2027-11-30')
+    expect(futureHorizon(TODAY, 'quarter')).toBe('2029-12-31')
     expect(futureHorizon(TODAY, 'year')).toBe('2029-12-31')
     expect(futureRange(TODAY, 3)).toEqual({ from: '2026-12-01', to: '2027-02-28' })
     expect(futureRange(TODAY, 12)).toEqual({ from: '2026-12-01', to: '2027-11-30' })
   })
 
-  it('四种粒度都允许未来，各自按上限校验', () => {
+  it('五种粒度都允许未来，各自按上限校验', () => {
     expect(validateRange('2026-11-07', '2027-02-06', 'day', TODAY).ok).toBe(true)
     expect(validateRange('2026-11-07', '2027-02-07', 'day', TODAY).ok).toBe(false)
     expect(validateRange('2026-11-09', '2027-05-06', 'week', TODAY).ok).toBe(true)
     expect(validateRange('2026-11-09', '2027-05-08', 'week', TODAY).ok).toBe(false)
     expect(validateRange('2026-12-01', '2027-01-31', 'month', TODAY).ok).toBe(true)
     expect(validateRange('2026-12-01', '2027-12-31', 'month', TODAY).ok).toBe(false)
+    expect(validateRange('2027-01-01', '2029-12-31', 'quarter', TODAY).ok).toBe(true)
+    expect(validateRange('2027-01-01', '2030-01-01', 'quarter', TODAY).ok).toBe(false)
     expect(validateRange('2027-01-01', '2029-12-31', 'year', TODAY).ok).toBe(true)
     expect(validateRange('2027-01-01', '2030-01-01', 'year', TODAY).ok).toBe(false)
   })
@@ -329,6 +340,124 @@ describe('未来时间轴：三态与上限', () => {
       { key: '2026-11-09', label: '2026-W46', from: '2026-11-09', to: '2026-11-15' },
       { key: '2026-11-16', label: '2026-W47', from: '2026-11-16', to: '2026-11-22' },
     ])
+  })
+
+  it('选择范围按起止分别对齐到新粒度的完整自然周期', () => {
+    const selection = { from: '2026-10-15', to: '2026-11-20' }
+    expect(resolveRange(selection, 'day', TODAY)).toEqual(selection)
+    expect(resolveRange(selection, 'week', TODAY)).toEqual({
+      from: '2026-10-12',
+      to: '2026-11-22',
+    })
+    expect(resolveRange(selection, 'month', TODAY)).toEqual({
+      from: '2026-10-01',
+      to: '2026-11-30',
+    })
+    expect(resolveRange(selection, 'quarter', TODAY)).toEqual({
+      from: '2026-10-01',
+      to: '2026-12-31',
+    })
+    expect(resolveRange(selection, 'year', TODAY)).toEqual({
+      from: '2026-01-01',
+      to: '2026-12-31',
+    })
+  })
+
+  it('粒度往返不修改原始选择，dateRange 完全一致', () => {
+    const selection = { from: '2026-10-01', to: '2026-11-30' }
+    const time: ReportTime = {
+      gran: 'month',
+      selectionRange: selection,
+      pointAnchor: TODAY,
+      preset: null,
+    }
+    const year = { ...time, gran: 'year' as const }
+    const back = { ...year, gran: 'month' as const }
+    expect(year.selectionRange).toBe(selection)
+    expect(resolveRange(time.selectionRange, time.gran, TODAY)).toEqual(
+      resolveRange(back.selectionRange, back.gran, TODAY),
+    )
+    expect(resolveRange(year.selectionRange, year.gran, TODAY)).toEqual({
+      from: '2026-01-01',
+      to: '2026-12-31',
+    })
+  })
+
+  it('手动改期规范化为当前粒度的完整自然周期', () => {
+    expect(normalizeSelection('2026-08-15', '2026-10-02', 'month')).toEqual({
+      from: '2026-08-01',
+      to: '2026-10-31',
+    })
+    expect(normalizeSelection('2026-11-20', '2026-10-15', 'day')).toEqual({
+      from: '2026-10-15',
+      to: '2026-11-20',
+    })
+  })
+
+  it('周期导航按当前粒度移动整个范围，保持周期数量', () => {
+    expect(shiftSelection({ from: '2026-10-01', to: '2026-11-30' }, 'month', -1)).toEqual({
+      from: '2026-08-01',
+      to: '2026-09-30',
+    })
+    expect(shiftSelection({ from: '2026-04-01', to: '2026-09-30' }, 'quarter', -1)).toEqual({
+      from: '2026-01-01',
+      to: '2026-06-30',
+    })
+    expect(shiftSelection({ from: '2025-01-01', to: '2026-12-31' }, 'year', -1)).toEqual({
+      from: '2024-01-01',
+      to: '2025-12-31',
+    })
+  })
+
+  it('时点按原始锚点派生桶末；今天与未来锚点都不回退', () => {
+    expect(resolvePoint('2026-10-15', 'month', TODAY)).toBe('2026-10-31')
+    expect(resolvePoint(TODAY, 'month', TODAY)).toBe('2026-11-30')
+    expect(resolvePoint('2027-02-10', 'quarter', TODAY)).toBe('2027-03-31')
+    expect(resolvePoint('2026-10-31', 'day', TODAY)).toBe('2026-10-31')
+  })
+
+  it('自然周期超出未来上限时只裁剪派生范围', () => {
+    const selection = { from: '2030-01-01', to: '2030-12-31' }
+    expect(resolveRange(selection, 'year', TODAY)).toEqual({
+      from: '2029-12-31',
+      to: '2029-12-31',
+    })
+    expect(selection).toEqual({ from: '2030-01-01', to: '2030-12-31' })
+  })
+
+  it('边界日期：月末、闰日、跨月周、跨年周与季末', () => {
+    expect(normalizeSelection('2026-01-31', '2026-01-31', 'month')).toEqual({
+      from: '2026-01-01',
+      to: '2026-01-31',
+    })
+    expect(normalizeSelection('2028-02-29', '2028-02-29', 'month')).toEqual({
+      from: '2028-02-01',
+      to: '2028-02-29',
+    })
+    expect(normalizeSelection('2027-02-28', '2027-02-28', 'day')).toEqual({
+      from: '2027-02-28',
+      to: '2027-02-28',
+    })
+    expect(normalizeSelection('2026-12-31', '2026-12-31', 'quarter')).toEqual({
+      from: '2026-10-01',
+      to: '2026-12-31',
+    })
+    expect(resolveRange({ from: '2026-11-30', to: '2026-12-06' }, 'week')).toEqual({
+      from: '2026-11-30',
+      to: '2026-12-06',
+    })
+    expect(resolveRange({ from: '2026-12-28', to: '2027-01-03' }, 'week')).toEqual({
+      from: '2026-12-28',
+      to: '2027-01-03',
+    })
+  })
+
+  it('季桶按自然季切分并输出 YYYY-Qn 标签', () => {
+    expect(listBuckets('2026-08-01', '2026-12-31', 'quarter')).toEqual([
+      { key: '2026-07-01', label: '2026-Q3', from: '2026-07-01', to: '2026-09-30' },
+      { key: '2026-10-01', label: '2026-Q4', from: '2026-10-01', to: '2026-12-31' },
+    ])
+    expect(futureHorizon(TODAY, 'quarter')).toBe('2029-12-31')
   })
 })
 
@@ -397,9 +526,8 @@ describe('未来窗口换算：按当前粒度', () => {
 describe('时间条：未来统一、无视图级禁用', () => {
   const futureTime: ReportTime = {
     gran: 'month',
-    point: '2026-12-31',
-    from: '2026-12-01',
-    to: '2026-12-31',
+    selectionRange: { from: '2026-12-01', to: '2026-12-31' },
+    pointAnchor: '2026-12-31',
     preset: 'nextMonth',
   }
 
@@ -521,5 +649,16 @@ describe('现金流预测映射：活动分组、三来源与桑基直译', () =
       ['acct:a1', 'out:nct:sec'],
     ])
     expect(sankey.links[2].kind).toBe('flow')
+  })
+})
+
+describe('查询参数只使用派生日期范围', () => {
+  const apiReports = readFileSync(resolve(WEB_ROOT, 'src/features/reports/apiReports.ts'), 'utf8')
+
+  it('Query Key 与 API 参数使用 from/to，不携带原始选择范围', () => {
+    expect(apiReports).not.toContain('selectionRange')
+    expect(apiReports).toContain("queryKey: ['hf', 'report', 'flow', from, to, gran, includeExcluded]")
+    expect(apiReports).toContain('getIncomeExpense(from, to, true, includeExcluded, gran)')
+    expect(apiReports).toContain('getInvestmentAnalysis(from, to)')
   })
 })

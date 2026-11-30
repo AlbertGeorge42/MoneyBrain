@@ -50,15 +50,17 @@ import {
   bucketEndOf,
   bucketStartOf,
   clampAsOfPoint,
+  normalizeSelection,
   pointDrillRange,
   pointRangeState,
   presetRange,
   rangeState,
+  resolvePoint,
+  resolveRange,
   type Granularity,
   type ReportTab,
   type ReportTime,
 } from './reportsTime'
-import { monthStart } from '@/utils/date'
 import { TimeBar } from './TimeBar'
 import { BalanceView } from './BalanceView'
 import { FlowView } from './FlowView'
@@ -87,13 +89,23 @@ function periodWindow(from: string, to: string, today: string, gran: Granularity
 type DrillState = DrillTarget
 
 function initialReportTime(anchor: string): ReportTime {
-  return { gran: 'month', point: anchor, from: monthStart(anchor), to: anchor, preset: 'thisMonth' }
+  return {
+    gran: 'month',
+    selectionRange: normalizeSelection(anchor, anchor, 'month'),
+    pointAnchor: anchor,
+    preset: 'thisMonth',
+  }
 }
 
 /** 预算页「查看未来报表」入口：落到未来 3 个月的收支预算计划。 */
 function initialFutureReportTime(anchor: string): ReportTime {
   const range = presetRange('next3m', 'month', anchor)
-  return { gran: 'month', point: anchor, ...range, preset: 'next3m' }
+  return {
+    gran: 'month',
+    selectionRange: normalizeSelection(range.from, range.to, 'month'),
+    pointAnchor: anchor,
+    preset: 'next3m',
+  }
 }
 
 /**
@@ -132,6 +144,9 @@ export function ReportsPage({
   )
   const time = timeOverride ?? initialReportTime(anchor)
   const setTime = (next: ReportTime) => setTimeOverride(next)
+  // 查询只用派生范围：原始选择保持稳定，切粒度不会污染 API 与缓存键。
+  const dateRange = resolveRange(time.selectionRange, time.gran, anchor)
+  const point = resolvePoint(time.pointAnchor, time.gran, anchor)
   const [drill, setDrill] = useState<DrillState | null>(null)
   // 折叠列表默认收起：集合里只记用户显式展开过的节点。
   const [expandedFlow, setExpandedFlow] = useState<Record<string, boolean>>({})
@@ -151,13 +166,13 @@ export function ReportsPage({
   }
 
   // 已发生区间仍按数据截止日截断；混合 / 全未来时点交给推演端点，按当前粒度出桶。
-  const balanceState = pointRangeState(time.point, anchor, time.gran)
-  const balancePoint = balanceState === 'past' ? clampAsOfPoint(time.point, anchor) : time.point
+  const balanceState = pointRangeState(point, anchor, time.gran)
+  const balancePoint = balanceState === 'past' ? clampAsOfPoint(point, anchor) : point
   const assetWindow = pointWindow(balancePoint, anchor, time.gran)
-  const cashState = rangeState(time.from, time.to, anchor)
-  const flowState = rangeState(time.from, time.to, anchor)
-  const investState = rangeState(time.from, time.to, anchor)
-  const cashWindow = periodWindow(time.from, time.to, anchor, time.gran)
+  const cashState = rangeState(dateRange.from, dateRange.to, anchor)
+  const flowState = rangeState(dateRange.from, dateRange.to, anchor)
+  const investState = rangeState(dateRange.from, dateRange.to, anchor)
+  const cashWindow = periodWindow(dateRange.from, dateRange.to, anchor, time.gran)
   // 类别身份色：与设置页共用同一份最终槽位表（显式 colorToken 优先，其余按 id 分槽），
   // 按收支拆成两张子表，同一分类在设置页 / 图表 / 图例共用颜色，月份切换不换色。
   const categoryUniverse = useMemo(() => {
@@ -178,14 +193,24 @@ export function ReportsPage({
     ledger,
     apiReady && tab === 'balance' && balanceState === 'past',
   )
-  const flowApi = useApiFlowReport(time.from, time.to, time.gran, includeExcluded, apiReady && tab === 'flow')
+  const flowApi = useApiFlowReport(
+    dateRange.from,
+    dateRange.to,
+    time.gran,
+    includeExcluded,
+    apiReady && tab === 'flow',
+  )
   const cashApi = useApiCashReport(
-    time.from,
-    time.to,
+    dateRange.from,
+    dateRange.to,
     ledger,
     apiReady && tab === 'cash' && cashState === 'past',
   )
-  const investApi = useApiInvestReport(time.from, time.to, apiReady && tab === 'invest' && investState === 'past')
+  const investApi = useApiInvestReport(
+    dateRange.from,
+    dateRange.to,
+    apiReady && tab === 'invest' && investState === 'past',
+  )
   const assetProjectionApi = useApiAssetProjection(
     assetWindow,
     ledger,
@@ -252,8 +277,8 @@ export function ReportsPage({
     () =>
       drill?.type === 'account'
         ? pointDrillRange(balancePoint, time.gran)
-        : { from: time.from, to: time.to },
-    [drill?.type, balancePoint, time.gran, time.from, time.to],
+        : { from: dateRange.from, to: dateRange.to },
+    [drill?.type, balancePoint, time.gran, dateRange.from, dateRange.to],
   )
   const drillTransactions = useDrillTransactions(drill, drillRange.from, drillRange.to, apiReady)
   const drillData = useMemo<DrillData | null>(() => {
@@ -272,7 +297,7 @@ export function ReportsPage({
     setDrill(null)
     setExpandedFlow({})
     setExpandedCash({})
-  }, [tab, time.from, time.to, time.point, time.gran])
+  }, [tab, dateRange.from, dateRange.to, point, time.gran])
 
   // 引导第三步「看报表」的完成判定：进过报表页就算看过。
   useEffect(() => {
@@ -283,13 +308,12 @@ export function ReportsPage({
   const toggleFlowFold = (id: string) => setExpandedFlow((current) => toggleFold(current, id))
   const toggleCashFold = (id: string) => setExpandedCash((current) => toggleFold(current, id))
 
-  // 投资视图的空状态入口：保留当前粒度，把期间收回到当前桶内、截至今天。
+  // 投资视图的空状态入口：保留当前粒度，把选择收回到今天所在的完整自然周期。
   const backToActual = () =>
     setTime({
       ...time,
-      point: anchor,
-      from: bucketStartOf(anchor, time.gran),
-      to: anchor,
+      pointAnchor: anchor,
+      selectionRange: normalizeSelection(anchor, anchor, time.gran),
       preset: null,
     })
 

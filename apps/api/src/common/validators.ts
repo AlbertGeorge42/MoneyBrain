@@ -105,22 +105,23 @@ export const validateBatchSort = (req: Request): void => {
   }
 }
 
+/** 期间端点只接受完整、真实存在的日历日；Domain 是 LocalDate 校验的唯一实现。 */
+function requireFullDate(value: unknown, label: string): LocalDate {
+  if (typeof value !== 'string' || !isLocalDate(value)) {
+    throw new ValidationError(`${label}格式无效，请使用 YYYY-MM-DD 格式`)
+  }
+  return value
+}
+
 export const validateDateRange = (req: Request): void => {
   if (!hasValue(req.query.startDate) || !hasValue(req.query.endDate)) {
     throw new ValidationError('请提供开始日期和结束日期')
   }
 
-  const startDateStr = req.query.startDate as string
-  const endDateStr = req.query.endDate as string
+  const startDateStr = requireFullDate(req.query.startDate, '开始日期')
+  const endDateStr = requireFullDate(req.query.endDate, '结束日期')
 
-  const startDate = new Date(startDateStr)
-  const endDate = new Date(endDateStr)
-
-  if (isNaN(startDate.getTime()) || isNaN(endDate.getTime())) {
-    throw new ValidationError('日期格式无效，请使用 YYYY-MM-DD 格式')
-  }
-
-  if (startDate > endDate) {
+  if (startDateStr > endDateStr) {
     throw new ValidationError('开始日期必须早于或等于结束日期')
   }
 }
@@ -129,6 +130,11 @@ export const validateDateQuery = (req: Request): void => {
   if (!hasValue(req.query.date)) {
     throw new ValidationError('请提供日期参数')
   }
+  const value = String(req.query.date)
+  if (isLocalDate(value) || /^\d{4}$/.test(value)) return
+  const month = /^(\d{4})-(\d{2})$/.exec(value)
+  if (month && Number(month[2]) >= 1 && Number(month[2]) <= 12) return
+  throw new ValidationError('日期格式无效，请使用 YYYY-MM-DD、YYYY-MM 或 YYYY')
 }
 
 export const validateTypeQuery = (req: Request): void => {
@@ -179,11 +185,13 @@ export const parseBooleanQuery = (value: unknown, fieldName: string, fallback: b
   throw new ValidationError(`${fieldName} 只能是 true 或 false`)
 }
 
-/** 推演桶粒度：day / week / month / year（缺省 month）。 */
+/** 推演桶粒度：day / week / month / quarter / year（缺省 month）。 */
 export const parseProjectionGranularity = (value: unknown): ProjectionGranularity => {
   if (value === undefined || value === null || value === '') return 'month'
-  if (value === 'day' || value === 'week' || value === 'month' || value === 'year') return value
-  throw new ValidationError('granularity 只支持 day / week / month / year')
+  if (value === 'day' || value === 'week' || value === 'month' || value === 'quarter' || value === 'year') {
+    return value
+  }
+  throw new ValidationError('granularity 只支持 day / week / month / quarter / year')
 }
 
 export interface ProjectionWindowQuery {
@@ -213,7 +221,7 @@ export const parseProjectionWindowQuery = (
   }
 
   if (granularity !== 'month') {
-    throw new ValidationError('day / week / year 粒度必须提供 from 与 to')
+    throw new ValidationError('day / week / quarter / year 粒度必须提供 from 与 to')
   }
 
   const monthStart = startOfMonth(asOf)

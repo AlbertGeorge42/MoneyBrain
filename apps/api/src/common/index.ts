@@ -34,6 +34,7 @@ export {
   parseAsOfQuery,
   parseOptionalDateQuery,
   parseBooleanQuery,
+  parseProjectionGranularity,
   parseProjectionWindowQuery,
 } from './validators.js'
 

@@ -159,6 +159,11 @@ export function startOfNextQuarter(value: LocalDate): LocalDate {
   return fromUtc(new Date(Date.UTC(year, month + 2, 1)))
 }
 
+/** 该日期所在季度的最后一天。 */
+export function endOfQuarter(value: LocalDate): LocalDate {
+  return addDays(startOfNextQuarter(value), -1)
+}
+
 export function startOfYear(value: LocalDate): LocalDate {
   const { year } = parts(value)
   return `${year}-01-01` as LocalDate

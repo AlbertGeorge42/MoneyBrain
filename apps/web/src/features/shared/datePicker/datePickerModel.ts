@@ -4,7 +4,7 @@
  * 两处接入（流水筛选 / 报表时间条）都只读这里的日期语义：
  * - 内部值统一 `YYYY-MM-DD`，与后端校验、领域 LocalDate 一致；
  * - 区间反选在写入前自动交换，日历、预设、展示文字共用同一份结果；
- * - 粒度决定「面板长什么样」：日看日历网格、周看周列表、月看 12 个月、年看年份窗口；
+ * - 粒度决定「面板长什么样」：日看日历网格、周看周列表、月看 12 个月、季看 4 季、年看年份窗口；
  *   粒度也决定「显示到哪一级」：月粒度只显示年月，不显示日。
  */
 
@@ -17,6 +17,8 @@ import {
   monthOf,
   monthStart,
   parseDay,
+  quarterEnd,
+  quarterStart,
   weekdayOffset,
   yearEnd,
   yearOf,
@@ -39,7 +41,7 @@ export interface DatePresetOption {
 }
 
 /**
- * 粒度面板的一个可选单元：日 / 周 / 月 / 年都用同一形状描述。
+ * 粒度面板的一个可选单元：日 / 周 / 月 / 季 / 年都用同一形状描述。
  *
  * start / end 是该单元覆盖的日期区间；点击后按「起取 start、止取 end」写入。
  */
@@ -62,6 +64,10 @@ export interface GranView {
 
 export const WEEKDAYS = ['一', '二', '三', '四', '五', '六', '日'] as const
 
+function quarterOf(value: string): number {
+  return Math.floor((monthOf(value) - 1) / 3) + 1
+}
+
 export function weekStartOf(value: string): string {
   const day = parseDay(value).getUTCDay()
   return addDays(value, day === 0 ? -6 : 1 - day)
@@ -82,6 +88,7 @@ export function snapDay(
 ): string {
   if (gran === 'week') return edge === 'start' ? weekStartOf(value) : weekEndOf(value)
   if (gran === 'month') return edge === 'start' ? monthStart(value) : monthEnd(value)
+  if (gran === 'quarter') return edge === 'start' ? quarterStart(value) : quarterEnd(value)
   if (gran === 'year') return edge === 'start' ? yearStart(value) : yearEnd(value)
   return value
 }
@@ -104,12 +111,13 @@ export function normalizeRange(from: string, to: string): NormalizedRange {
 
 /**
  * 按粒度显示日期：只显示到该粒度对应的层级。
- * 日 → 2026-10-01；周 → 2026-W42；月 → 2026 年 10 月；年 → 2026 年。
+ * 日 → 2026-10-01；周 → 2026-W42；月 → 2026 年 10 月；季 → 2026 年 Q4；年 → 2026 年。
  */
 export function formatByGran(value: string, gran: DateGranularity): string {
   if (!value) return ''
   if (gran === 'week') return isoWeekLabel(value)
   if (gran === 'month') return `${yearOf(value)} 年 ${monthOf(value)} 月`
+  if (gran === 'quarter') return `${yearOf(value)} 年 Q${quarterOf(value)}`
   if (gran === 'year') return `${yearOf(value)} 年`
   return value
 }
@@ -165,6 +173,14 @@ export function monthCells(year: number): GranCell[] {
   })
 }
 
+/** 季面板：展示一年的四个自然季（Q1 = 1-01 ~ 3-31）。 */
+export function quarterCells(year: number): GranCell[] {
+  return [1, 2, 3, 4].map((quarter) => {
+    const start = `${year}-${String((quarter - 1) * 3 + 1).padStart(2, '0')}-01`
+    return { start, end: quarterEnd(start), label: `Q${quarter}` }
+  })
+}
+
 /** 年面板：以 10 年为窗口，窗口起点对齐到整十年。 */
 export function yearCells(year: number): GranCell[] {
   const base = year - (year % 10)
@@ -178,21 +194,22 @@ export function yearCells(year: number): GranCell[] {
 export function granCells(gran: DateGranularity, view: GranView): GranCell[] {
   if (gran === 'week') return weekCells(view.year, view.month)
   if (gran === 'month') return monthCells(view.year)
+  if (gran === 'quarter') return quarterCells(view.year)
   if (gran === 'year') return yearCells(view.year)
   return calendarCells(view.year, view.month)
 }
 
-/** 面板的翻页：日 / 周按月翻，月按年翻，年按 10 年窗口翻。 */
+/** 面板的翻页：日 / 周按月翻，月 / 季按年翻，年按 10 年窗口翻。 */
 export function shiftView(gran: DateGranularity, view: GranView, delta: number): GranView {
-  if (gran === 'month') return { year: view.year + delta, month: view.month }
+  if (gran === 'month' || gran === 'quarter') return { year: view.year + delta, month: view.month }
   if (gran === 'year') return { year: view.year + delta * 10, month: view.month }
   const next = addMonths(`${view.year}-${String(view.month).padStart(2, '0')}-01`, delta)
   return { year: yearOf(next), month: monthOf(next) }
 }
 
-/** 面板标题：日 / 周看年月，月看年，年看 10 年窗口。 */
+/** 面板标题：日 / 周看年月，月 / 季看年，年看 10 年窗口。 */
 export function viewTitle(gran: DateGranularity, view: GranView): string {
-  if (gran === 'month') return `${view.year} 年`
+  if (gran === 'month' || gran === 'quarter') return `${view.year} 年`
   if (gran === 'year') {
     const base = view.year - (view.year % 10)
     return `${base} – ${base + 9} 年`
@@ -204,6 +221,7 @@ export function viewTitle(gran: DateGranularity, view: GranView): string {
 export function granColumns(gran: DateGranularity): number {
   if (gran === 'day') return 7
   if (gran === 'month') return 4
+  if (gran === 'quarter') return 2
   if (gran === 'year') return 2
   return 1
 }

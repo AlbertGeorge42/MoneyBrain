@@ -92,6 +92,11 @@ describe('validators', () => {
       expect(() => validateDateRange(req)).toThrow(ValidationError)
     })
 
+    it('不存在的日历日应该抛出 ValidationError', () => {
+      const req = { query: { startDate: '2024-01-01', endDate: '2024-02-31' } } as any
+      expect(() => validateDateRange(req)).toThrow(ValidationError)
+    })
+
     it('未来日期应该被允许（不会抛出错误）', () => {
       const futureDate = new Date()
       futureDate.setFullYear(futureDate.getFullYear() + 1)
@@ -106,6 +111,16 @@ describe('validators', () => {
     it('有效的日期参数不应该抛出错误', () => {
       const req = { query: { date: '2024-01-01' } } as any
       expect(() => validateDateQuery(req)).not.toThrow()
+    })
+
+    it('资产负债端点接受 YYYY-MM 与 YYYY 时点', () => {
+      expect(() => validateDateQuery({ query: { date: '2024-02' } } as any)).not.toThrow()
+      expect(() => validateDateQuery({ query: { date: '2024' } } as any)).not.toThrow()
+    })
+
+    it('不存在的日历日与非法月份应该抛出 ValidationError', () => {
+      expect(() => validateDateQuery({ query: { date: '2024-02-31' } } as any)).toThrow(ValidationError)
+      expect(() => validateDateQuery({ query: { date: '2024-13' } } as any)).toThrow(ValidationError)
     })
 
     it('缺失 date 应该抛出 ValidationError', () => {

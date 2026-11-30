@@ -1,12 +1,14 @@
 import {
   ZERO_MINOR,
+  addDays,
   fromDate,
+  localDate,
   type LedgerTransaction,
   type PredictedEvent,
   type TransactionKind,
 } from '../../../../../packages/domain/src/index.js'
 import { toMinor } from '../../common/index.js'
-import { dayEnd, formatDateLocal } from '../../common/date.js'
+import { formatDateLocal } from '../../common/date.js'
 import { generatePredictions } from '../budget.service.js'
 import type { PredictionTransaction } from './cash-flow-types.js'
 
@@ -17,8 +19,9 @@ export const PREDICTION_NOTE_BALANCE_SHEET = '预算影响后的预测值，不�
 /**
  * 条件获取预算预测点位（纯取数编排，不含金额算法）。
  *
- * 起点恒为今天而不是报表窗口起点：否则窗口起点之前的预算点位会被吞掉，
- * 纯预测场景下期初预测恒为 0。窗口内的过滤由各报表 / 领域函数负责。
+ * 起点恒为今天次日，而不是报表窗口起点或今天：当天仍属于「已发生」，不展示预测值。
+ * 同时也不会吞掉窗口起点之前的预算点位——纯预测场景下期初预测仍为 0。
+ * 窗口内的过滤由各报表 / 领域函数负责。
  */
 export async function getPredictionsIfFuture(
   endDate: string,
@@ -26,11 +29,10 @@ export async function getPredictionsIfFuture(
 ): Promise<PredictionTransaction[]> {
   if (!includePredictions) return []
 
-  const now = new Date()
-  const end = dayEnd(endDate)
-  if (end <= now) return []
+  const today = formatDateLocal(new Date())
+  if (endDate <= today) return []
 
-  return generatePredictions(formatDateLocal(now), endDate)
+  return generatePredictions(addDays(localDate(today), 1), endDate)
 }
 
 /** 预算点位 → 预测领域事件：统一走复式分录，不再手写符号表。 */

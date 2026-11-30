@@ -95,7 +95,8 @@ cd apps/web && npx vitest run tests/unit/ErrorBoundary.test.tsx
 | 现金→现金内部划转：本金在活动桶与推演里相消、桑基画账户间链路；净额 c−f 三条链路一致，`netCashFlow + reconciliation === cashChange` | ✅ | `packages/domain/tests/cash-flow.test.ts` |
 | 预算预测点位统一走复式分录：账户变化量、按类型汇总、集合内相消、时点闭区间过滤 | ✅ | `apps/api/tests/unit/report-calc.test.ts`（10 例固定输入 + 输出快照，改测 Domain 的 `projection/predicted-changes.ts`） |
 | 固定内核：转出 X+f / 转入 X+c / 净额 c−f、同一笔交易解释唯一、SQL 与明细路径数字一致 | ✅ | `packages/domain/tests/ledger.test.ts`、`packages/domain/tests/invariants.test.ts` |
-| 投影推演：四粒度桶与未来上限、三来源合成（`planned=null`）、occurrence 互斥、资产 / 现金流推演与期间计划 | ✅ | `packages/domain/tests/projection.test.ts`（19 例固定输入 + 输出快照基线）、`apps/api/tests/integration/projection.route.test.ts`、`projection-detail.route.test.ts` |
+| 投影推演：五粒度桶与未来上限、三来源合成（`planned=null`）、occurrence 互斥、资产 / 现金流推演与期间计划 | ✅ | `packages/domain/tests/projection.test.ts`（20 例固定输入 + 输出快照基线）、`apps/api/tests/integration/projection.route.test.ts`、`projection-detail.route.test.ts` |
+| 报表时间范围状态：原始选择稳定、起止双向自然周期对齐、A→B→A 往返一致、手动改期、按跨度导航、边界日期、Query/API 只用派生范围 | ✅ | `apps/web/tests/unit/future-reports.test.tsx`、`apps/web/tests/unit/p2-reports.test.tsx` |
 | 已有退款的交易不能改类型 | ✅ | `apps/api/tests/unit/transaction.service.test.ts` |
 | 破坏性操作必须带确认值 | ✅ | `apps/api/tests/unit/validators.test.ts` |
 | 备份格式带 schemaVersion，新版备份不被旧应用导入 | ✅ | `apps/api/tests/unit/backup.service.test.ts` |

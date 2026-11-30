@@ -1,9 +1,10 @@
 /**
  * 报表时间语义（HF 批次 3）
  *
- * 时点 = 某一时刻的余额快照（资产负债）；期间 = 一段时间的发生额（收支 / 现金流 / 投资）。
- * 粒度在时间条上即改即生效；预设 × 粒度兼容矩阵与「跨度 ≥ 一个聚合桶」校验都在这里，
- * 时间条与面板只做展示与草稿，不再各自复制一套规则。
+ * 时点 = 某一时刻的余额快照（资产负债）；期间 = 一段时间的发生额（收支 / 现金流）。
+ * 粒度与查询区间是两个独立状态：切换粒度时以当前结束日（时点取时点）为锚点，
+ * 用纯函数映射到新粒度下最接近的完整自然周期，不使用旧区间做简单截取。
+ * 预设 × 粒度兼容矩阵、跨度校验与未来上限也只在这里实现。
  */
 
 import {
@@ -16,6 +17,8 @@ import {
   monthOf,
   monthStart,
   parseDay,
+  quarterEnd,
+  quarterStart,
   weekEnd,
   weekStart,
   yearEnd,
@@ -23,7 +26,7 @@ import {
   yearStart,
 } from '@/utils/date'
 
-export type Granularity = 'day' | 'week' | 'month' | 'year'
+export type Granularity = 'day' | 'week' | 'month' | 'quarter' | 'year'
 export type ReportTab = 'balance' | 'flow' | 'cash' | 'invest'
 export type PresetId =
   | 'today'
@@ -49,22 +52,31 @@ export const RANGE_STATE_LABEL: Record<RangeState, string> = {
   future: '全未来',
 }
 
-export interface ReportTime {
-  gran: Granularity
-  /** 时点锚定日（资产负债） */
-  point: string
-  /** 期间起止（起 ≤ 止） */
+export interface DateRange {
   from: string
   to: string
+}
+
+/**
+ * 时间选择状态：只保存用户原始选择和当前粒度。
+ * `point` / `from` / `to` 一律由下方纯函数派生，不在这里重复存一份。
+ */
+export interface ReportTime {
+  gran: Granularity
+  /** 用户原始选择范围；自然粒度下已规范化为完整自然周期。 */
+  selectionRange: DateRange
+  /** 资产负债时点的原始锚点日；派生 point = bucketEndOf(pointAnchor, gran)。 */
+  pointAnchor: string
   /** 已生效预设；null = 自定义 */
   preset: PresetId | null
 }
 
-export const GRANULARITIES: readonly Granularity[] = ['day', 'week', 'month', 'year']
+export const GRANULARITIES: readonly Granularity[] = ['day', 'week', 'month', 'quarter', 'year']
 export const GRANULARITY_LABELS: Record<Granularity, string> = {
   day: '日',
   week: '周',
   month: '月',
+  quarter: '季',
   year: '年',
 }
 
@@ -85,15 +97,15 @@ export const PRESETS: readonly { id: PresetId; label: string }[] = [
 ]
 
 /** 预设 × 粒度兼容矩阵（PRESET_GRAN_OK）：不兼容者在面板内置灰。 */
-const ANY_GRAN: readonly Granularity[] = ['day', 'week', 'month', 'year']
+const ANY_GRAN: readonly Granularity[] = ['day', 'week', 'month', 'quarter', 'year']
 const PRESET_GRAN: Record<PresetId, readonly Granularity[]> = {
   today: ['day'],
   last7: ['day'],
-  // 用户要求的五个固定预设：任何粒度都可点，起止按当前粒度吸附（月粒度取月初/月末）。
+  // 固定预设：任何粒度都可点，起止由 presetRange 给出，再由日期选择器按当前粒度吸附。
   thisMonth: ANY_GRAN,
   lastMonth: ANY_GRAN,
   last3m: ANY_GRAN,
-  thisQuarter: ['month'],
+  thisQuarter: ['month', 'quarter'],
   thisYear: ANY_GRAN,
   last12m: ['year'],
   nextMonth: ['month'],
@@ -110,10 +122,11 @@ export function presetLabel(preset: PresetId): string {
   return PRESETS.find((item) => item.id === preset)?.label ?? ''
 }
 
-/** 桶起点：日 = 当日；周 = 周一；月 = 1 日；年 = 1-01。 */
+/** 桶起点：日 = 当日；周 = 周一；月 = 1 日；季 = 季初；年 = 1-01。 */
 export function bucketStartOf(value: string, gran: Granularity): string {
   if (gran === 'week') return weekStart(value)
   if (gran === 'month') return monthStart(value)
+  if (gran === 'quarter') return quarterStart(value)
   if (gran === 'year') return yearStart(value)
   return value
 }
@@ -127,22 +140,24 @@ export function pointDrillRange(point: string, gran: Granularity): { from: strin
   return { from: bucketStartOf(point, gran), to: point }
 }
 
-/** 桶终点：日 = 当日；周 = 周日；月 = 月末；年 = 12-31。 */
+/** 桶终点：日 = 当日；周 = 周日；月 = 月末；季 = 季末；年 = 12-31。 */
 export function bucketEndOf(value: string, gran: Granularity): string {
   if (gran === 'week') return weekEnd(value)
   if (gran === 'month') return monthEnd(value)
+  if (gran === 'quarter') return quarterEnd(value)
   if (gran === 'year') return yearEnd(value)
   return value
 }
 
 /**
  * 未来窗口上限（与后端 `futureLimitOf` 同一规则）：
- * 日 3 个月 / 周 6 个月 / 月 12 个月 / 年 3 年。
- * 例：asOf = 2026-11-06，月粒度 → 2027-11-30。
+ * 日 3 个月 / 周 6 个月 / 月 12 个自然月末 / 季 12 个自然季末 / 年 3 年。
+ * 例：asOf = 2026-11-06，月粒度 → 2027-11-30；季粒度 → 2029-12-31。
  */
 export function futureHorizon(today: string, gran: Granularity): string {
   if (gran === 'day') return addMonths(today, 3)
   if (gran === 'week') return addMonths(today, 6)
+  if (gran === 'quarter') return quarterEnd(addMonths(quarterStart(today), 36))
   if (gran === 'year') return `${parseDay(today).getUTCFullYear() + 3}-12-31`
   return monthEnd(addMonths(monthStart(today), 12))
 }
@@ -170,6 +185,7 @@ export function shiftPoint(value: string, gran: Granularity, delta: number): str
   if (gran === 'day') return addDays(value, delta)
   if (gran === 'week') return weekEnd(addDays(value, delta * 7))
   if (gran === 'month') return monthEnd(addMonths(monthStart(value), delta))
+  if (gran === 'quarter') return quarterEnd(addMonths(quarterStart(value), delta * 3))
   return yearEnd(`${parseDay(value).getUTCFullYear() + delta}-01-01`)
 }
 
@@ -197,6 +213,12 @@ export function shiftRange(
       ),
     }
   }
+  if (gran === 'quarter') {
+    return {
+      from: addMonths(quarterStart(from), delta * 3),
+      to: quarterEnd(addMonths(quarterStart(to), delta * 3)),
+    }
+  }
   const startYear = parseDay(from).getUTCFullYear() + delta
   const endYear = parseDay(to).getUTCFullYear() + delta
   return {
@@ -205,16 +227,46 @@ export function shiftRange(
   }
 }
 
-/** 切粒度后重锚定：周 = 首周周一 ~ 末周周日；月 / 年同理。 */
-export function reanchorRange(
-  from: string,
-  to: string,
-  gran: Granularity,
-): { from: string; to: string } {
-  if (gran === 'day') return { from, to }
-  if (gran === 'week') return { from: weekStart(from), to: weekEnd(to) }
-  if (gran === 'month') return { from: monthStart(from), to: monthEnd(to) }
-  return { from: yearStart(from), to: yearEnd(to) }
+/**
+ * 把用户所选范围规范化为当前粒度的完整自然周期：
+ * 起点向下对齐到周期起点，终点向下对齐到周期终点。
+ */
+export function normalizeSelection(from: string, to: string, gran: Granularity): DateRange {
+  const start = from <= to ? from : to
+  const end = from <= to ? to : from
+  return { from: bucketStartOf(start, gran), to: bucketEndOf(end, gran) }
+}
+
+/**
+ * 从稳定选择范围派生实际查询范围。
+ *
+ * 起点/终点分别按当前粒度对齐，可保留多周期跨度；粒度切换不修改 selectionRange，
+ * 因此 A → B → A 能回到同一份查询结果。未来端按粒度上限裁剪，但裁剪只作用于派生值。
+ */
+export function resolveRange(selection: DateRange, gran: Granularity, today?: string): DateRange {
+  const range = normalizeSelection(selection.from, selection.to, gran)
+  if (!today) return range
+  const horizon = futureHorizon(today, gran)
+  const from = range.from > horizon ? horizon : range.from
+  const to = range.to > horizon ? horizon : range.to
+  return { from: from > to ? to : from, to }
+}
+
+/** 从原始锚点派生资产负债时点；未来上限同样只裁剪派生值。 */
+export function resolvePoint(anchor: string, gran: Granularity, today?: string): string {
+  const point = bucketEndOf(anchor, gran)
+  if (!today) return point
+  const horizon = futureHorizon(today, gran)
+  return point > horizon ? horizon : point
+}
+
+/**
+ * 按当前粒度移动整段选择范围，保持周期数量不变。
+ * 跨度直接用 `spanBuckets` 求得，例如月 10–11 上一期为 8–9。
+ */
+export function shiftSelection(selection: DateRange, gran: Granularity, delta: number): DateRange {
+  const span = spanBuckets(selection.from, selection.to, gran)
+  return shiftRange(selection.from, selection.to, gran, delta * span)
 }
 
 /** 未来预设：从「下月月初」起连续 N 个自然月（不含今天所在月）。 */
@@ -269,7 +321,7 @@ export function presetRange(
     case 'next12m':
       return futureRange(today, 12)
   }
-  return reanchorRange(presetRange('thisMonth', gran, today).from, today, gran)
+  return normalizeSelection(today, today, gran)
 }
 
 /** 时点场景下预设取「该预设期间的结束日」并对齐粒度锚点。 */
@@ -284,6 +336,9 @@ function bucketIndex(value: string, gran: Granularity): number {
   const date = parseDay(value)
   if (gran === 'day') return Math.round(date.getTime() / 86_400_000)
   if (gran === 'month') return date.getUTCFullYear() * 12 + date.getUTCMonth()
+  if (gran === 'quarter') {
+    return date.getUTCFullYear() * 4 + Math.floor(date.getUTCMonth() / 3)
+  }
   return date.getUTCFullYear()
 }
 
@@ -327,8 +382,8 @@ export function clampAsOfPoint(point: string, today: string): string {
  * 统一期间表述：三个 tab 使用同一控件的语义，都读这一处。
  * 单月显示「YYYY 年 M 月 · 截至 MM-DD」；单日、跨月、跨年各有明确写法。
  */
-export function formatRangeLabel(time: ReportTime): string {
-  const { from, to, gran } = time
+export function formatRangeLabel(range: DateRange, gran: Granularity): string {
+  const { from, to } = range
   if (from === to) {
     return `${yearOf(from)} 年 ${monthOf(from)} 月 ${dayOfMonth(from)} 日`
   }
@@ -337,6 +392,9 @@ export function formatRangeLabel(time: ReportTime): string {
   }
   if (gran === 'month' && bucketKey(from, 'month') === bucketKey(to, 'month')) {
     return `${yearOf(from)} 年 ${monthOf(from)} 月 · 截至 ${to.slice(5)}`
+  }
+  if (gran === 'quarter' && bucketKey(from, 'quarter') === bucketKey(to, 'quarter')) {
+    return `${yearOf(from)} 年 Q${Math.floor((monthOf(from) - 1) / 3) + 1} · 截至 ${to.slice(5)}`
   }
   if (gran === 'year' && yearOf(from) === yearOf(to)) {
     return `${yearOf(from)} 年 · 截至 ${to.slice(5)}`
@@ -348,6 +406,9 @@ export function formatRangeLabel(time: ReportTime): string {
 export function formatPointLabel(point: string, gran: Granularity, today: string): string {
   const asOf = clampAsOfPoint(point, today)
   if (gran === 'year') return `${yearOf(asOf)} 年 · 截至 ${asOf.slice(5)}`
+  if (gran === 'quarter') {
+    return `${yearOf(asOf)} 年 Q${Math.floor((monthOf(asOf) - 1) / 3) + 1} · 截至 ${asOf.slice(5)}`
+  }
   if (gran === 'month') return `${yearOf(asOf)} 年 ${monthOf(asOf)} 月 · 截至 ${asOf.slice(5)}`
   if (gran === 'week') return `${isoWeekLabel(asOf)} · 截至 ${asOf.slice(5)}`
   return `${yearOf(asOf)} 年 ${monthOf(asOf)} 月 ${dayOfMonth(asOf)} 日`
@@ -357,6 +418,7 @@ function shortDate(value: string, gran: Granularity): string {
   if (gran === 'day') return value.slice(5)
   if (gran === 'week') return isoWeekLabel(value)
   if (gran === 'month') return value.slice(0, 7)
+  if (gran === 'quarter') return `${value.slice(0, 4)}-Q${Math.floor((Number(value.slice(5, 7)) - 1) / 3) + 1}`
   return value.slice(0, 4)
 }
 
@@ -380,5 +442,6 @@ export function bucketKey(value: string, gran: Granularity): string {
   if (gran === 'day') return value
   if (gran === 'week') return isoWeekLabel(value)
   if (gran === 'month') return value.slice(0, 7)
+  if (gran === 'quarter') return `${value.slice(0, 4)}-Q${Math.floor((Number(value.slice(5, 7)) - 1) / 3) + 1}`
   return value.slice(0, 4)
 }

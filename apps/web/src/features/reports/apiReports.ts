@@ -3,8 +3,8 @@
  *
  * 四个视图的口径全部来自后端报表端点，前端只做「接口字段 → 视图模型」的映射，
  * 不再用账本流水重算收支 / 现金流 / 投资口径：
- *   资产负债 ← GET /reports/balance-sheet + GET /analytics/asset-trend
- *   收支明细 ← GET /reports/income-expense（走势按聚合桶逐桶查询）
+ *   资产负债 ← GET /reports/balance-sheet
+ *   收支明细 ← GET /reports/income-expense（走势随主请求一次返回）
  *   现金流   ← GET /reports/cash-flow
  *   投资分析 ← GET /reports/investment-analysis
  *
@@ -50,7 +50,7 @@ import {
   type MetricPrediction,
   type ReportMetric,
 } from './reportsModel'
-import { listBuckets, type Granularity } from './reportsTime'
+import type { Granularity } from './reportsTime'
 
 /** 推演窗口：与后端 `from/to + granularity` 一一对应，同一区间只发一次请求。 */
 interface ProjectionWindow {
@@ -866,10 +866,13 @@ export function useApiBalanceReport(point: string, ledger: Ledger, enabled: bool
     queryKey: ['hf', 'report', 'balance', point],
     enabled,
     queryFn: async () => {
-      const [sheet, trend] = await Promise.all([
-        reportApi.getBalanceSheet(point).then(unwrapApiData),
-        analyticsApi.getAssetTrend().then(unwrapApiData),
-      ])
+      // 净值走势与启动时的 bootstrap.assetTrend 是同一份数据，直接复用账本快照，
+      // 不再按 point 反复请求 /analytics/asset-trend（它也不随 point 变化）。
+      const sheet = await reportApi.getBalanceSheet(point).then(unwrapApiData)
+      const trend = (ledger.snapshot?.trend ?? []).map((item) => ({
+        label: item.month,
+        netWorth: item.value,
+      }))
       return mapBalanceReport(sheet, trend, ledger)
     },
   })
@@ -971,26 +974,13 @@ export function useApiFlowReport(
     queryKey: ['hf', 'report', 'flow', from, to, gran, includeExcluded],
     enabled,
     queryFn: async () => {
-      const buckets = listBuckets(from, to, gran)
-      const rangeOf = (bucket: { from: string; to: string }) => ({
-        startDate: bucket.from < from ? from : bucket.from,
-        endDate: bucket.to > to ? to : bucket.to,
-      })
       // includePredictions 常开：未来期间由后端给 predicted；今天以前自然为 0。
-      // includeExcluded 与开关同值，主区间和逐桶序列用同一口径，避免柱状图与合计不一致。
-      const [main, series] = await Promise.all([
-        reportApi.getIncomeExpense(from, to, true, includeExcluded).then(unwrapApiData),
-        Promise.all(
-          buckets.map((bucket) => {
-            const range = rangeOf(bucket)
-            return reportApi
-              .getIncomeExpense(range.startDate, range.endDate, true, includeExcluded)
-              .then(unwrapApiData)
-              .then((data) => ({ label: bucket.label, income: data.income.actual, expense: data.expense.actual }))
-          }),
-        ),
-      ])
-      return mapFlowReport(main, series, includeExcluded)
+      // includeExcluded 与开关同值，主合计和走势分桶走同一次查询、同一口径。
+      // granularity 交给后端分桶：前端不再逐桶请求，也不再自行推算桶边界。
+      const data = await reportApi
+        .getIncomeExpense(from, to, true, includeExcluded, gran)
+        .then(unwrapApiData)
+      return mapFlowReport(data, data.series ?? [], includeExcluded)
     },
   })
   return resultOf(query, enabled)

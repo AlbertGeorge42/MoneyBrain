@@ -6,21 +6,80 @@ import * as transactionRepo from '../../db/repositories/transaction.repository.j
 import { toLedgerTransaction } from '../ledger.adapter.js'
 import {
   buildIncomeExpenseStatement,
+  buildProjectionBuckets,
+  isoWeekLabel,
+  localDate,
   sumAssetsLiabilities,
+  summarizeFlows,
   type CategoryRef,
   type IncomeExpensePrediction,
+  type LedgerTransaction,
 } from '../../../../../packages/domain/src/index.js'
 import { getPredictionsIfFuture, PREDICTION_NOTE_DEFAULT } from './prediction-source.js'
 import { resolveReportPeriod } from './period.js'
-import type { IncomeExpenseReportData } from '../../../../../packages/contracts/types/index.js'
+import type {
+  IncomeExpenseReportData,
+  IncomeExpenseSeriesPoint,
+  ProjectionGranularity,
+} from '../../../../../packages/contracts/types/index.js'
 
 const logger = rootLogger.child({ module: 'report' })
+
+/** 走势标签与前端 reportsTime.shortDate 保持一致，避免同一桶在图表与请求上两种叫法。 */
+function seriesLabelOf(granularity: ProjectionGranularity, start: string): string {
+  if (granularity === 'day') return start.slice(5)
+  if (granularity === 'week') return isoWeekLabel(localDate(start))
+  if (granularity === 'month') return start.slice(0, 7)
+  if (granularity === 'quarter') {
+    const quarter = Math.floor((Number(start.slice(5, 7)) - 1) / 3) + 1
+    return `${start.slice(0, 4)}-Q${quarter}`
+  }
+  return start.slice(0, 4)
+}
+
+/**
+ * 主请求内顺带生成走势分桶：桶按 Domain 向外对齐，再与原查询区间取交集。
+ * 只消费已拉取的 actual 收支分录，不重新查库、不重放余额，也不计入预测。
+ */
+function buildSeries(
+  ledger: readonly LedgerTransaction[],
+  includeExcluded: boolean,
+  granularity: ProjectionGranularity,
+  startDate: string,
+  endDate: string,
+): IncomeExpenseSeriesPoint[] {
+  const buckets = buildProjectionBuckets(
+    granularity,
+    localDate(startDate),
+    localDate(endDate),
+  )
+  const points: IncomeExpenseSeriesPoint[] = []
+  for (const bucket of buckets) {
+    const from = bucket.start < startDate ? startDate : bucket.start
+    const to = bucket.end > endDate ? endDate : bucket.end
+    if (from > to) continue
+    const summary = summarizeFlows(
+      ledger.filter((transaction) => transaction.date >= from && transaction.date <= to),
+      undefined,
+      { includeExcluded },
+    )
+    points.push({
+      label: seriesLabelOf(granularity, bucket.start),
+      from,
+      to,
+      income: summary.netIncome,
+      expense: summary.netExpense,
+    })
+  }
+  return points
+}
 
 export async function generateIncomeExpense(
   startDate: string,
   endDate: string,
   includePredictions?: boolean,
   includeExcluded = false,
+  granularity?: ProjectionGranularity,
 ): Promise<IncomeExpenseReportData> {
   const startTime = Date.now()
   const { startDate: start, endDate: end, nextDay: endDayNext } = resolveReportPeriod(startDate, endDate)
@@ -142,6 +201,9 @@ export async function generateIncomeExpense(
     expenseByCategory: statement.expenseByCategory,
     incomeCategoryDetails: statement.incomeCategoryDetails,
     expenseCategoryDetails: statement.expenseCategoryDetails,
+    series: granularity
+      ? buildSeries(ledger, includeExcluded, granularity, startDate, endDate)
+      : undefined,
     predictionNote: statement.hasPredictions ? PREDICTION_NOTE_DEFAULT : undefined,
   }
 }

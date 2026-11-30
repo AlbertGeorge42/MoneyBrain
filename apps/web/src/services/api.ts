@@ -6,7 +6,6 @@ import type {
   AccountDeleteResult,
   AccountReconcileResult,
   AccountStats,
-  AnalyticsAssetTrendItem,
   AnalyticsCategoryBreakdownItem,
   AnalyticsTrendItem,
   BootstrapData,
@@ -160,9 +159,21 @@ export interface ProjectionQueryWindow {
 
 export const reportApi = {
   getBalanceSheet: (date: string) => api.get<ApiResponse<BalanceSheetReportData>>('/reports/balance-sheet', { params: { date } }),
-  getIncomeExpense: (startDate: string, endDate: string, includePredictions?: boolean, includeExcluded?: boolean) =>
+  getIncomeExpense: (
+    startDate: string,
+    endDate: string,
+    includePredictions?: boolean,
+    includeExcluded?: boolean,
+    granularity?: ProjectionGranularity,
+  ) =>
     api.get<ApiResponse<IncomeExpenseReportData>>('/reports/income-expense', {
-      params: { startDate, endDate, includePredictions: includePredictions ? 'true' : undefined, includeExcluded: includeExcluded ? 'true' : undefined },
+      params: {
+        startDate,
+        endDate,
+        includePredictions: includePredictions ? 'true' : undefined,
+        includeExcluded: includeExcluded ? 'true' : undefined,
+        granularity,
+      },
     }),
   getCashFlow: (startDate: string, endDate: string, includePredictions?: boolean) =>
     api.get<ApiResponse<CashFlowReportData>>('/reports/cash-flow', {
@@ -202,7 +213,6 @@ export const analyticsApi = {
     api.get<ApiResponse<AnalyticsCategoryBreakdownItem[]>>('/analytics/category-breakdown', { 
       params: { type, startDate, endDate, parentCategoryId } 
     }),
-  getAssetTrend: () => api.get<ApiResponse<AnalyticsAssetTrendItem[]>>('/analytics/asset-trend'),
   /** Ledger 启动引导：净资产走势 + 当前余额一次回放，替代 asset-trend 与逐账户余额两次扫描。 */
   getBootstrap: () => api.get<ApiResponse<BootstrapData>>('/analytics/bootstrap'),
   // 未来资产/负债/净资产推演：total 由后端合成，前端不自行累加。

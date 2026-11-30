@@ -13,11 +13,13 @@ import {
   dateParts,
   daysInMonth as domainDaysInMonth,
   endOfMonth,
+  endOfQuarter,
   endOfWeek,
   endOfYear,
   fromUtcDate,
   isoWeekLabel as domainIsoWeekLabel,
   startOfMonth,
+  startOfQuarter,
   startOfWeek,
   startOfYear,
   toUtcDate,
@@ -25,8 +27,8 @@ import {
   type LocalDate,
 } from '@domain/index'
 
-/** 粒度：日 / 周 / 月 / 年。UI 概念，不进领域层。 */
-export type CalendarGranularity = 'day' | 'week' | 'month' | 'year'
+/** 粒度：日 / 周 / 月 / 季 / 年。UI 概念，不进领域层。 */
+export type CalendarGranularity = 'day' | 'week' | 'month' | 'quarter' | 'year'
 
 /** 零校验地把 UI 的字符串日期当作 LocalDate；保持改造前的非法输入行为。 */
 const asDay = (value: string): LocalDate => value as LocalDate
@@ -76,6 +78,14 @@ export function monthStart(value: string): string {
 
 export function monthEnd(value: string): string {
   return endOfMonth(asDay(value))
+}
+
+export function quarterStart(value: string): string {
+  return startOfQuarter(asDay(value))
+}
+
+export function quarterEnd(value: string): string {
+  return endOfQuarter(asDay(value))
 }
 
 /** ISO 周起点（周一）。 */
