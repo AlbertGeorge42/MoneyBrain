@@ -39,6 +39,7 @@ import {
   signedCurrency,
   type BalanceReport,
   type BalanceRow,
+  type BalanceTrendPoint,
   type CashChild,
   type CashGroup,
   type CashReport,
@@ -50,7 +51,7 @@ import {
   type MetricPrediction,
   type ReportMetric,
 } from './reportsModel'
-import type { Granularity } from './reportsTime'
+import type { DateRange, Granularity } from './reportsTime'
 
 /** 推演窗口：与后端 `from/to + granularity` 一一对应，同一区间只发一次请求。 */
 interface ProjectionWindow {
@@ -151,6 +152,17 @@ function treeOf(
     }))
 }
 
+/** 柱状图序列口径：收入 / 支出取绝对值，与 FlowView 的方向前缀一致。 */
+function normalizeFlowSeries(
+  series: { label: string; income: number; expense: number }[],
+): FlowReport['series'] {
+  return series.map((item) => ({
+    label: item.label,
+    income: Math.abs(item.income),
+    expense: Math.abs(item.expense),
+  }))
+}
+
 export function mapFlowReport(
   data: IncomeExpenseReportData,
   series: { label: string; income: number; expense: number }[],
@@ -169,11 +181,7 @@ export function mapFlowReport(
   const balancePredicted = data.balance.predicted ?? 0
   const balance = balanceActual + balancePredicted
   const savingsRate = income === 0 ? 0 : (balance / income) * 100
-  const normalizedSeries = series.map((item) => ({
-    label: item.label,
-    income: Math.abs(item.income),
-    expense: Math.abs(item.expense),
-  }))
+  const normalizedSeries = normalizeFlowSeries(series)
   return {
     income,
     expense,
@@ -211,7 +219,7 @@ export function mapFlowReport(
 /** 资产负债：账户行来自 assetNodes / liabilityNodes，合计用后端 ReportValue。 */
 export function mapBalanceReport(
   data: BalanceSheetReportData,
-  trend: { label: string; netWorth: number }[],
+  trend: { label: string; netWorth: number; assets?: number; liabilities?: number }[],
   ledger: Ledger,
 ): BalanceReport {
   const cashAccountIds = new Set(
@@ -269,7 +277,12 @@ export function mapBalanceReport(
     positiveAssetTotal,
     negativeAssetTotal,
     negativeAssetCount: negativeAssets.length,
-    trend: trend.map((item) => ({ month: item.label, value: item.netWorth })),
+    trend: trend.map(({ label, assets, liabilities, netWorth }) => ({
+      label,
+      assets: assets ?? netWorth,
+      liabilities: liabilities ?? 0,
+      netWorth,
+    })),
     predictionNote: data.predictionNote,
     metrics: [
       {
@@ -597,7 +610,12 @@ export function mapProjectionBalanceReport(
     positiveAssetTotal,
     negativeAssetTotal,
     negativeAssetCount: negativeAssets.length,
-    trend: projection.points.map((point) => ({ month: point.label, value: point.total.netWorth })),
+    trend: projection.points.map((point) => ({
+      label: point.label,
+      assets: point.total.assets,
+      liabilities: point.total.liabilities,
+      netWorth: point.total.netWorth,
+    })),
     predictionNote: last && last.end > projection.asOf ? PROJECTION_BALANCE_NOTE : undefined,
     metrics: [
       metricOf('净资产', netWorth, (balance) => balance.netWorth),
@@ -866,14 +884,38 @@ export function useApiBalanceReport(point: string, ledger: Ledger, enabled: bool
     queryKey: ['hf', 'report', 'balance', point],
     enabled,
     queryFn: async () => {
-      // 净值走势与启动时的 bootstrap.assetTrend 是同一份数据，直接复用账本快照，
-      // 不再按 point 反复请求 /analytics/asset-trend（它也不随 point 变化）。
+      // 主报表只取余额快照；走势统一由 useApiBalanceTrend 按展示粒度取数，
+      // 不再把 bootstrap 的固定月度序列塞进报表冒充当前粒度。
       const sheet = await reportApi.getBalanceSheet(point).then(unwrapApiData)
-      const trend = (ledger.snapshot?.trend ?? []).map((item) => ({
-        label: item.month,
-        netWorth: item.value,
+      return mapBalanceReport(sheet, [], ledger)
+    },
+  })
+  return resultOf(query, enabled)
+}
+
+/**
+ * 资产负债走势：窗口由展示粒度派生，三条线共用同一组桶标签。
+ * 复用 asset-projection 一次批量回放，不为每个桶单独发请求；Query Key 只含派生范围。
+ */
+export function useApiBalanceTrend(
+  window: DateRange,
+  gran: Granularity,
+  asOf: string,
+  enabled: boolean,
+): ApiReportResult<BalanceTrendPoint[]> {
+  const query = useQuery({
+    queryKey: ['hf', 'report', 'balance-trend', asOf, gran, window.from, window.to],
+    enabled,
+    queryFn: async () => {
+      const data = await analyticsApi
+        .getAssetProjection({ asOf, granularity: gran, ...window })
+        .then(unwrapApiData)
+      return data.points.map((item) => ({
+        label: item.label,
+        assets: item.total.assets,
+        liabilities: item.total.liabilities,
+        netWorth: item.total.netWorth,
       }))
-      return mapBalanceReport(sheet, trend, ledger)
     },
   })
   return resultOf(query, enabled)
@@ -981,6 +1023,55 @@ export function useApiFlowReport(
         .getIncomeExpense(from, to, true, includeExcluded, gran)
         .then(unwrapApiData)
       return mapFlowReport(data, data.series ?? [], includeExcluded)
+    },
+  })
+  return resultOf(query, enabled)
+}
+
+/**
+ * 收支图表专用序列：仅在展示粒度 / 窗口与统计口径不同时启用。
+ * 只替换柱状图数据，主报告的合计与分类汇总仍来自 useApiFlowReport / 投影报告。
+ */
+export function useApiFlowChartSeries(
+  window: DateRange,
+  gran: Granularity,
+  asOf: string,
+  includeExcluded: boolean,
+  projection: boolean,
+  enabled: boolean,
+): ApiReportResult<FlowReport['series']> {
+  const query = useQuery({
+    queryKey: [
+      'hf',
+      'report',
+      'flow-chart',
+      asOf,
+      gran,
+      window.from,
+      window.to,
+      includeExcluded,
+    ],
+    enabled,
+    queryFn: async () => {
+      if (!projection) {
+        const data = await reportApi
+          .getIncomeExpense(window.from, window.to, true, includeExcluded, gran)
+          .then(unwrapApiData)
+        return normalizeFlowSeries(data.series ?? [])
+      }
+      const data = await reportApi
+        .getIncomeExpenseProjection(
+          { asOf, granularity: gran, ...window },
+          includeExcluded,
+        )
+        .then(unwrapApiData)
+      return normalizeFlowSeries(
+        data.points.map((point) => ({
+          label: point.label,
+          income: point.income.total,
+          expense: point.expense.total,
+        })),
+      )
     },
   })
   return resultOf(query, enabled)

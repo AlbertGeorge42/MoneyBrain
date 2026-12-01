@@ -104,6 +104,14 @@ export interface BalanceGroup {
   accounts: BalanceRow[]
 }
 
+/** 资产负债走势点：三条线共用同一组桶标签。 */
+export interface BalanceTrendPoint {
+  label: string
+  assets: number
+  liabilities: number
+  netWorth: number
+}
+
 export interface BalanceReport {
   point: string
   assets: BalanceRow[]
@@ -118,7 +126,7 @@ export interface BalanceReport {
   /** 负余额资产合计（负数），未计入正余额口径。 */
   negativeAssetTotal: number
   negativeAssetCount: number
-  trend: TrendPoint[]
+  trend: BalanceTrendPoint[]
   metrics: ReportMetric[]
   /** 后端口径说明（含预算预测时给出）。 */
   predictionNote?: string

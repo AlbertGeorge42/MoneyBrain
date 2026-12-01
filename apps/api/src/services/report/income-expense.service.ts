@@ -5,9 +5,9 @@ import * as transactionCategoryRepo from '../../db/repositories/transaction-cate
 import * as transactionRepo from '../../db/repositories/transaction.repository.js'
 import { toLedgerTransaction } from '../ledger.adapter.js'
 import {
+  bucketLabelOf,
   buildIncomeExpenseStatement,
   buildProjectionBuckets,
-  isoWeekLabel,
   localDate,
   sumAssetsLiabilities,
   summarizeFlows,
@@ -24,18 +24,6 @@ import type {
 } from '../../../../../packages/contracts/types/index.js'
 
 const logger = rootLogger.child({ module: 'report' })
-
-/** 走势标签与前端 reportsTime.shortDate 保持一致，避免同一桶在图表与请求上两种叫法。 */
-function seriesLabelOf(granularity: ProjectionGranularity, start: string): string {
-  if (granularity === 'day') return start.slice(5)
-  if (granularity === 'week') return isoWeekLabel(localDate(start))
-  if (granularity === 'month') return start.slice(0, 7)
-  if (granularity === 'quarter') {
-    const quarter = Math.floor((Number(start.slice(5, 7)) - 1) / 3) + 1
-    return `${start.slice(0, 4)}-Q${quarter}`
-  }
-  return start.slice(0, 4)
-}
 
 /**
  * 主请求内顺带生成走势分桶：桶按 Domain 向外对齐，再与原查询区间取交集。
@@ -64,7 +52,7 @@ function buildSeries(
       { includeExcluded },
     )
     points.push({
-      label: seriesLabelOf(granularity, bucket.start),
+      label: bucketLabelOf(granularity, bucket.start),
       from,
       to,
       income: summary.netIncome,

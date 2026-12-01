@@ -1,9 +1,9 @@
 /**
  * 报表时间语义（HF 批次 3）
  *
- * 时点 = 某一时刻的余额快照（资产负债）；期间 = 一段时间的发生额（收支 / 现金流）。
- * 粒度与查询区间是两个独立状态：切换粒度时以当前结束日（时点取时点）为锚点，
- * 用纯函数映射到新粒度下最接近的完整自然周期，不使用旧区间做简单截取。
+ * 四张报表统一只存一份原始选择：selectionRange + gran，资产负债不再是独立单点模型，
+ * 其统计时点取 Range 结束日。查询范围、时点与图表展示范围全部由本文件的纯函数派生。
+ * 用户统计粒度与图表展示粒度严格分离：单桶时图表自动向下细化，多桶时按自然上层窗口截断。
  * 预设 × 粒度兼容矩阵、跨度校验与未来上限也只在这里实现。
  */
 
@@ -58,15 +58,13 @@ export interface DateRange {
 }
 
 /**
- * 时间选择状态：只保存用户原始选择和当前粒度。
- * `point` / `from` / `to` 一律由下方纯函数派生，不在这里重复存一份。
+ * 时间选择状态：只保存用户原始选择和当前统计粒度。
+ * 资产负债的统计时点、期间报表的查询区间、图表展示范围都由下方纯函数派生。
  */
 export interface ReportTime {
   gran: Granularity
   /** 用户原始选择范围；自然粒度下已规范化为完整自然周期。 */
   selectionRange: DateRange
-  /** 资产负债时点的原始锚点日；派生 point = bucketEndOf(pointAnchor, gran)。 */
-  pointAnchor: string
   /** 已生效预设；null = 自定义 */
   preset: PresetId | null
 }
@@ -180,15 +178,6 @@ export function pointRangeState(point: string, today: string, gran: Granularity)
   return 'future'
 }
 
-/** 按粒度步进一个桶；时点步进后仍锚桶末。 */
-export function shiftPoint(value: string, gran: Granularity, delta: number): string {
-  if (gran === 'day') return addDays(value, delta)
-  if (gran === 'week') return weekEnd(addDays(value, delta * 7))
-  if (gran === 'month') return monthEnd(addMonths(monthStart(value), delta))
-  if (gran === 'quarter') return quarterEnd(addMonths(quarterStart(value), delta * 3))
-  return yearEnd(`${parseDay(value).getUTCFullYear() + delta}-01-01`)
-}
-
 /** 期间按粒度整体平移一个桶（起止同移，保持跨度）。 */
 export function shiftRange(
   from: string,
@@ -250,14 +239,6 @@ export function resolveRange(selection: DateRange, gran: Granularity, today?: st
   const from = range.from > horizon ? horizon : range.from
   const to = range.to > horizon ? horizon : range.to
   return { from: from > to ? to : from, to }
-}
-
-/** 从原始锚点派生资产负债时点；未来上限同样只裁剪派生值。 */
-export function resolvePoint(anchor: string, gran: Granularity, today?: string): string {
-  const point = bucketEndOf(anchor, gran)
-  if (!today) return point
-  const horizon = futureHorizon(today, gran)
-  return point > horizon ? horizon : point
 }
 
 /**
@@ -323,12 +304,6 @@ export function presetRange(
   return normalizeSelection(today, today, gran)
 }
 
-/** 时点场景下预设取「该预设期间的结束日」并对齐粒度锚点。 */
-export function presetPoint(preset: PresetId, gran: Granularity, today: string): string {
-  const range = presetRange(preset, gran, today)
-  return bucketEndOf(range.to, gran)
-}
-
 /** 桶序号：用于「跨度 ≥ 一个聚合桶」校验。 */
 function bucketIndex(value: string, gran: Granularity): number {
   if (gran === 'week') return Math.round(parseDay(weekStart(value)).getTime() / (7 * 86_400_000))
@@ -343,6 +318,54 @@ function bucketIndex(value: string, gran: Granularity): number {
 
 export function spanBuckets(from: string, to: string, gran: Granularity): number {
   return bucketIndex(to, gran) - bucketIndex(from, gran) + 1
+}
+
+/**
+ * 单桶时图表自动向下展开的展示粒度。
+ * 不是线性层级：季在年与月之间、周在月与日之间，各有自己的下一层。
+ */
+export const DISPLAY_DOWN: Record<Granularity, Granularity> = {
+  year: 'month',
+  quarter: 'month',
+  month: 'day',
+  week: 'day',
+  day: 'day',
+}
+
+export interface ChartDisplay {
+  /** 图表实际使用的展示粒度，可能与用户统计粒度不同。 */
+  gran: Granularity
+  /** 图表数据请求的完整范围，等于横轴展示范围。 */
+  from: string
+  to: string
+  /** 是否因用户范围只有一个统计桶而自动向下细化。 */
+  refined: boolean
+}
+
+/**
+ * 由用户 Range 与统计粒度派生图表展示范围。纯函数，不写回任何状态。
+ *
+ * 单个统计桶：按 DISPLAY_DOWN 展开到该桶的完整自然范围，不截断（闰年 2 月 29 天完整展示）。
+ * 多个统计桶：整段展示用户所选范围，不做窗口截断，也不改变用户粒度。
+ * 未来细化若超出更细粒度的上限则退回统计粒度，避免后端 400。
+ */
+export function displayGranularityOf(
+  range: DateRange,
+  gran: Granularity,
+  today?: string,
+): ChartDisplay {
+  const down = DISPLAY_DOWN[gran]
+  const single = spanBuckets(range.from, range.to, gran) === 1
+  const withinHorizon = !today || range.to <= futureHorizon(today, down)
+  if (single && gran !== 'day' && withinHorizon) {
+    return {
+      gran: down,
+      from: bucketStartOf(range.from, down),
+      to: bucketEndOf(range.to, down),
+      refined: true,
+    }
+  }
+  return { gran, from: range.from, to: range.to, refined: false }
 }
 
 export interface TimeValidation {
@@ -401,20 +424,9 @@ export function formatRangeLabel(range: DateRange, gran: Granularity): string {
   return `${from} ~ ${to}`
 }
 
-/** 时点标签：显示截至日（已被 asOf 截断），由时间条另注「桶末估值」。 */
-export function formatPointLabel(point: string, gran: Granularity, today: string): string {
-  const asOf = clampAsOfPoint(point, today)
-  if (gran === 'year') return `${yearOf(asOf)} 年 · 截至 ${asOf.slice(5)}`
-  if (gran === 'quarter') {
-    return `${yearOf(asOf)} 年 Q${Math.floor((monthOf(asOf) - 1) / 3) + 1} · 截至 ${asOf.slice(5)}`
-  }
-  if (gran === 'month') return `${yearOf(asOf)} 年 ${monthOf(asOf)} 月 · 截至 ${asOf.slice(5)}`
-  if (gran === 'week') return `${isoWeekLabel(asOf)} · 截至 ${asOf.slice(5)}`
-  return `${yearOf(asOf)} 年 ${monthOf(asOf)} 月 ${dayOfMonth(asOf)} 日`
-}
-
+/** 桶标签与 domain bucketLabelOf 同口径：日 = 完整日期，避免同一桶两种叫法。 */
 function shortDate(value: string, gran: Granularity): string {
-  if (gran === 'day') return value.slice(5)
+  if (gran === 'day') return value
   if (gran === 'week') return isoWeekLabel(value)
   if (gran === 'month') return value.slice(0, 7)
   if (gran === 'quarter') return `${value.slice(0, 4)}-Q${Math.floor((Number(value.slice(5, 7)) - 1) / 3) + 1}`

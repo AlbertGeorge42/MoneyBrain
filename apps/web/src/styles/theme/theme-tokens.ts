@@ -218,8 +218,9 @@ const LIGHT_COLOR_VARS: MbColorVars = {
   '--mb-chart-sub-tint': '#14161a',
   '--mb-color-chart-axis': '#63686e',
   '--mb-color-chart-grid': '#e3e5e0',
-  '--mb-color-chart-tooltip-bg': '#14161a',
-  '--mb-color-chart-tooltip-ink': '#f3f4f0',
+  /* tooltip 跟随主题：浅色用白底深字，暗色用深底浅字；不在两套主题里写死深色。 */
+  '--mb-color-chart-tooltip-bg': 'var(--mb-color-surface-raised)',
+  '--mb-color-chart-tooltip-ink': 'var(--mb-color-text-primary)',
   '--mb-color-chart-annot-pos': '#1b7a48',
   '--mb-color-chart-annot-neg': '#a64d56',
 
@@ -340,8 +341,8 @@ const DARK_COLOR_VARS: MbColorVars = {
   '--mb-chart-sub-tint': '#ffffff',
   '--mb-color-chart-axis': '#7f878d',
   '--mb-color-chart-grid': '#242a2e',
-  '--mb-color-chart-tooltip-bg': '#16191b',
-  '--mb-color-chart-tooltip-ink': '#eceeef',
+  '--mb-color-chart-tooltip-bg': 'var(--mb-color-surface-raised)',
+  '--mb-color-chart-tooltip-ink': 'var(--mb-color-text-primary)',
   '--mb-color-chart-annot-pos': '#4ade80',
   '--mb-color-chart-annot-neg': '#f0a4ab',
 

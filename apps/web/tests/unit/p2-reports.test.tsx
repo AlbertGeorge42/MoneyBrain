@@ -19,7 +19,6 @@ import {
 } from '@/features/reports/reportsModel'
 import {
   clampAsOfPoint,
-  formatPointLabel,
   formatRangeLabel,
   pointDrillRange,
 } from '@/features/reports/reportsTime'
@@ -53,11 +52,14 @@ describe('报表设置直达分类抽屉：移动端全屏、toast 不压「完�
 })
 
 describe('#10 期间措辞统一', () => {
-  it('期间与时点标签写成同一句「2026 年 10 月 · 截至 10-28」', () => {
+  it('资产负债时点由 Range 结束日派生，措辞与期间标签一致', () => {
     expect(formatRangeLabel(MONTH_RANGE, 'month')).toBe('2026 年 10 月 · 截至 10-28')
-    expect(formatPointLabel(MONTH_POINT, 'month', TODAY)).toBe(
-      '2026 年 10 月 · 截至 10-28',
-    )
+    expect(
+      formatRangeLabel(
+        { from: '2026-10-01', to: clampAsOfPoint(MONTH_POINT, TODAY) },
+        'month',
+      ),
+    ).toBe('2026 年 10 月 · 截至 10-28')
   })
 
   it('时点不晚于 asOf（10-31 截到 10-28）', () => {
@@ -75,7 +77,9 @@ describe('#10 期间措辞统一', () => {
       createTestLedger(),
     )
     expect(balance.point <= TODAY).toBe(true)
-    expect(formatPointLabel(balance.point, 'month', TODAY)).toBe('2026 年 10 月 · 截至 10-28')
+    expect(formatRangeLabel({ from: '2026-10-01', to: balance.point }, 'month')).toBe(
+      '2026 年 10 月 · 截至 10-28',
+    )
   })
 })
 

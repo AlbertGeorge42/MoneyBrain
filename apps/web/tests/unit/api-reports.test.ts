@@ -254,8 +254,8 @@ const REAL_CATEGORIES: LedgerAccountCategory[] = [
 ]
 
 const TREND = [
-  { label: '2026-10', netWorth: 13738835 },
-  { label: '2026-11', netWorth: 14961075 },
+  { label: '2026-10', assets: 13938835, liabilities: 200000, netWorth: 13738835 },
+  { label: '2026-11', assets: 15172915, liabilities: 211840, netWorth: 14961075 },
 ]
 
 const INCOME_EXPENSE = {
@@ -322,7 +322,8 @@ describe('视图 ↔ 端点映射', () => {
   it('四个视图各自调用对应报表端点，不拿流水重算合计', () => {
     const adapter = source('features/reports/apiReports.ts')
     expect(adapter).toContain('reportApi.getBalanceSheet')
-    expect(adapter).toContain('ledger.snapshot?.trend')
+    expect(adapter).toContain('useApiBalanceTrend')
+    expect(adapter).not.toContain('ledger.snapshot?.trend')
     expect(adapter).toMatch(/reportApi\s*\.getIncomeExpense/)
     expect(adapter).toContain('reportApi.getCashFlow')
     expect(adapter).toContain('reportApi.getInvestmentAnalysis')
@@ -345,7 +346,12 @@ describe('视图 ↔ 端点映射', () => {
     expect(report.assets.map((row) => row.id)).toEqual(['cmb', 'wx', 'zfb', 'brk'])
     expect(report.liabilities.map((row) => row.id)).toEqual(['xyk'])
     expect(rows.some((row) => row.id === 'xyk' && report.assets.includes(row))).toBe(false)
-    expect(report.trend.at(-1)).toEqual({ month: '2026-11', value: 14961075 })
+    expect(report.trend.at(-1)).toEqual({
+      label: '2026-11',
+      assets: 15172915,
+      liabilities: 211840,
+      netWorth: 14961075,
+    })
 
     // 资产环只取正数根节点：合计 = 各块之和，信用卡不在其中。
     const blocks = report.assets.filter((row) => row.amount > 0)
@@ -354,14 +360,23 @@ describe('视图 ↔ 端点映射', () => {
   })
 
   it('负债表列出全部非零负债账户，负债 + 权益 = 资产（真实库 754,745.63 / 16,030.15）', () => {
-    const report = mapBalanceReport(REAL_BALANCE, [{ label: '2026-11', netWorth: 73871548 }], createTestLedger())
+    const report = mapBalanceReport(
+      REAL_BALANCE,
+      [{ label: '2026-11', assets: 75474563, liabilities: 1603015, netWorth: 73871548 }],
+      createTestLedger(),
+    )
     // 5 个负债账户一个不少，合计等于后端总负债；不再被资产侧的 actual > 0 过滤成 0 行。
     expect(report.liabilities.map((row) => row.id)).toEqual(['l1', 'l2', 'l3', 'l4', 'l5'])
     expect(report.liabilities.reduce((sum, row) => sum + row.amount, 0)).toBe(1603015)
     expect(report.liabilityTotal).toBe(1603015)
     // 三处净资产同口径：报表 / 资产走势 / 总览都取 资产 − 负债。
     expect(report.netWorth).toBe(73871548)
-    expect(report.trend.at(-1)).toEqual({ month: '2026-11', value: 73871548 })
+    expect(report.trend.at(-1)).toEqual({
+      label: '2026-11',
+      assets: 75474563,
+      liabilities: 1603015,
+      netWorth: 73871548,
+    })
     // 净资产单列且不属于负债：资产 − 负债 = 净资产。
     expect(report.assetTotal - report.liabilityTotal).toBe(report.netWorth)
   })

@@ -144,7 +144,7 @@ export { budgetKindOf, generateBudgetOccurrences } from './budget/occurrences.js
 export type { BudgetUsageRow } from './budget/types.js'
 
 // ===== 投影领域：分桶、三来源合成、事件互斥、资产 / 现金流推演 =====
-export { bucketStartOf, buildProjectionBuckets, futureLimitOf } from './projection/buckets.js'
+export { bucketLabelOf, bucketStartOf, buildProjectionBuckets, futureLimitOf } from './projection/buckets.js'
 export {
   projectionFlowValue,
   projectionSourceValue,

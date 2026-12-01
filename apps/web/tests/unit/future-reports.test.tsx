@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { MantineProvider } from '@mantine/core'
 import type { AssetProjectionResult, CashFlowProjectionResult, IncomeExpenseProjectionResult } from '@contracts/types'
@@ -21,17 +21,18 @@ import {
   mapProjectionFlowReport,
 } from '@/features/reports/apiReports'
 import { deriveCashSankey } from '@/features/reports/cashSankeyModel'
+import { ReportBarChart, ReportLineChart } from '@/features/reports/charts'
 import { TimeBar } from '@/features/reports/TimeBar'
 import {
   bucketEndOf,
   bucketStartOf,
+  displayGranularityOf,
   futureHorizon,
   futureRange,
   listBuckets,
   normalizeSelection,
   pointRangeState,
   rangeState,
-  resolvePoint,
   resolveRange,
   shiftSelection,
   validateRange,
@@ -368,7 +369,6 @@ describe('未来时间轴：三态与上限', () => {
     const time: ReportTime = {
       gran: 'month',
       selectionRange: selection,
-      pointAnchor: TODAY,
       preset: null,
     }
     const year = { ...time, gran: 'year' as const }
@@ -409,11 +409,11 @@ describe('未来时间轴：三态与上限', () => {
     })
   })
 
-  it('时点按原始锚点派生桶末；今天与未来锚点都不回退', () => {
-    expect(resolvePoint('2026-10-15', 'month', TODAY)).toBe('2026-10-31')
-    expect(resolvePoint(TODAY, 'month', TODAY)).toBe('2026-11-30')
-    expect(resolvePoint('2027-02-10', 'quarter', TODAY)).toBe('2027-03-31')
-    expect(resolvePoint('2026-10-31', 'day', TODAY)).toBe('2026-10-31')
+  it('资产负债统计时点取 Range 结束日对应的粒度桶末', () => {
+    expect(resolveRange({ from: '2026-10-15', to: '2026-10-15' }, 'month', TODAY).to).toBe('2026-10-31')
+    expect(resolveRange({ from: '2026-11-01', to: TODAY }, 'month', TODAY).to).toBe('2026-11-30')
+    expect(resolveRange({ from: '2027-01-15', to: '2027-02-10' }, 'quarter', TODAY).to).toBe('2027-03-31')
+    expect(resolveRange({ from: '2026-10-31', to: '2026-10-31' }, 'day', TODAY).to).toBe('2026-10-31')
   })
 
   it('自然周期超出未来上限时只裁剪派生范围', () => {
@@ -450,6 +450,192 @@ describe('未来时间轴：三态与上限', () => {
       from: '2026-12-28',
       to: '2027-01-03',
     })
+  })
+
+  it('单桶按层级映射自动向下细化：年/季到月、月/周到日、日不变', () => {
+    const year = displayGranularityOf({ from: '2026-01-01', to: '2026-12-31' }, 'year')
+    expect(year).toMatchObject({ gran: 'month', from: '2026-01-01', to: '2026-12-31', refined: true })
+    expect(listBuckets(year.from, year.to, year.gran)).toHaveLength(12)
+
+    const quarter = displayGranularityOf({ from: '2026-10-01', to: '2026-12-31' }, 'quarter')
+    expect(quarter).toMatchObject({ gran: 'month', from: '2026-10-01', to: '2026-12-31', refined: true })
+    expect(listBuckets(quarter.from, quarter.to, quarter.gran)).toHaveLength(3)
+
+    const month = displayGranularityOf({ from: '2026-11-01', to: '2026-11-30' }, 'month')
+    expect(month).toMatchObject({ gran: 'day', from: '2026-11-01', to: '2026-11-30', refined: true })
+    expect(listBuckets(month.from, month.to, month.gran)).toHaveLength(30)
+
+    const week = displayGranularityOf({ from: '2026-11-09', to: '2026-11-15' }, 'week')
+    expect(week).toMatchObject({ gran: 'day', from: '2026-11-09', to: '2026-11-15', refined: true })
+    expect(listBuckets(week.from, week.to, week.gran)).toHaveLength(7)
+
+    const day = displayGranularityOf({ from: '2026-11-15', to: '2026-11-15' }, 'day')
+    expect(day).toMatchObject({ gran: 'day', from: '2026-11-15', to: '2026-11-15', refined: false })
+  })
+
+  it('细化后不套默认窗口：闰年 2 月 29 天完整展示，且不改原始选择', () => {
+    const leap = displayGranularityOf({ from: '2028-02-01', to: '2028-02-29' }, 'month')
+    expect(leap).toEqual({ gran: 'day', from: '2028-02-01', to: '2028-02-29', refined: true })
+    expect(listBuckets(leap.from, leap.to, leap.gran)).toHaveLength(29)
+  })
+
+  it('多桶整段展示用户范围，不做窗口截断', () => {
+    const cases: [Granularity, string, string][] = [
+      ['day', '2026-01-01', '2026-11-30'],
+      ['week', '2026-01-05', '2026-11-29'],
+      ['month', '2024-01-01', '2026-11-30'],
+      ['quarter', '2024-01-01', '2026-12-31'],
+      ['year', '2010-01-01', '2026-12-31'],
+    ]
+    for (const [gran, from, to] of cases) {
+      expect(displayGranularityOf({ from, to }, gran)).toEqual({ gran, from, to, refined: false })
+    }
+    expect(listBuckets('2026-01-01', '2026-11-30', 'day')).toHaveLength(334)
+  })
+
+  it('未来细化超上限时退回统计粒度', () => {
+    const future = displayGranularityOf(
+      { from: '2027-11-01', to: '2027-11-30' },
+      'month',
+      TODAY,
+    )
+    expect(future).toEqual({
+      gran: 'month',
+      from: '2027-11-01',
+      to: '2027-11-30',
+      refined: false,
+    })
+  })
+
+  it('桶标签三处同口径：日 = 完整日期', () => {
+    expect(listBuckets('2026-11-15', '2026-11-15', 'day')[0].label).toBe('2026-11-15')
+    expect(listBuckets('2026-11-09', '2026-11-15', 'week')[0].label).toBe('2026-W46')
+    expect(listBuckets('2026-11-01', '2026-11-30', 'month')[0].label).toBe('2026-11')
+    expect(listBuckets('2026-10-01', '2026-12-31', 'quarter')[0].label).toBe('2026-Q4')
+    expect(listBuckets('2026-01-01', '2026-12-31', 'year')[0].label).toBe('2026')
+  })
+
+  it('资产负债走势映射保留三条线的资产 / 负债 / 净资产', () => {
+    const report = mapProjectionBalanceReport(projectionFixture(), ledgerFixture())
+    expect(report.trend[0]).toMatchObject({
+      label: '2026-12',
+      assets: expect.any(Number),
+      liabilities: expect.any(Number),
+      netWorth: expect.any(Number),
+    })
+  })
+
+  it('资产负债折线图渲染三条独立折线', () => {
+    const points = [{ label: '2026-11', value: 1 }]
+    const { container } = renderWrapped(
+      <ReportLineChart
+        device="desktop"
+        title="资产负债走势"
+        ariaLabel="总资产、总负债、净资产走势"
+        series={[
+          { label: '总资产', tone: 'assets', points },
+          { label: '总负债', tone: 'liabilities', points },
+          { label: '净资产', tone: 'net', points },
+        ]}
+      />,
+    )
+    expect(container.querySelectorAll('polyline')).toHaveLength(3)
+    expect(screen.getByText('总资产')).toBeTruthy()
+    expect(screen.getByText('总负债')).toBeTruthy()
+    expect(screen.getByText('净资产')).toBeTruthy()
+  })
+
+  it('资产负债走势可切换资产 / 负债 / 全部，只改图表不改数据', () => {
+    const points = [{ label: '2026-11', value: 1 }]
+    const { container } = renderWrapped(
+      <ReportLineChart
+        device="desktop"
+        title="资产负债走势"
+        ariaLabel="总资产、总负债、净资产走势"
+        switchable
+        series={[
+          { label: '总资产', tone: 'assets', points },
+          { label: '总负债', tone: 'liabilities', points },
+          { label: '净资产', tone: 'net', points },
+        ]}
+      />,
+    )
+    expect(screen.getByRole('group', { name: '资产负债走势系列' })).toBeTruthy()
+    expect(container.querySelectorAll('polyline')).toHaveLength(3)
+    const hits = container.querySelectorAll('.mb-rp-chart-hit')
+    fireEvent.mouseEnter(hits[0])
+    expect(container.querySelector('.mb-rp-chart-tooltip-row--assets')).toBeTruthy()
+    expect(container.querySelector('.mb-rp-chart-tooltip-row--liabilities')).toBeTruthy()
+    fireEvent.mouseLeave(hits[0])
+    fireEvent.click(screen.getByRole('button', { name: '资产' }))
+    expect(container.querySelectorAll('polyline')).toHaveLength(1)
+    expect(screen.queryByText('总负债')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: '负债' }))
+    expect(container.querySelectorAll('polyline')).toHaveLength(1)
+    fireEvent.click(screen.getByRole('button', { name: '全部' }))
+    expect(container.querySelectorAll('polyline')).toHaveLength(3)
+  })
+
+  it('单线面积色跟随所选系列，不再固定用强调色', () => {
+    const points = [
+      { label: '2026-10', value: 1 },
+      { label: '2026-11', value: 2 },
+    ]
+    const { container } = renderWrapped(
+      <ReportLineChart
+        device="desktop"
+        title="资产负债走势"
+        ariaLabel="总资产、总负债、净资产走势"
+        switchable
+        series={[
+          { label: '总资产', tone: 'assets', points },
+          { label: '总负债', tone: 'liabilities', points },
+          { label: '净资产', tone: 'net', points },
+        ]}
+      />,
+    )
+    fireEvent.click(screen.getByRole('button', { name: '全部' }))
+    expect(container.querySelector('.mb-rp-chart-area')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: '负债' }))
+    expect(container.querySelector('.mb-rp-chart-area--liabilities')).toBeTruthy()
+    expect(container.querySelector('.mb-rp-chart-area--net')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: '资产' }))
+    expect(container.querySelector('.mb-rp-chart-area--assets')).toBeTruthy()
+  })
+
+  it('收支柱状图可切换支出 / 收入 / 全部，并有 hover 标签', () => {
+    const { container } = renderWrapped(
+      <ReportBarChart
+        device="desktop"
+        title="收支走势"
+        ariaLabel="本期收支走势"
+        switchable
+        series={[
+          { label: '2026-11', income: 100, expense: 40 },
+          { label: '2026-12', income: 120, expense: 50 },
+        ]}
+      />,
+    )
+    expect(screen.getByRole('group', { name: '收支走势系列' })).toBeTruthy()
+    expect(container.querySelectorAll('.mb-rp-bar--income')).toHaveLength(2)
+    expect(container.querySelectorAll('.mb-rp-bar--expense')).toHaveLength(2)
+
+    const hits = container.querySelectorAll('.mb-rp-chart-hit')
+    expect(hits).toHaveLength(2)
+    fireEvent.mouseEnter(hits[0])
+    expect(container.querySelector('.mb-rp-chart-tooltip')?.textContent).toContain('收入')
+    expect(container.querySelector('.mb-rp-chart-tooltip')?.textContent).toContain('支出')
+    fireEvent.mouseLeave(hits[0])
+    expect(container.querySelector('.mb-rp-chart-tooltip')).toBeNull()
+
+    fireEvent.click(screen.getByRole('button', { name: '支出' }))
+    expect(container.querySelectorAll('.mb-rp-bar--income')).toHaveLength(0)
+    expect(container.querySelectorAll('.mb-rp-bar--expense')).toHaveLength(2)
+    fireEvent.mouseEnter(hits[1])
+    expect(container.querySelector('.mb-rp-chart-tooltip')?.textContent).toContain('支出')
+    expect(container.querySelector('.mb-rp-chart-tooltip')?.textContent).not.toContain('收入')
+    fireEvent.click(screen.getByRole('button', { name: '全部' }))
+    expect(container.querySelectorAll('.mb-rp-bar--income')).toHaveLength(2)
   })
 
   it('季桶按自然季切分并输出 YYYY-Qn 标签', () => {
@@ -527,7 +713,6 @@ describe('时间条：未来统一、无视图级禁用', () => {
   const futureTime: ReportTime = {
     gran: 'month',
     selectionRange: { from: '2026-12-01', to: '2026-12-31' },
-    pointAnchor: '2026-12-31',
     preset: 'nextMonth',
   }
 
@@ -535,12 +720,10 @@ describe('时间条：未来统一、无视图级禁用', () => {
     renderWrapped(
       <TimeBar
         device="desktop"
-        tab="balance"
         time={futureTime}
         today={TODAY}
         onChange={() => undefined}
         onToast={() => undefined}
-        onOpenSettings={() => undefined}
       />,
     )
     expect(screen.getByText('全未来')).toBeTruthy()
@@ -551,12 +734,10 @@ describe('时间条：未来统一、无视图级禁用', () => {
     renderWrapped(
       <TimeBar
         device="desktop"
-        tab="invest"
         time={futureTime}
         today={TODAY}
         onChange={() => undefined}
         onToast={() => undefined}
-        onOpenSettings={() => undefined}
       />,
     )
     expect(screen.getByText('全未来')).toBeTruthy()
@@ -575,7 +756,7 @@ describe('资产负债预测映射：账户明细与三来源', () => {
     expect(report.zeroAccountCount).toBe(1)
     expect(report.assetTotal).toBe(4_600_00)
     expect(report.netWorth).toBe(4_500_00)
-    expect(report.trend.map((point) => point.month)).toEqual(['2026-12'])
+    expect(report.trend.map((point) => point.label)).toEqual(['2026-12'])
     expect(report.predictionNote).toContain('投资账户只按买卖')
   })
 
@@ -660,5 +841,31 @@ describe('查询参数只使用派生日期范围', () => {
     expect(apiReports).toContain("queryKey: ['hf', 'report', 'flow', from, to, gran, includeExcluded]")
     expect(apiReports).toContain('getIncomeExpense(from, to, true, includeExcluded, gran)')
     expect(apiReports).toContain('getInvestmentAnalysis(from, to)')
+  })
+
+  it('tooltip 文字色规则比通用 SVG text 更具体，避免被坐标轴色覆盖成黑字', () => {
+    const css = readFileSync(resolve(WEB_ROOT, 'src/features/reports/report-charts.css'), 'utf8')
+    expect(css).toMatch(
+      /\.mb-rp-chart-svg \.mb-rp-chart-tooltip-label\s*\{[^}]*fill:\s*var\(--mb-color-chart-tooltip-ink\)/,
+    )
+    expect(css).toMatch(
+      /\.mb-rp-chart-svg \.mb-rp-chart-tooltip-row\s*\{[^}]*fill:\s*var\(--mb-color-chart-tooltip-ink\)/,
+    )
+    const tokens = readFileSync(resolve(WEB_ROOT, 'src/styles/theme/theme-tokens.ts'), 'utf8')
+    expect(tokens.match(/'--mb-color-chart-tooltip-bg': 'var\(--mb-color-surface-raised\)'/g)).toHaveLength(2)
+    expect(tokens.match(/'--mb-color-chart-tooltip-ink': 'var\(--mb-color-text-primary\)'/g)).toHaveLength(2)
+    expect(css).toMatch(/\.mb-rp-chart-area--liabilities\s*\{[^}]*var\(--mb-color-expense-display\)/)
+  })
+
+  it('图表专用序列请求只用派生窗口，不进入主报告缓存键', () => {
+    expect(apiReports).toContain("'flow-chart'")
+    expect(apiReports).toContain('getIncomeExpense(window.from, window.to, true, includeExcluded, gran)')
+    const page = readFileSync(resolve(WEB_ROOT, 'src/features/reports/ReportsPage.tsx'), 'utf8')
+    expect(page).toContain('const point = dateRange.to')
+    expect(page).toContain('displayGranularityOf(dateRange, time.gran, anchor)')
+    // 汇总与分类树沿用主报告，只替换柱状图序列。
+    expect(page).toContain('series: resolvedSeries ?? flow.series')
+    expect(page).not.toContain('pointAnchor')
+    expect(page).not.toContain('WINDOW_SPAN')
   })
 })

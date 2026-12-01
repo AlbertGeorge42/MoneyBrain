@@ -26,8 +26,10 @@ import { Switch } from '@/features/shared/Switch'
 import {
   useApiAssetProjection,
   useApiBalanceReport,
+  useApiBalanceTrend,
   useApiCashProjection,
   useApiCashReport,
+  useApiFlowChartSeries,
   useApiFlowReport,
   useApiIncomeExpenseProjection,
   useApiInvestReport,
@@ -47,16 +49,18 @@ import {
   type DrillTarget,
 } from './reportsModel'
 import {
+  GRANULARITY_LABELS,
   bucketEndOf,
   bucketStartOf,
   clampAsOfPoint,
+  displayGranularityOf,
   normalizeSelection,
   pointDrillRange,
   pointRangeState,
   presetRange,
   rangeState,
-  resolvePoint,
   resolveRange,
+  type ChartDisplay,
   type Granularity,
   type ReportTab,
   type ReportTime,
@@ -88,11 +92,17 @@ function periodWindow(from: string, to: string, today: string, gran: Granularity
 
 type DrillState = DrillTarget
 
+/** 自动细化只影响图表，给一行轻量说明，不改变统计粒度与汇总。 */
+function refineNote(statGran: Granularity, display: ChartDisplay): string | undefined {
+  return display.refined
+    ? `单个${GRANULARITY_LABELS[statGran]}已自动展开为${GRANULARITY_LABELS[display.gran]}展示，汇总口径不变`
+    : undefined
+}
+
 function initialReportTime(anchor: string): ReportTime {
   return {
     gran: 'month',
     selectionRange: normalizeSelection(anchor, anchor, 'month'),
-    pointAnchor: anchor,
     preset: 'thisMonth',
   }
 }
@@ -103,7 +113,6 @@ function initialFutureReportTime(anchor: string): ReportTime {
   return {
     gran: 'month',
     selectionRange: normalizeSelection(range.from, range.to, 'month'),
-    pointAnchor: anchor,
     preset: 'next3m',
   }
 }
@@ -146,7 +155,10 @@ export function ReportsPage({
   const setTime = (next: ReportTime) => setTimeOverride(next)
   // 查询只用派生范围：原始选择保持稳定，切粒度不会污染 API 与缓存键。
   const dateRange = resolveRange(time.selectionRange, time.gran, anchor)
-  const point = resolvePoint(time.pointAnchor, time.gran, anchor)
+  // 资产负债是时点快照：统计时点固定取 Range 结束日，不累加多个时点。
+  const point = dateRange.to
+  // 两个目标报表共用同一份派生展示范围，绝不写回 time。
+  const chartDisplay = displayGranularityOf(dateRange, time.gran, anchor)
   const [drill, setDrill] = useState<DrillState | null>(null)
   // 折叠列表默认收起：集合里只记用户显式展开过的节点。
   const [expandedFlow, setExpandedFlow] = useState<Record<string, boolean>>({})
@@ -193,6 +205,12 @@ export function ReportsPage({
     ledger,
     apiReady && tab === 'balance' && balanceState === 'past',
   )
+  const balanceTrendApi = useApiBalanceTrend(
+    chartDisplay,
+    chartDisplay.gran,
+    anchor,
+    apiReady && tab === 'balance',
+  )
   const flowApi = useApiFlowReport(
     dateRange.from,
     dateRange.to,
@@ -225,6 +243,16 @@ export function ReportsPage({
     cashWindow,
     includeExcluded,
     apiReady && tab === 'flow' && flowState !== 'past',
+  )
+  // 只有图表展示口径与统计口径不同时才补一次序列请求：汇总与分类仍走主报告。
+  const flowChartNeeded = chartDisplay.refined || chartDisplay.gran !== time.gran
+  const flowChartSeriesApi = useApiFlowChartSeries(
+    chartDisplay,
+    chartDisplay.gran,
+    anchor,
+    includeExcluded,
+    rangeState(chartDisplay.from, chartDisplay.to, anchor) !== 'past',
+    apiReady && tab === 'flow' && flowChartNeeded,
   )
 
   // 当前 tab 对应的报表查询：账本写成功后重取这一份，而不是整页刷新。
@@ -262,7 +290,21 @@ export function ReportsPage({
   }
 
   const balance = balanceApi.data
+  const balanceTrend = balanceTrendApi.data
+  // 走势只认按展示粒度取回的序列；未返回时留空，不用月度兜底冒充当前粒度。
+  const balanceWithTrend = balance ? { ...balance, trend: balanceTrend ?? [] } : balance
+  const projectionWithTrend = assetProjectionApi.data
+    ? { ...assetProjectionApi.data, trend: balanceTrend ?? [] }
+    : null
   const flow = flowApi.data
+  const chartSeries = flowChartSeriesApi.data
+  // 只替换柱状图序列；收入 / 支出 / 结余与分类树保持主报告口径。
+  // 细化请求未返回时留空，不回退到与展示粒度不符的粗粒度序列。
+  const resolvedSeries = chartSeries ?? (flowChartNeeded ? [] : undefined)
+  const flowWithChart = flow ? { ...flow, series: resolvedSeries ?? flow.series } : flow
+  const flowProjectionWithChart = flowProjectionApi.data
+    ? { ...flowProjectionApi.data, series: resolvedSeries ?? flowProjectionApi.data.series }
+    : null
   const cash = cashState === 'past' ? cashApi.data : cashProjectionApi.data
   const invest = investApi.data
   // 桑基三层布局在 PC / 移动端都渲染；移动端在组件内做每层节点聚合。
@@ -312,7 +354,6 @@ export function ReportsPage({
   const backToActual = () =>
     setTime({
       ...time,
-      pointAnchor: anchor,
       selectionRange: normalizeSelection(anchor, anchor, time.gran),
       preset: null,
     })
@@ -374,7 +415,6 @@ export function ReportsPage({
           <ControlRow>
             <TimeBar
               device={device}
-              tab={tab}
               time={time}
               today={anchor}
               scopeTag={tab === 'flow' && includeExcluded ? '含不计收支' : undefined}
@@ -387,27 +427,28 @@ export function ReportsPage({
     >
       {pageState ?? (
         <>
-          {tab === 'balance' && balanceState === 'past' && balance && (
+          {tab === 'balance' && balanceState === 'past' && balanceWithTrend && (
             <BalanceView
               device={device}
-              report={balance}
+              report={balanceWithTrend}
               categories={ledger.accountCategories}
               side={balanceSide}
               onSide={setBalanceSide}
               onDrill={setDrill}
+              trendDesc={refineNote(time.gran, chartDisplay)}
               colorUniverse={accountUniverse}
             />
           )}
           {tab === 'balance' && balanceState !== 'past' && (
-            apiMode && assetProjectionApi.data ? (
+            apiMode && projectionWithTrend ? (
               <BalanceView
                 device={device}
-                report={assetProjectionApi.data}
+                report={projectionWithTrend}
                 categories={ledger.accountCategories}
                 side={balanceSide}
                 onSide={setBalanceSide}
                 onDrill={setDrill}
-                trendDesc="预测窗口逐点"
+                trendDesc={refineNote(time.gran, chartDisplay)}
                 colorUniverse={accountUniverse}
               />
             ) : (
@@ -418,10 +459,11 @@ export function ReportsPage({
               />
             )
           )}
-          {tab === 'flow' && flowState === 'past' && flow && (
+          {tab === 'flow' && flowState === 'past' && flowWithChart && (
             <FlowView
               device={device}
-              report={flow}
+              report={flowWithChart}
+              chartDesc={refineNote(time.gran, chartDisplay)}
               side={flowSide}
               onSide={setFlowSide}
               expanded={expandedFlow}
@@ -433,10 +475,11 @@ export function ReportsPage({
             />
           )}
           {tab === 'flow' && flowState !== 'past' && (
-            apiMode && flowProjectionApi.data ? (
+            apiMode && flowProjectionWithChart ? (
               <FlowView
                 device={device}
-                report={flowProjectionApi.data}
+                report={flowProjectionWithChart}
+                chartDesc={refineNote(time.gran, chartDisplay)}
                 side={flowSide}
                 onSide={setFlowSide}
                 expanded={expandedFlow}

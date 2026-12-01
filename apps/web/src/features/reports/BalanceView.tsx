@@ -54,7 +54,7 @@ export function BalanceView({
   side,
   onSide,
   onDrill,
-  trendDesc = '近 12 个月',
+  trendDesc,
   colorUniverse,
 }: {
   device: DeviceMode
@@ -63,7 +63,7 @@ export function BalanceView({
   side: 'assets' | 'liabilities'
   onSide: (next: 'assets' | 'liabilities') => void
   onDrill: (target: DrillTarget) => void
-  /** 净值走势说明；预测区间传入窗口口径。 */
+  /** 走势图说明；自动展开到细粒度时给出轻量提示。 */
   trendDesc?: string
   /** 账户分类最终槽位表；环图与设置页图标共用同一身份色。 */
   colorUniverse?: CategoryColorUniverse
@@ -113,10 +113,27 @@ export function BalanceView({
   const trend = (
     <ReportLineChart
       device={device}
-      title="净值走势"
+      title="资产负债走势"
       desc={trendDesc}
-      points={report.trend.map((point) => ({ label: point.month, value: point.value }))}
-      ariaLabel="净资产月度走势"
+      series={[
+        {
+          label: '总资产',
+          tone: 'assets',
+          points: report.trend.map((point) => ({ label: point.label, value: point.assets })),
+        },
+        {
+          label: '总负债',
+          tone: 'liabilities',
+          points: report.trend.map((point) => ({ label: point.label, value: point.liabilities })),
+        },
+        {
+          label: '净资产',
+          tone: 'net',
+          points: report.trend.map((point) => ({ label: point.label, value: point.netWorth })),
+        },
+      ]}
+      ariaLabel="总资产、总负债、净资产走势"
+      switchable
     />
   )
 

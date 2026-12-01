@@ -303,6 +303,8 @@ export function buildLedgerFromApi(payload: LedgerApiPayload, today = todayLocal
   const trend: TrendPoint[] = payload.assetTrend.map((item) => ({
     month: item.label,
     value: item.netWorth,
+    assets: item.assets,
+    liabilities: item.liabilities,
   }))
 
   // 支出图表直接使用后端聚合：趋势按月取 /analytics/trends，

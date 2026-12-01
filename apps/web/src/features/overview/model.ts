@@ -223,6 +223,9 @@ export interface OverviewSummary {
 export interface TrendPoint {
   month: string
   value: number
+  /** 资产负债走势需要三条线；总览只消费 value，因此这两个字段可选。 */
+  assets?: number
+  liabilities?: number
 }
 
 /** 支出分类构成的一片；id 为后端真实分类 id。 */

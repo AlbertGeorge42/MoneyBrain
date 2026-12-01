@@ -112,6 +112,19 @@ progress.mb-rp-flow-progress--out::-moz-progress-bar {
   fill: color-mix(in srgb, var(--mb-color-accent) 12%, transparent);
 }
 
+/* 单线面积跟随所选线的语义色，避免负债线是红色而面积仍是强调色。 */
+.mb-rp-chart-area--assets {
+  fill: color-mix(in srgb, var(--mb-color-income) 12%, transparent);
+}
+
+.mb-rp-chart-area--liabilities {
+  fill: color-mix(in srgb, var(--mb-color-expense-display) 12%, transparent);
+}
+
+.mb-rp-chart-area--net {
+  fill: color-mix(in srgb, var(--mb-color-accent) 12%, transparent);
+}
+
 .mb-rp-chart-line {
   fill: none;
   stroke: var(--mb-color-accent);
@@ -120,9 +133,34 @@ progress.mb-rp-flow-progress--out::-moz-progress-bar {
   stroke-linecap: round;
 }
 
+.mb-rp-chart-line--assets {
+  stroke: var(--mb-color-income);
+}
+
+.mb-rp-chart-line--liabilities {
+  stroke: var(--mb-color-expense-display);
+}
+
+.mb-rp-chart-line--net {
+  stroke: var(--mb-color-accent);
+  stroke-width: 2;
+}
+
 .mb-rp-chart-dot {
   fill: var(--mb-color-accent);
   opacity: 0.55;
+}
+
+.mb-rp-chart-dot--assets {
+  fill: var(--mb-color-income);
+}
+
+.mb-rp-chart-dot--liabilities {
+  fill: var(--mb-color-expense-display);
+}
+
+.mb-rp-chart-dot--net {
+  fill: var(--mb-color-accent);
 }
 
 .mb-rp-chart-dot.is-last {
@@ -135,18 +173,41 @@ progress.mb-rp-flow-progress--out::-moz-progress-bar {
 
 .mb-rp-chart-tooltip rect {
   fill: var(--mb-color-chart-tooltip-bg);
+  stroke: var(--mb-color-border);
+  stroke-width: 1;
 }
 
-.mb-rp-chart-tooltip-label {
+/* 提示文字必须比通用 `.mb-rp-chart-svg text` 更具体，否则会被坐标轴的深色 fill 覆盖成黑字。 */
+.mb-rp-chart-svg .mb-rp-chart-tooltip-label {
   fill: var(--mb-color-chart-tooltip-ink);
   opacity: 0.7;
 }
 
-.mb-rp-chart-tooltip-value {
+.mb-rp-chart-svg .mb-rp-chart-tooltip-value {
   fill: var(--mb-color-chart-tooltip-ink);
   font-family: var(--mb-font-display);
   font-size: var(--mb-fs-1);
   font-weight: 600;
+}
+
+.mb-rp-chart-svg .mb-rp-chart-tooltip-row {
+  fill: var(--mb-color-chart-tooltip-ink);
+  font-family: var(--mb-font-num);
+  font-size: var(--mb-fs-0);
+}
+
+.mb-rp-chart-svg .mb-rp-chart-tooltip-row--assets,
+.mb-rp-chart-svg .mb-rp-chart-tooltip-row--income {
+  fill: var(--mb-color-income);
+}
+
+.mb-rp-chart-svg .mb-rp-chart-tooltip-row--liabilities,
+.mb-rp-chart-svg .mb-rp-chart-tooltip-row--expense {
+  fill: var(--mb-color-expense-display);
+}
+
+.mb-rp-chart-svg .mb-rp-chart-tooltip-row--net {
+  fill: var(--mb-color-accent);
 }
 
 .mb-rp-bar--income {
@@ -188,6 +249,18 @@ progress.mb-rp-flow-progress--out::-moz-progress-bar {
 
 .mb-rp-legend-dot--expense {
   background: var(--mb-color-expense-display);
+}
+
+.mb-rp-legend-dot--assets {
+  background: var(--mb-color-income);
+}
+
+.mb-rp-legend-dot--liabilities {
+  background: var(--mb-color-expense-display);
+}
+
+.mb-rp-legend-dot--net {
+  background: var(--mb-color-accent);
 }
 
 .mb-rp-chart-empty {

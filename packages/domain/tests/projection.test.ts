@@ -5,6 +5,7 @@ import {
   buildAssetProjection,
   buildCashFlowProjection,
   buildPeriodPlanPoints,
+  bucketLabelOf,
   buildProjectionBuckets,
   bucketStartOf,
   cashFlowOf,
@@ -91,6 +92,14 @@ test('分桶基线：day 每天一个桶，endExclusive 为次日', () => {
     ['2026-11-08', '2026-11-08', '2026-11-08', '2026-11-09'],
     ['2026-11-09', '2026-11-09', '2026-11-09', '2026-11-10'],
   ])
+})
+
+test('桶标签统一：日 = 完整日期，五粒度各只有一种叫法', () => {
+  assert.equal(bucketLabelOf('day', D('2026-11-06')), '2026-11-06')
+  assert.equal(bucketLabelOf('week', D('2026-11-09')), '2026-W46')
+  assert.equal(bucketLabelOf('month', D('2026-11-01')), '2026-11')
+  assert.equal(bucketLabelOf('quarter', D('2026-10-01')), '2026-Q4')
+  assert.equal(bucketLabelOf('year', D('2026-01-01')), '2026')
 })
 
 test('分桶基线：week ISO 周一起，首尾桶向外对齐', () => {

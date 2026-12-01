@@ -8,6 +8,7 @@
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { currencyAxisFormatter } from '@/utils/format'
 import { Card } from '@/features/shared/Card'
+import { Segmented } from '@/features/shared/Segmented'
 import type { DeviceMode } from '@/features/shared/types'
 import {
   CHART_TOOLTIP_H,
@@ -43,11 +44,14 @@ function useChartWidth(): [RefObject<HTMLDivElement>, number] {
 export function ChartCard({
   title,
   desc,
+  control,
   children,
   className,
 }: {
   title: string
   desc?: string
+  /** 图表卡右上角的轻量切换控件，只影响图表绘制。 */
+  control?: ReactNode
   children: ReactNode
   className?: string
 }) {
@@ -58,9 +62,62 @@ export function ChartCard({
           <h3 className="mb-shared-sec-title">{title}</h3>
           {desc && <p className="mb-rp-sec-desc">{desc}</p>}
         </div>
+        {control}
       </div>
       {children}
     </Card>
+  )
+}
+
+interface TooltipRow {
+  label: string
+  value: number
+  tone?: 'assets' | 'liabilities' | 'net' | 'income' | 'expense'
+}
+
+/** 折线与柱状共用同一份 tooltip 几何与文字色口径，不为柱状再写一套。 */
+function ChartTooltip({
+  x,
+  y,
+  width,
+  height,
+  label,
+  rows,
+  labelSingle = false,
+}: {
+  x: number
+  y: number
+  width: number
+  height: number
+  label: string
+  rows: TooltipRow[]
+  /** 柱状图即使只显示一条也要带系列名，折线单线仍只显示金额。 */
+  labelSingle?: boolean
+}) {
+  return (
+    <g className="mb-rp-chart-tooltip" aria-hidden="true" transform={`translate(${x}, ${y})`}>
+      <rect x={-width / 2} y={0} width={width} height={height} rx={CHART_TOOLTIP_RX} />
+      <text className="mb-rp-chart-tooltip-label" x={0} y={16} textAnchor="middle">
+        {label}
+      </text>
+      {rows.length === 1 && !labelSingle ? (
+        <text className="mb-rp-chart-tooltip-value" x={0} y={32} textAnchor="middle">
+          {currency(rows[0].value)}
+        </text>
+      ) : (
+        rows.map((row, index) => (
+          <text
+            key={row.label}
+            className={`mb-rp-chart-tooltip-row${row.tone ? ` mb-rp-chart-tooltip-row--${row.tone}` : ''}`}
+            x={-width / 2 + 10}
+            y={34 + index * 18}
+            textAnchor="start"
+          >
+            {`${row.label} ${currency(row.value)}`}
+          </text>
+        ))
+      )}
+    </g>
   )
 }
 
@@ -69,22 +126,39 @@ interface LinePoint {
   value: number
 }
 
+export interface LineSeries {
+  label: string
+  points: LinePoint[]
+  /** 三条资产负债线的语义色；单线沿用 accent。 */
+  tone?: 'assets' | 'liabilities' | 'net'
+}
+
 export function ReportLineChart({
   points,
+  series,
   device,
   title,
   desc,
   ariaLabel,
+  switchable = false,
 }: {
-  points: LinePoint[]
+  /** 单线调用（投资页）保留 points；多线调用传 series。 */
+  points?: LinePoint[]
+  series?: LineSeries[]
   device: DeviceMode
   title: string
   desc?: string
   ariaLabel: string
+  /** 资产负债三线可切换资产 / 负债 / 全部，只影响图表绘制。 */
+  switchable?: boolean
 }) {
   const [bodyRef, measuredWidth] = useChartWidth()
   const [hover, setHover] = useState<number | null>(null)
-  const values = points.map((point) => point.value)
+  const [view, setView] = useState<'all' | 'assets' | 'liabilities'>('all')
+  const resolved: LineSeries[] = series ?? (points ? [{ label: '净资产', tone: 'net', points }] : [])
+  const shown = view === 'all' ? resolved : resolved.filter((item) => item.tone === view)
+  const labels = shown[0]?.points ?? []
+  const values = shown.flatMap((item) => item.points.map((point) => point.value))
   const rawMax = Math.max(...values, 1)
   const rawMin = Math.min(...values, 0)
   const headroom = (rawMax - rawMin || 1) * 0.08
@@ -98,31 +172,52 @@ export function ReportLineChart({
   const plotH = viewH - padT - padB
   const baseline = padT + plotH
   const xOf = (index: number) =>
-    points.length <= 1 ? padL + plotW / 2 : padL + (plotW * index) / (points.length - 1)
+    labels.length <= 1 ? padL + plotW / 2 : padL + (plotW * index) / (labels.length - 1)
   const yOf = (value: number) => padT + ((max - value) / span) * plotH
-  const linePoints = points.map((point, index) => `${xOf(index)},${yOf(point.value)}`).join(' ')
-  const areaPath =
-    points.length > 1
-      ? `M ${xOf(0)} ${baseline} L ${points.map((point, index) => `${xOf(index)} ${yOf(point.value)}`).join(' L ')} L ${xOf(points.length - 1)} ${baseline} Z`
-      : ''
-  const ticks = points.length > 2 ? [0, Math.floor((points.length - 1) / 2), points.length - 1] : points.length === 2 ? [0, 1] : [0]
-  const hovered = hover === null ? null : points[hover]
-  const tooltipHalf = CHART_TOOLTIP_W / 2
+  const multi = shown.length > 1
+  const ticks = labels.length > 2 ? [0, Math.floor((labels.length - 1) / 2), labels.length - 1] : labels.length === 2 ? [0, 1] : labels.length === 1 ? [0] : []
+  const tooltipW = multi ? 148 : CHART_TOOLTIP_W
+  const tooltipH = multi ? 26 + shown.length * 18 : CHART_TOOLTIP_H
+  const tooltipHalf = tooltipW / 2
   const tooltipX =
     hover === null
       ? 0
       : Math.min(Math.max(xOf(hover), padL + tooltipHalf), viewW - padR - tooltipHalf)
+  const anchorY = yOf(shown[0]?.points[hover ?? 0]?.value ?? 0)
   const tooltipY =
     hover === null
       ? 0
-      : yOf(points[hover].value) - (CHART_TOOLTIP_H + 12) < padT
-        ? yOf(points[hover].value) + 14
-        : yOf(points[hover].value) - (CHART_TOOLTIP_H + 12)
+      : anchorY - (tooltipH + 12) < padT
+        ? anchorY + 14
+        : anchorY - (tooltipH + 12)
+  const switchControl = switchable ? (
+    <Segmented
+      size="xs"
+      bordered
+      label="资产负债走势系列"
+      value={view}
+      options={[
+        { id: 'assets', label: '资产' },
+        { id: 'liabilities', label: '负债' },
+        { id: 'all', label: '全部' },
+      ]}
+      onChange={setView}
+    />
+  ) : undefined
 
   return (
-    <ChartCard title={title} desc={desc}>
+    <ChartCard title={title} desc={desc} control={switchControl}>
+      {multi && (
+        <div className="mb-rp-chart-legend">
+          {shown.map((item) => (
+            <span key={item.label}>
+              <span className={`mb-rp-legend-dot mb-rp-legend-dot--${item.tone ?? 'net'}`} /> {item.label}
+            </span>
+          ))}
+        </div>
+      )}
       <div ref={bodyRef} className={device === 'mobile' ? 'mb-rp-chart-body is-mobile' : 'mb-rp-chart-body'}>
-        {points.length === 0 ? (
+        {labels.length === 0 ? (
           <ChartEmpty />
         ) : (
           <svg
@@ -145,52 +240,73 @@ export function ReportLineChart({
                 )
               })}
             </g>
-            {areaPath && <path className="mb-rp-chart-area" d={areaPath} aria-hidden="true" />}
-            <polyline className="mb-rp-chart-line" points={linePoints} aria-hidden="true" />
-            {points.map((point, index) => (
-              <circle
-                key={point.label + index}
-                className={index === points.length - 1 ? 'mb-rp-chart-dot is-last' : 'mb-rp-chart-dot'}
-                cx={xOf(index)}
-                cy={yOf(point.value)}
-                r={index === points.length - 1 ? 4.5 : 2.5}
+            {!multi && labels.length > 1 && (
+              <path
+                className={`mb-rp-chart-area mb-rp-chart-area--${shown[0].tone ?? 'net'}`}
+                d={`M ${xOf(0)} ${baseline} L ${labels.map((_, index) => `${xOf(index)} ${yOf(shown[0].points[index].value)}`).join(' L ')} L ${xOf(labels.length - 1)} ${baseline} Z`}
                 aria-hidden="true"
               />
-            ))}
+            )}
+            {shown.map((item) => {
+              const className = `mb-rp-chart-line mb-rp-chart-line--${item.tone ?? 'net'}`
+              return (
+                <polyline
+                  key={item.label}
+                  className={className}
+                  points={item.points.map((point, index) => `${xOf(index)},${yOf(point.value)}`).join(' ')}
+                  aria-hidden="true"
+                />
+              )
+            })}
+            {shown.flatMap((item) =>
+              item.points.map((point, index) => (
+                <circle
+                  key={`${item.label}-${point.label}-${index}`}
+                  className={`mb-rp-chart-dot mb-rp-chart-dot--${item.tone ?? 'net'}${index === labels.length - 1 ? ' is-last' : ''}`}
+                  cx={xOf(index)}
+                  cy={yOf(point.value)}
+                  r={index === labels.length - 1 ? 4.5 : 2.5}
+                  aria-hidden="true"
+                />
+              )),
+            )}
             {ticks.map((index) => (
               <text
                 key={`tick-${index}`}
                 className="mb-rp-chart-axis"
                 x={xOf(index)}
                 y={viewH - 6}
-                textAnchor={index === 0 ? 'start' : index === points.length - 1 ? 'end' : 'middle'}
+                textAnchor={index === 0 ? 'start' : index === labels.length - 1 ? 'end' : 'middle'}
               >
-                {points[index].label}
+                {labels[index].label}
               </text>
             ))}
-            {points.map((point, index) => (
+            {labels.map((_, index) => (
               <rect
-                key={`hit-${point.label}-${index}`}
+                key={`hit-${labels[index].label}-${index}`}
                 className="mb-rp-chart-hit"
-                x={xOf(index) - plotW / Math.max(1, points.length - 1) / 2}
+                x={xOf(index) - plotW / Math.max(1, labels.length - 1) / 2}
                 y={padT}
-                width={plotW / Math.max(1, points.length - 1)}
+                width={plotW / Math.max(1, labels.length - 1)}
                 height={plotH}
                 onMouseEnter={() => setHover(index)}
                 onMouseLeave={() => setHover(null)}
                 aria-hidden="true"
               />
             ))}
-            {hovered && (
-              <g className="mb-rp-chart-tooltip" aria-hidden="true" transform={`translate(${tooltipX}, ${tooltipY})`}>
-                <rect x={-tooltipHalf} y={0} width={CHART_TOOLTIP_W} height={CHART_TOOLTIP_H} rx={CHART_TOOLTIP_RX} />
-                <text className="mb-rp-chart-tooltip-label" x={0} y={16} textAnchor="middle">
-                  {hovered.label}
-                </text>
-                <text className="mb-rp-chart-tooltip-value" x={0} y={32} textAnchor="middle">
-                  {currency(hovered.value)}
-                </text>
-              </g>
+            {hover !== null && (
+              <ChartTooltip
+                x={tooltipX}
+                y={tooltipY}
+                width={tooltipW}
+                height={tooltipH}
+                label={labels[hover].label}
+                rows={shown.map((item) => ({
+                  label: item.label,
+                  value: item.points[hover]?.value ?? 0,
+                  tone: item.tone,
+                }))}
+              />
             )}
           </svg>
         )}
@@ -205,15 +321,22 @@ export function ReportBarChart({
   title,
   desc,
   ariaLabel,
+  switchable = false,
 }: {
   series: { label: string; income: number; expense: number }[]
   device: DeviceMode
   title: string
   desc?: string
   ariaLabel: string
+  /** 收支可切换支出 / 收入 / 全部，只影响图表绘制。 */
+  switchable?: boolean
 }) {
   const [bodyRef, measuredWidth] = useChartWidth()
-  const max = Math.max(...series.flatMap((item) => [item.income, item.expense]), 1)
+  const [hover, setHover] = useState<number | null>(null)
+  const [view, setView] = useState<'all' | 'income' | 'expense'>('all')
+  const shown: ('income' | 'expense')[] =
+    view === 'all' ? ['income', 'expense'] : [view]
+  const max = Math.max(...series.flatMap((item) => shown.map((key) => item[key])), 1)
   const axisText = [max, max / 2, 0].map((value) => currencyAxisFormatter(value))
   const layout = buildChartLayout(device, measuredWidth, axisText)
   const { width: viewW, height: viewH, padL, padR, padT, padB } = layout
@@ -223,12 +346,48 @@ export function ReportBarChart({
   const slot = series.length === 0 ? plotW : plotW / series.length
   const barW = Math.max(3, Math.min(18, slot * 0.3))
   const ticks = series.length > 2 ? [0, Math.floor((series.length - 1) / 2), series.length - 1] : series.length === 2 ? [0, 1] : series.length === 1 ? [0] : []
+  const tooltipW = 148
+  const tooltipH = 26 + shown.length * 18
+  const tooltipHalf = tooltipW / 2
+  const centerXOf = (index: number) => padL + slot * index + slot / 2
+  const tooltipX =
+    hover === null
+      ? 0
+      : Math.min(Math.max(centerXOf(hover), padL + tooltipHalf), viewW - padR - tooltipHalf)
+  const anchorY =
+    hover === null
+      ? baseline
+      : baseline -
+        Math.max(...shown.map((key) => barHeight(series[hover][key], max, plotH)))
+  const tooltipY = anchorY - (tooltipH + 12) < padT ? anchorY + 14 : anchorY - (tooltipH + 12)
+  const switchControl = switchable ? (
+    <Segmented
+      size="xs"
+      bordered
+      label="收支走势系列"
+      value={view}
+      options={[
+        { id: 'expense', label: '支出' },
+        { id: 'income', label: '收入' },
+        { id: 'all', label: '全部' },
+      ]}
+      onChange={setView}
+    />
+  ) : undefined
 
   return (
-    <ChartCard title={title} desc={desc}>
+    <ChartCard title={title} desc={desc} control={switchControl}>
       <div className="mb-rp-chart-legend">
-        <span className="mb-rp-legend-dot mb-rp-legend-dot--income" /> 收入
-        <span className="mb-rp-legend-dot mb-rp-legend-dot--expense" /> 支出
+        {shown.includes('income') && (
+          <>
+            <span className="mb-rp-legend-dot mb-rp-legend-dot--income" /> 收入
+          </>
+        )}
+        {shown.includes('expense') && (
+          <>
+            <span className="mb-rp-legend-dot mb-rp-legend-dot--expense" /> 支出
+          </>
+        )}
       </div>
       <div ref={bodyRef} className={device === 'mobile' ? 'mb-rp-chart-body is-mobile' : 'mb-rp-chart-body'}>
         {series.length === 0 ? (
@@ -255,25 +414,29 @@ export function ReportBarChart({
               })}
             </g>
             {series.map((item, index) => {
-              const centerX = padL + slot * index + slot / 2
+              const centerX = centerXOf(index)
               const incomeH = barHeight(item.income, max, plotH)
               const expenseH = barHeight(item.expense, max, plotH)
               return (
                 <g key={item.label + index} aria-hidden="true">
-                  <rect
-                    className="mb-rp-bar--income"
-                    x={centerX - barW - 2}
-                    y={baseline - incomeH}
-                    width={barW}
-                    height={incomeH}
-                  />
-                  <rect
-                    className="mb-rp-bar--expense"
-                    x={centerX + 2}
-                    y={baseline - expenseH}
-                    width={barW}
-                    height={expenseH}
-                  />
+                  {shown.includes('income') && (
+                    <rect
+                      className="mb-rp-bar--income"
+                      x={centerX - barW - 2}
+                      y={baseline - incomeH}
+                      width={barW}
+                      height={incomeH}
+                    />
+                  )}
+                  {shown.includes('expense') && (
+                    <rect
+                      className="mb-rp-bar--expense"
+                      x={centerX + 2}
+                      y={baseline - expenseH}
+                      width={barW}
+                      height={expenseH}
+                    />
+                  )}
                 </g>
               )
             })}
@@ -288,6 +451,34 @@ export function ReportBarChart({
                 {series[index].label}
               </text>
             ))}
+            {series.map((item, index) => (
+              <rect
+                key={`hit-${item.label}-${index}`}
+                className="mb-rp-chart-hit"
+                x={centerXOf(index) - slot / 2}
+                y={padT}
+                width={slot}
+                height={plotH}
+                onMouseEnter={() => setHover(index)}
+                onMouseLeave={() => setHover(null)}
+                aria-hidden="true"
+              />
+            ))}
+            {hover !== null && series[hover] && (
+              <ChartTooltip
+                x={tooltipX}
+                y={tooltipY}
+                width={tooltipW}
+                height={tooltipH}
+                label={series[hover].label}
+                labelSingle
+                rows={shown.map((key) => ({
+                  label: key === 'income' ? '收入' : '支出',
+                  value: series[hover][key],
+                  tone: key,
+                }))}
+              />
+            )}
           </svg>
         )}
       </div>

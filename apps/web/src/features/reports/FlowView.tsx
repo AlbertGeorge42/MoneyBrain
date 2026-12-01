@@ -41,6 +41,7 @@ export function FlowView({
   onFold,
   onDrill,
   colorUniverse,
+  chartDesc,
 }: {
   device: DeviceMode
   report: FlowReport
@@ -50,6 +51,8 @@ export function FlowView({
   onFold: (id: string) => void
   onDrill: (node: FlowTreeNode, kind: DonutKind) => void
   colorUniverse?: { income?: CategoryColorUniverse; expense?: CategoryColorUniverse }
+  /** 图表自动展开时的轻量说明，不影响汇总与分类口径。 */
+  chartDesc?: string
 }) {
   const flowOptions = (kind: 'income' | 'expense') => ({
     unit: '笔',
@@ -70,8 +73,10 @@ export function FlowView({
           <ReportBarChart
             device={device}
             title="收支走势"
+            desc={chartDesc}
             series={report.series}
             ariaLabel="本期收支走势"
+            switchable
           />
           {device === 'desktop' && (
             <CompositionBars

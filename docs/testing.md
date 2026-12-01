@@ -96,7 +96,10 @@ cd apps/web && npx vitest run tests/unit/ErrorBoundary.test.tsx
 | 预算预测点位统一走复式分录：账户变化量、按类型汇总、集合内相消、时点闭区间过滤 | ✅ | `apps/api/tests/unit/report-calc.test.ts`（10 例固定输入 + 输出快照，改测 Domain 的 `projection/predicted-changes.ts`） |
 | 固定内核：转出 X+f / 转入 X+c / 净额 c−f、同一笔交易解释唯一、SQL 与明细路径数字一致 | ✅ | `packages/domain/tests/ledger.test.ts`、`packages/domain/tests/invariants.test.ts` |
 | 投影推演：五粒度桶与未来上限、三来源合成（`planned=null`）、occurrence 互斥、资产 / 现金流推演与期间计划 | ✅ | `packages/domain/tests/projection.test.ts`（20 例固定输入 + 输出快照基线）、`apps/api/tests/integration/projection.route.test.ts`、`projection-detail.route.test.ts` |
-| 报表时间范围状态：原始选择稳定、起止双向自然周期对齐、A→B→A 往返一致、手动改期、按跨度导航、边界日期、Query/API 只用派生范围 | ✅ | `apps/web/tests/unit/future-reports.test.tsx`、`apps/web/tests/unit/p2-reports.test.tsx` |
+| 报表时间范围状态：单一原始选择、起止双向自然周期对齐、A→B→A 往返一致、手动改期、按跨度导航、边界日期、Query/API 只用派生范围 | ✅ | `apps/web/tests/unit/future-reports.test.tsx`、`apps/web/tests/unit/p2-reports.test.tsx` |
+| 图表展示粒度：单桶向下细化（年/季→月、月/周→日、日不变）、多桶整段展示不截断、闰月全量展示、未来上限退回、汇总与分类不受影响 | ✅ | `apps/web/tests/unit/future-reports.test.tsx` |
+| 桶标签单一实现：日 = 完整日期，domain / 收支历史序列 / 前端 listBuckets 同口径 | ✅ | `packages/domain/tests/projection.test.ts`、`apps/web/tests/unit/future-reports.test.tsx` |
+| 图表系列切换与 hover 标签：三线切资产/负债/全部、双柱切支出/收入/全部、柱状 hover 与 tooltip 文字色 | ✅ | `apps/web/tests/unit/future-reports.test.tsx` |
 | 已有退款的交易不能改类型 | ✅ | `apps/api/tests/unit/transaction.service.test.ts` |
 | 破坏性操作必须带确认值 | ✅ | `apps/api/tests/unit/validators.test.ts` |
 | 备份格式带 schemaVersion，新版备份不被旧应用导入 | ✅ | `apps/api/tests/unit/backup.service.test.ts` |

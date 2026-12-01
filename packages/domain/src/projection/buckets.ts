@@ -45,7 +45,8 @@ function nextBucketStart(granularity: ProjectionGranularity, start: LocalDate): 
   }
 }
 
-function bucketLabelOf(granularity: ProjectionGranularity, start: LocalDate): string {
+/** 各粒度的桶标签：日 = 完整日期、周 = ISO 周、月 = YYYY-MM、季 = YYYY-Qn、年 = YYYY。 */
+export function bucketLabelOf(granularity: ProjectionGranularity, start: LocalDate): string {
   switch (granularity) {
     case 'day':
       return start
