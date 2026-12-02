@@ -416,7 +416,7 @@ describe('前端命名规范守卫（§4 / §10 / §11 / §13）', () => {
     expect(cashflow).not.toContain('is-group')
     expect(css).not.toContain('.mb-set-row.is-group')
 
-    // 资产标记是固定业务色：现金红 / 投资蓝 / 其他灰，不跟 chart-series 分类色走。
+    // 资产标记是固定业务色：现金红 / 投资蓝 / 其他灰，不跟 palette 分类色走。
     for (const id of ['cash', 'investment', 'other']) {
       expect(cashflow, `${id} 必须用固定资产 tone`).toContain(`${id}: 'asset-${id}'`)
       expect(css, `${id} 缺少 tone class`).toContain(`.mb-set-icon.mb-tone-asset-${id}`)

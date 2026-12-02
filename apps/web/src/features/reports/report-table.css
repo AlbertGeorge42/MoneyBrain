@@ -199,7 +199,7 @@
 }
 
 .mb-rp-table tr[data-tone='expense'] td:last-child {
-  color: var(--mb-color-expense-display);
+  color: var(--mb-color-expense);
 }
 
 .mb-rp-table tr[data-tone='transfer'] td:last-child {

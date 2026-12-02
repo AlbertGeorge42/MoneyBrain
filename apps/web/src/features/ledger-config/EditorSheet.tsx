@@ -16,7 +16,7 @@ import { todayLocal } from '@/features/overview/apiLedger'
 import { parseMoneyInput } from '@/utils/money'
 import { resolveCategoryIcon, type CategoryIconGroupId } from '@/features/overview/categoryIcons'
 import { CATEGORY_COLOR_TOKENS } from '@contracts/constants'
-import { SERIES_COLORS, SERIES_COLOR_LABELS } from '@/features/shared/seriesColor'
+import { PALETTE_COLORS, PALETTE_COLOR_LABELS } from '@/features/shared/seriesColor'
 import type { AccountKind, Ledger, TxType } from '@/features/overview/model'
 import { CATEGORY_TABS } from './model'
 import { IconPickerSheet } from './IconPickerSheet'
@@ -338,9 +338,9 @@ export function EditorSheet({
                   key={token}
                   type="button"
                   className={`mb-set-color-chip${colorToken === token ? ' is-selected' : ''}`}
-                  style={{ ['--chip-color' as string]: SERIES_COLORS[slot] }}
-                  aria-label={SERIES_COLOR_LABELS[slot]}
-                  title={SERIES_COLOR_LABELS[slot]}
+                  style={{ ['--chip-color' as string]: PALETTE_COLORS[slot] }}
+                  aria-label={PALETTE_COLOR_LABELS[slot]}
+                  title={PALETTE_COLOR_LABELS[slot]}
                   aria-pressed={colorToken === token}
                   onClick={() => setColorToken(token)}
                 >

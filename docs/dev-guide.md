@@ -77,7 +77,7 @@ CSS 引用未定义变量**不报错**、浏览器静默回退：写 `var(--mb-*
 1. **静态 CSS 是唯一生产路径**：结构 token 由 `variables.css` 提供；颜色/阴影由 `theme-tokens.ts` 的 `cssVariablesResolver` 输出 `--mb-*`，随 Mantine colorScheme 在 `:root` 切换；`index.html` 首帧内联脚本先写 `data-mantine-color-scheme` 防闪烁。业务 CSS/TSX 手写色值即返工。
 2. **主题唯一来源是 Mantine**：`defaultColorScheme='auto'`，三档 light / dark / auto，存储键 `moneybrain-theme-mode`。不自建 Context、`data-theme` 或并行 token 表。
 3. **accent 双档**：`accent` 只用于文字 / 图标 / 链接 / focus 环；`accent-fill` 只用于填充面。亮色下所有 `accent-fill` 面统一 1px solid `#356B0C`，暗色 `transparent`——阴影不能替代描边。填充上文字一律 `on-accent-fill` `#0D1005`，禁止 Mantine 默认白字。
-4. **支出色是硬要求**：`expense` / `expense-display` 必须与 `+` / `−` 符号、右对齐金额列同时出现；支出禁用橙色或正红；≥24px 或 ≥18.66px 粗才允许切 `expense-display`。
+4. **支出色是硬要求**：`expense` 必须与 `+` / `−` 符号、右对齐金额列同时出现；支出禁用橙色或正红；不设 `expense-display`，大额金额与图表同样用 `expense`。
 5. **danger 只给破坏性动作**：删除 / 清空 / 覆盖 / 退出未保存，且必须「图标 + 动词文案 + 二次确认」（写「删除 12 笔」不写「确定」）。普通错误用 `text-primary` + ⚠。
 6. **Electron 窗口底色**：`apps/desktop/src/main.cjs` 的 `BrowserWindow` 用 `backgroundColor: '#F6F6F4'` 作首帧兜底（CSS 管不到原生窗口）；主题切换由 Mantine 在页面内处理，不往主进程写第二份主题状态。
 7. **投资页正负色 = 全局「正绿负红」**：盈利 `income`、亏损 `expense`，图例写「收入/支出」「盈利/亏损」，禁用「涨/跌」。
@@ -175,7 +175,7 @@ import { postingsOf, summarizeFlows } from '../../../../packages/domain/src/inde
 
 **基础 UI 组件单一实现（硬性）**：同一 UI 语义只允许一套 shared 实现，差异用 props（variant / size / tone / pressed 等）表达，禁止各 feature 复制基础样式或用 feature CSS 把 shared 组件覆盖成另一套设计。现有 shared 原语：`Button`（variant primary/secondary/ghost/danger/danger-solid/clear/toggle/link，size md/sm，pressed/armed，link 的 boxed/inline）、`IconButton`（size sm 32 / md 44）、`Badge`（tone income/expense/transfer/neutral/excluded）、`FieldLabel`（as label/span/legend）、`EmptyState`（icon/title/description/action/variant）、`Card`（variant surface/report/state）、`Segmented`（size xs/sm/lg、tone raised/accent/solid、fill/fillMobile/bordered；`Tabs` 是其 tablist 语义外观层，二者共用 segmented.css）、`Switch` / `Sheet` / `TxRow`。`Sheet` 是所有侧滑抽屉的唯一外壳（7 个 variant 只在 `Sheet.tsx` 配置一次），带滚动内容 + 吸底动作区的详情 / 下钻统一走 `variant="report"`，其外壳样式只在 `features/shared/sheet.css` 定义并全局加载；所有抽屉必须常驻渲染并用 `opened` prop 布尔受控，禁止条件挂载 + `opened` 恒 true（会丢进入 / 退出动画）。抽屉只用外壳自带的右上角 X 关闭；动作区只放真实操作（筛选「完成」、表单「保存」等），纯「关闭」按钮一律不传。共享外壳 class 统一用 `mb-shared-*`，其样式只在 `features/shared/*.css` 定义一次（typography.css / input.css / sheet.css 由 main.tsx 全局加载）。feature CSS 只允许写布局定位（如 order / width / overflow），不得重定义 shared 组件的 active / 边框 / 阴影 / 圆角。新增页面必须用这些原语，不得新建等价的 feature 按钮 / 徽标 / 空态 / 输入框。设置族抽屉（`variant="settings"`）的标题 + 关闭头部统一走 `SettingsSheetHead`（title / onClose / disabled），禁止各抽屉再手写 `mb-set-sheet-head` 骨架。不同业务语义可保留独立结构（报表专有块、流水批量条、donut vs 预算环、checkbox 勾选列、列表内 list-empty）。
 
-**token**：`--mb-<category>-<semantic>[-<scale>]`，类别限 `color` / `s`（间距）/ `fs`（字号）/ `radius` / `z` / `sh`（阴影）/ `chart` / `progress`，描述语义而非视觉值（禁 `--mb-red` / `--mb-16px`）。业务颜色一律走语义 token（`--mb-color-income` / `--mb-color-expense`），组件 CSS 禁写裸色值。z-index 全部走 `--mb-z-*`（含 TSX，`zIndex` prop 传 `var(--mb-z-*)`），禁裸数字。light / dark 两套色板 key 集合必须完全一致。
+**token**：`--mb-<category>-<semantic>[-<scale>]`，类别限 `color` / `s`（间距）/ `fs`（字号）/ `radius` / `z` / `sh`（阴影）/ `chart` / `progress`，描述语义而非视觉值（禁 `--mb-red` / `--mb-16px`）。业务颜色一律走语义 token（`--mb-color-income` / `--mb-color-expense`），组件 CSS 禁写裸色值。动态分类身份色统一用 `--mb-color-palette-1~16`，持久化与 API 标识同步用 `palette-N`；禁止新增旧 `series-N` 映射或双格式读取。z-index 全部走 `--mb-z-*`（含 TSX，`zIndex` prop 传 `var(--mb-z-*)`），禁裸数字。light / dark 两套色板 key 集合必须完全一致。
 
 **文件**：组件 `PascalCase.tsx`，普通 TS `kebab-case.ts`（沿用 §5），类型 / 接口 PascalCase，变量 / 函数 camelCase。
 

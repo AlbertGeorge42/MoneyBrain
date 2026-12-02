@@ -1206,7 +1206,7 @@ describe('四粒度窗口：day / week / month / year', () => {
       .query({ asOf: AS_OF, granularity: 'week' })
     const badGranularity = await request(app)
       .get('/api/analytics/asset-projection')
-      .query({ asOf: AS_OF, granularity: 'quarter', from: '2026-11-01', to: '2026-11-30' })
+      .query({ asOf: AS_OF, granularity: 'fortnight', from: '2026-11-01', to: '2026-11-30' })
     const invalidFrom = await request(app)
       .get('/api/analytics/asset-projection')
       .query({ asOf: AS_OF, granularity: 'day', from: '2026-11-31', to: '2026-12-01' })

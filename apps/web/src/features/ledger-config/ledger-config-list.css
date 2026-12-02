@@ -153,22 +153,22 @@
 .mb-set-icon.mb-tone-asset-cash { background: var(--mb-color-asset-cash-bg); color: var(--mb-color-asset-cash); }
 .mb-set-icon.mb-tone-asset-investment { background: var(--mb-color-asset-investment-bg); color: var(--mb-color-asset-investment); }
 .mb-set-icon.mb-tone-asset-other { background: var(--mb-color-asset-other-bg); color: var(--mb-color-asset-other); }
-.mb-set-icon.mb-tone-series-1 { background: color-mix(in srgb, var(--mb-chart-series-1) 14%, var(--mb-color-surface-raised)); color: var(--mb-chart-series-1); }
-.mb-set-icon.mb-tone-series-2 { background: color-mix(in srgb, var(--mb-chart-series-2) 14%, var(--mb-color-surface-raised)); color: var(--mb-chart-series-2); }
-.mb-set-icon.mb-tone-series-3 { background: color-mix(in srgb, var(--mb-chart-series-3) 14%, var(--mb-color-surface-raised)); color: var(--mb-chart-series-3); }
-.mb-set-icon.mb-tone-series-4 { background: color-mix(in srgb, var(--mb-chart-series-4) 14%, var(--mb-color-surface-raised)); color: var(--mb-chart-series-4); }
-.mb-set-icon.mb-tone-series-5 { background: color-mix(in srgb, var(--mb-chart-series-5) 14%, var(--mb-color-surface-raised)); color: var(--mb-chart-series-5); }
-.mb-set-icon.mb-tone-series-6 { background: color-mix(in srgb, var(--mb-chart-series-6) 14%, var(--mb-color-surface-raised)); color: var(--mb-chart-series-6); }
-.mb-set-icon.mb-tone-series-7 { background: color-mix(in srgb, var(--mb-chart-series-7) 14%, var(--mb-color-surface-raised)); color: var(--mb-chart-series-7); }
-.mb-set-icon.mb-tone-series-8 { background: color-mix(in srgb, var(--mb-chart-series-8) 14%, var(--mb-color-surface-raised)); color: var(--mb-chart-series-8); }
-.mb-set-icon.mb-tone-series-9 { background: color-mix(in srgb, var(--mb-chart-series-9) 14%, var(--mb-color-surface-raised)); color: var(--mb-chart-series-9); }
-.mb-set-icon.mb-tone-series-10 { background: color-mix(in srgb, var(--mb-chart-series-10) 14%, var(--mb-color-surface-raised)); color: var(--mb-chart-series-10); }
-.mb-set-icon.mb-tone-series-11 { background: color-mix(in srgb, var(--mb-chart-series-11) 14%, var(--mb-color-surface-raised)); color: var(--mb-chart-series-11); }
-.mb-set-icon.mb-tone-series-12 { background: color-mix(in srgb, var(--mb-chart-series-12) 14%, var(--mb-color-surface-raised)); color: var(--mb-chart-series-12); }
-.mb-set-icon.mb-tone-series-13 { background: color-mix(in srgb, var(--mb-chart-series-13) 14%, var(--mb-color-surface-raised)); color: var(--mb-chart-series-13); }
-.mb-set-icon.mb-tone-series-14 { background: color-mix(in srgb, var(--mb-chart-series-14) 14%, var(--mb-color-surface-raised)); color: var(--mb-chart-series-14); }
-.mb-set-icon.mb-tone-series-15 { background: color-mix(in srgb, var(--mb-chart-series-15) 14%, var(--mb-color-surface-raised)); color: var(--mb-chart-series-15); }
-.mb-set-icon.mb-tone-series-16 { background: color-mix(in srgb, var(--mb-chart-series-16) 14%, var(--mb-color-surface-raised)); color: var(--mb-chart-series-16); }
+.mb-set-icon.mb-tone-palette-1 { background: color-mix(in srgb, var(--mb-color-palette-1) 14%, var(--mb-color-surface-raised)); color: var(--mb-color-palette-1); }
+.mb-set-icon.mb-tone-palette-2 { background: color-mix(in srgb, var(--mb-color-palette-2) 14%, var(--mb-color-surface-raised)); color: var(--mb-color-palette-2); }
+.mb-set-icon.mb-tone-palette-3 { background: color-mix(in srgb, var(--mb-color-palette-3) 14%, var(--mb-color-surface-raised)); color: var(--mb-color-palette-3); }
+.mb-set-icon.mb-tone-palette-4 { background: color-mix(in srgb, var(--mb-color-palette-4) 14%, var(--mb-color-surface-raised)); color: var(--mb-color-palette-4); }
+.mb-set-icon.mb-tone-palette-5 { background: color-mix(in srgb, var(--mb-color-palette-5) 14%, var(--mb-color-surface-raised)); color: var(--mb-color-palette-5); }
+.mb-set-icon.mb-tone-palette-6 { background: color-mix(in srgb, var(--mb-color-palette-6) 14%, var(--mb-color-surface-raised)); color: var(--mb-color-palette-6); }
+.mb-set-icon.mb-tone-palette-7 { background: color-mix(in srgb, var(--mb-color-palette-7) 14%, var(--mb-color-surface-raised)); color: var(--mb-color-palette-7); }
+.mb-set-icon.mb-tone-palette-8 { background: color-mix(in srgb, var(--mb-color-palette-8) 14%, var(--mb-color-surface-raised)); color: var(--mb-color-palette-8); }
+.mb-set-icon.mb-tone-palette-9 { background: color-mix(in srgb, var(--mb-color-palette-9) 14%, var(--mb-color-surface-raised)); color: var(--mb-color-palette-9); }
+.mb-set-icon.mb-tone-palette-10 { background: color-mix(in srgb, var(--mb-color-palette-10) 14%, var(--mb-color-surface-raised)); color: var(--mb-color-palette-10); }
+.mb-set-icon.mb-tone-palette-11 { background: color-mix(in srgb, var(--mb-color-palette-11) 14%, var(--mb-color-surface-raised)); color: var(--mb-color-palette-11); }
+.mb-set-icon.mb-tone-palette-12 { background: color-mix(in srgb, var(--mb-color-palette-12) 14%, var(--mb-color-surface-raised)); color: var(--mb-color-palette-12); }
+.mb-set-icon.mb-tone-palette-13 { background: color-mix(in srgb, var(--mb-color-palette-13) 14%, var(--mb-color-surface-raised)); color: var(--mb-color-palette-13); }
+.mb-set-icon.mb-tone-palette-14 { background: color-mix(in srgb, var(--mb-color-palette-14) 14%, var(--mb-color-surface-raised)); color: var(--mb-color-palette-14); }
+.mb-set-icon.mb-tone-palette-15 { background: color-mix(in srgb, var(--mb-color-palette-15) 14%, var(--mb-color-surface-raised)); color: var(--mb-color-palette-15); }
+.mb-set-icon.mb-tone-palette-16 { background: color-mix(in srgb, var(--mb-color-palette-16) 14%, var(--mb-color-surface-raised)); color: var(--mb-color-palette-16); }
 
 .mb-set-name {
   flex: 1 1 auto;

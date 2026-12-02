@@ -197,16 +197,16 @@ describe('设置页账户 / 分类真实读写', () => {
   it('分类身份色 colorToken 受控：合法值落库、空值清空、非法值 400 且不落库', async () => {
     const created = await request(app)
       .post('/api/transaction-categories')
-      .send({ name: '颜色分类测试', type: 'expense', colorToken: 'series-16' })
+      .send({ name: '颜色分类测试', type: 'expense', colorToken: 'palette-16' })
     expect(created.status).toBe(201)
-    expect(created.body.data.colorToken).toBe('series-16')
+    expect(created.body.data.colorToken).toBe('palette-16')
     const categoryId = created.body.data.id
 
     const updated = await request(app)
       .put(`/api/transaction-categories/${categoryId}`)
-      .send({ colorToken: 'series-11' })
+      .send({ colorToken: 'palette-11' })
     expect(updated.status).toBe(200)
-    expect(updated.body.data.colorToken).toBe('series-11')
+    expect(updated.body.data.colorToken).toBe('palette-11')
 
     const cleared = await request(app)
       .put(`/api/transaction-categories/${categoryId}`)
@@ -227,18 +227,18 @@ describe('设置页账户 / 分类真实读写', () => {
   it('账户分类身份色 colorToken 受控：合法值落库、非法值 400 且不落库', async () => {
     const created = await request(app)
       .post('/api/account-categories')
-      .send({ name: '颜色账户分类测试', type: 'asset', colorToken: 'series-12' })
+      .send({ name: '颜色账户分类测试', type: 'asset', colorToken: 'palette-12' })
     expect(created.status).toBe(201)
-    expect(created.body.data.colorToken).toBe('series-12')
+    expect(created.body.data.colorToken).toBe('palette-12')
     const categoryId = created.body.data.id
 
     const invalid = await request(app)
       .put(`/api/account-categories/${categoryId}`)
-      .send({ colorToken: 'series-99' })
+      .send({ colorToken: 'palette-99' })
     expect(invalid.status).toBe(400)
 
     const persisted = await prisma.accountCategory.findUnique({ where: { id: categoryId } })
-    expect(persisted?.colorToken).toBe('series-12')
+    expect(persisted?.colorToken).toBe('palette-12')
   })
 
   it('账户分类图标 iconKey 受控：合法值落库、非法值 400 且不落库', async () => {

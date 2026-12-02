@@ -120,27 +120,27 @@ export function isCategoryIconKey(value: unknown): value is CategoryIconKey {
 }
 
 /**
- * 分类身份色的受控色板（16 色，与 --mb-chart-series-1..16 一一对应）。
+ * 分类身份色的受控色板（16 色，与 --mb-color-palette-1..16 一一对应）。
  * 存的是 token 标识而非 HEX，Light / Dark 各映射自己的实际色值。
  * null = 未指定：一级按 id 稳定分槽，二级继承一级。
  */
 export const CATEGORY_COLOR_TOKENS = [
-  'series-1',
-  'series-2',
-  'series-3',
-  'series-4',
-  'series-5',
-  'series-6',
-  'series-7',
-  'series-8',
-  'series-9',
-  'series-10',
-  'series-11',
-  'series-12',
-  'series-13',
-  'series-14',
-  'series-15',
-  'series-16',
+  'palette-1',
+  'palette-2',
+  'palette-3',
+  'palette-4',
+  'palette-5',
+  'palette-6',
+  'palette-7',
+  'palette-8',
+  'palette-9',
+  'palette-10',
+  'palette-11',
+  'palette-12',
+  'palette-13',
+  'palette-14',
+  'palette-15',
+  'palette-16',
 ] as const
 
 export type CategoryColorToken = (typeof CATEGORY_COLOR_TOKENS)[number]
@@ -149,8 +149,8 @@ export function isCategoryColorToken(value: unknown): value is CategoryColorToke
   return typeof value === 'string' && (CATEGORY_COLOR_TOKENS as readonly string[]).includes(value)
 }
 
-/** 'series-N' → 0-based 槽位；非受控值返回 null。 */
+/** 'palette-N' → 0-based 槽位；非受控值返回 null。 */
 export function categoryColorSlotOfToken(value: unknown): number | null {
   if (!isCategoryColorToken(value)) return null
-  return Number(value.slice('series-'.length)) - 1
+  return Number(value.slice('palette-'.length)) - 1
 }

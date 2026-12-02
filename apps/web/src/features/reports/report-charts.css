@@ -38,7 +38,7 @@ progress.mb-rp-flow-progress--in::-webkit-progress-value {
 
 progress.mb-rp-progress--expense::-webkit-progress-value,
 progress.mb-rp-flow-progress--out::-webkit-progress-value {
-  background: var(--mb-color-expense-display);
+  background: var(--mb-color-expense);
 }
 
 progress.mb-rp-progress--income::-moz-progress-bar,
@@ -48,7 +48,7 @@ progress.mb-rp-flow-progress--in::-moz-progress-bar {
 
 progress.mb-rp-progress--expense::-moz-progress-bar,
 progress.mb-rp-flow-progress--out::-moz-progress-bar {
-  background: var(--mb-color-expense-display);
+  background: var(--mb-color-expense);
 }
 
 /* ===== 图表 ===== */
@@ -118,7 +118,7 @@ progress.mb-rp-flow-progress--out::-moz-progress-bar {
 }
 
 .mb-rp-chart-area--liabilities {
-  fill: color-mix(in srgb, var(--mb-color-expense-display) 12%, transparent);
+  fill: color-mix(in srgb, var(--mb-color-expense) 12%, transparent);
 }
 
 .mb-rp-chart-area--net {
@@ -138,7 +138,7 @@ progress.mb-rp-flow-progress--out::-moz-progress-bar {
 }
 
 .mb-rp-chart-line--liabilities {
-  stroke: var(--mb-color-expense-display);
+  stroke: var(--mb-color-expense);
 }
 
 .mb-rp-chart-line--net {
@@ -156,7 +156,7 @@ progress.mb-rp-flow-progress--out::-moz-progress-bar {
 }
 
 .mb-rp-chart-dot--liabilities {
-  fill: var(--mb-color-expense-display);
+  fill: var(--mb-color-expense);
 }
 
 .mb-rp-chart-dot--net {
@@ -172,26 +172,26 @@ progress.mb-rp-flow-progress--out::-moz-progress-bar {
 }
 
 .mb-rp-chart-tooltip rect {
-  fill: var(--mb-color-chart-tooltip-bg);
+  fill: var(--mb-color-float-bg);
   stroke: var(--mb-color-border);
   stroke-width: 1;
 }
 
 /* 提示文字必须比通用 `.mb-rp-chart-svg text` 更具体，否则会被坐标轴的深色 fill 覆盖成黑字。 */
 .mb-rp-chart-svg .mb-rp-chart-tooltip-label {
-  fill: var(--mb-color-chart-tooltip-ink);
+  fill: var(--mb-color-float-ink);
   opacity: 0.7;
 }
 
 .mb-rp-chart-svg .mb-rp-chart-tooltip-value {
-  fill: var(--mb-color-chart-tooltip-ink);
+  fill: var(--mb-color-float-ink);
   font-family: var(--mb-font-display);
   font-size: var(--mb-fs-1);
   font-weight: 600;
 }
 
 .mb-rp-chart-svg .mb-rp-chart-tooltip-row {
-  fill: var(--mb-color-chart-tooltip-ink);
+  fill: var(--mb-color-float-ink);
   font-family: var(--mb-font-num);
   font-size: var(--mb-fs-0);
 }
@@ -203,7 +203,7 @@ progress.mb-rp-flow-progress--out::-moz-progress-bar {
 
 .mb-rp-chart-svg .mb-rp-chart-tooltip-row--liabilities,
 .mb-rp-chart-svg .mb-rp-chart-tooltip-row--expense {
-  fill: var(--mb-color-expense-display);
+  fill: var(--mb-color-expense);
 }
 
 .mb-rp-chart-svg .mb-rp-chart-tooltip-row--net {
@@ -215,7 +215,7 @@ progress.mb-rp-flow-progress--out::-moz-progress-bar {
 }
 
 .mb-rp-bar--expense {
-  fill: var(--mb-color-expense-display);
+  fill: var(--mb-color-expense);
 }
 
 .mb-rp-chart-axis {
@@ -248,7 +248,7 @@ progress.mb-rp-flow-progress--out::-moz-progress-bar {
 }
 
 .mb-rp-legend-dot--expense {
-  background: var(--mb-color-expense-display);
+  background: var(--mb-color-expense);
 }
 
 .mb-rp-legend-dot--assets {
@@ -256,7 +256,7 @@ progress.mb-rp-flow-progress--out::-moz-progress-bar {
 }
 
 .mb-rp-legend-dot--liabilities {
-  background: var(--mb-color-expense-display);
+  background: var(--mb-color-expense);
 }
 
 .mb-rp-legend-dot--net {

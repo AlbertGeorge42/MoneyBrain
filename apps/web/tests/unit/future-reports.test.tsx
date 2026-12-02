@@ -846,15 +846,30 @@ describe('查询参数只使用派生日期范围', () => {
   it('tooltip 文字色规则比通用 SVG text 更具体，避免被坐标轴色覆盖成黑字', () => {
     const css = readFileSync(resolve(WEB_ROOT, 'src/features/reports/report-charts.css'), 'utf8')
     expect(css).toMatch(
-      /\.mb-rp-chart-svg \.mb-rp-chart-tooltip-label\s*\{[^}]*fill:\s*var\(--mb-color-chart-tooltip-ink\)/,
+      /\.mb-rp-chart-svg \.mb-rp-chart-tooltip-label\s*\{[^}]*fill:\s*var\(--mb-color-float-ink\)/,
     )
     expect(css).toMatch(
-      /\.mb-rp-chart-svg \.mb-rp-chart-tooltip-row\s*\{[^}]*fill:\s*var\(--mb-color-chart-tooltip-ink\)/,
+      /\.mb-rp-chart-svg \.mb-rp-chart-tooltip-row\s*\{[^}]*fill:\s*var\(--mb-color-float-ink\)/,
     )
     const tokens = readFileSync(resolve(WEB_ROOT, 'src/styles/theme/theme-tokens.ts'), 'utf8')
-    expect(tokens.match(/'--mb-color-chart-tooltip-bg': 'var\(--mb-color-surface-raised\)'/g)).toHaveLength(2)
-    expect(tokens.match(/'--mb-color-chart-tooltip-ink': 'var\(--mb-color-text-primary\)'/g)).toHaveLength(2)
-    expect(css).toMatch(/\.mb-rp-chart-area--liabilities\s*\{[^}]*var\(--mb-color-expense-display\)/)
+    expect(tokens.match(/'--mb-color-float-bg': 'var\(--mb-color-surface-raised\)'/g)).toHaveLength(2)
+    expect(tokens.match(/'--mb-color-float-ink': 'var\(--mb-color-text-primary\)'/g)).toHaveLength(2)
+    expect(css).toMatch(/\.mb-rp-chart-area--liabilities\s*\{[^}]*var\(--mb-color-expense\)/)
+  })
+
+  it('通用浮层 token 由 tooltip / shared tooltip / toast 共用，旧 chart-tooltip 名零残留', () => {
+    const files = [
+      'src/features/reports/report-charts.css',
+      'src/features/overview/overview.css',
+      'src/features/shared/toast.css',
+    ]
+    for (const rel of files) {
+      const text = readFileSync(resolve(WEB_ROOT, rel), 'utf8')
+      expect(text).toMatch(/var\(--mb-color-float-(bg|ink)\)/)
+      expect(text).not.toContain('--mb-color-chart-tooltip-')
+    }
+    const tokens = readFileSync(resolve(WEB_ROOT, 'src/styles/theme/theme-tokens.ts'), 'utf8')
+    expect(tokens).not.toContain('--mb-color-chart-tooltip-')
   })
 
   it('图表专用序列请求只用派生窗口，不进入主报告缓存键', () => {

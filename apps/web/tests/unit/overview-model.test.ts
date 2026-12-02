@@ -324,13 +324,13 @@ describe('颜色角色语义', () => {
     // 二级 food_lunch 与一级 food 同色（按根 id 分槽）。
     expect(categoryToneOf(base, 'food_lunch')).toBe(categoryToneOf(base, 'food'))
     // 同一根 id 在稳定分槽里得到同一槽位，与传入顺序无关。
-    expect(categoryToneOf(base, 'food')).toMatch(/^series-\d+$/)
+    expect(categoryToneOf(base, 'food')).toMatch(/^palette-\d+$/)
   })
 
   it('账户身份色：账户跟随所属分组，与分组 tone 一致', () => {
     const base = createTestLedger()
     expect(accountToneOf(base, 'cmb')).toBe(accountGroupToneOf(base, 'grp-cash'))
-    expect(accountGroupToneOf(base, 'grp-cash')).toMatch(/^series-\d+$/)
+    expect(accountGroupToneOf(base, 'grp-cash')).toMatch(/^palette-\d+$/)
   })
 })
 
@@ -340,12 +340,12 @@ describe('分类自定义颜色', () => {
     const auto = categoryToneOf(base, 'food')
     const explicit: typeof base = {
       ...base,
-      categories: base.categories.map((c) => (c.id === 'food' ? { ...c, colorToken: 'series-3' } : c)),
+      categories: base.categories.map((c) => (c.id === 'food' ? { ...c, colorToken: 'palette-3' } : c)),
     }
-    expect(categoryToneOf(explicit, 'food')).toBe('series-3')
+    expect(categoryToneOf(explicit, 'food')).toBe('palette-3')
     expect(categoryToneOf(explicit, 'food')).not.toBe(auto)
     // 二级继承一级的显式色。
-    expect(categoryToneOf(explicit, 'food_lunch')).toBe('series-3')
+    expect(categoryToneOf(explicit, 'food_lunch')).toBe('palette-3')
   })
 
   it('二级独立 colorToken 不随一级改变', () => {
@@ -353,20 +353,20 @@ describe('分类自定义颜色', () => {
     const withChild: typeof base = {
       ...base,
       categories: base.categories.map((c) =>
-        c.id === 'food_lunch' ? { ...c, colorToken: 'series-11' } : c,
+        c.id === 'food_lunch' ? { ...c, colorToken: 'palette-11' } : c,
       ),
     }
-    expect(categoryToneOf(withChild, 'food_lunch')).toBe('series-11')
+    expect(categoryToneOf(withChild, 'food_lunch')).toBe('palette-11')
 
-    // 一级后来改色，二级独立色保持 series-11。
+    // 一级后来改色，二级独立色保持 palette-11。
     const changedParent: typeof withChild = {
       ...withChild,
       categories: withChild.categories.map((c) =>
-        c.id === 'food' ? { ...c, colorToken: 'series-5' } : c,
+        c.id === 'food' ? { ...c, colorToken: 'palette-5' } : c,
       ),
     }
-    expect(categoryToneOf(changedParent, 'food')).toBe('series-5')
-    expect(categoryToneOf(changedParent, 'food_lunch')).toBe('series-11')
+    expect(categoryToneOf(changedParent, 'food')).toBe('palette-5')
+    expect(categoryToneOf(changedParent, 'food_lunch')).toBe('palette-11')
   })
 
   it('账户分类显式色覆盖分槽，账户跟随分组', () => {
@@ -374,22 +374,22 @@ describe('分类自定义颜色', () => {
     const explicit: typeof base = {
       ...base,
       accountCategories: (base.accountCategories ?? []).map((c) =>
-        c.id === 'grp-cash' ? { ...c, colorToken: 'series-12' } : c,
+        c.id === 'grp-cash' ? { ...c, colorToken: 'palette-12' } : c,
       ),
     }
-    expect(accountGroupToneOf(explicit, 'grp-cash')).toBe('series-12')
-    expect(accountToneOf(explicit, 'cmb')).toBe('series-12')
+    expect(accountGroupToneOf(explicit, 'grp-cash')).toBe('palette-12')
+    expect(accountToneOf(explicit, 'cmb')).toBe('palette-12')
   })
 
   it('显式色占槽：自动分类避让，同一张图内不撞色', () => {
     const base = createTestLedger()
     const explicit: typeof base = {
       ...base,
-      categories: base.categories.map((c) => (c.id === 'food' ? { ...c, colorToken: 'series-3' } : c)),
+      categories: base.categories.map((c) => (c.id === 'food' ? { ...c, colorToken: 'palette-3' } : c)),
     }
     const slots = categoryColorSlots(explicit)
     const assigned = [...slots.values()]
-    expect(assigned.filter((slot) => slot === 2).length).toBe(1) // 仅 food 占 series-3
+    expect(assigned.filter((slot) => slot === 2).length).toBe(1) // 仅 food 占 palette-3
     expect(new Set(assigned).size).toBe(assigned.length) // 无重复
   })
 })

@@ -8,7 +8,7 @@
 
 .mb-rp-metric-value--expense,
 .mb-rp-drill-amount--expense {
-  color: var(--mb-color-expense-display);
+  color: var(--mb-color-expense);
 }
 
 .mb-rp-metric-value--transfer {

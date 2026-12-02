@@ -1,58 +1,48 @@
 /**
- * 图表、分类身份与账户圆点的稳定取色。
+ * 分类身份色与账户圆点的稳定取色。
  *
  * 颜色只由实体身份决定：身份键做 FNV-1a 哈希取首选槽位，再在同一张图内
  * 按身份字典序做一次线性探查消解碰撞。金额排名与数组下标不参与取色，
  * 因此同一实体在排序变化、跨页面时保持同一颜色。
  *
- * 色板都来自 theme-tokens.ts 的既有 token，不在组件里写死色值：
- * - SERIES_COLORS：类别身份色（图表填充 + 设置页图标 + 图例），10 槽 chart-series；
- * - CATEGORY_COLORS：账户圆点，6 槽 cat。
+ * 色板来自 theme-tokens.ts 的 16 色 palette token，不在组件里写死色值：
+ * - PALETTE_COLORS：分类身份色（设置页图标 / 列表 / 图表填充 / Legend / 账户圆点）。
  *
  * 统一口径：收支 / 资产负债分类的身份色 = 该分类根 id 经 stableSlotMap 分到的
- * chart-series 槽。设置页、图表、图例都按这一口径取同一个 token；不用图标 key
+ * palette 槽。设置页、图表、图例都按这一口径取同一个 token；不用图标 key
  * 决定颜色（换图标不应换色），也不按 name 取色（改名不应换色）。
  */
 
-export const SERIES_COLORS = [
-  'var(--mb-chart-series-1)',
-  'var(--mb-chart-series-2)',
-  'var(--mb-chart-series-3)',
-  'var(--mb-chart-series-4)',
-  'var(--mb-chart-series-5)',
-  'var(--mb-chart-series-6)',
-  'var(--mb-chart-series-7)',
-  'var(--mb-chart-series-8)',
-  'var(--mb-chart-series-9)',
-  'var(--mb-chart-series-10)',
-  'var(--mb-chart-series-11)',
-  'var(--mb-chart-series-12)',
-  'var(--mb-chart-series-13)',
-  'var(--mb-chart-series-14)',
-  'var(--mb-chart-series-15)',
-  'var(--mb-chart-series-16)',
+export const PALETTE_COLORS = [
+  'var(--mb-color-palette-1)',
+  'var(--mb-color-palette-2)',
+  'var(--mb-color-palette-3)',
+  'var(--mb-color-palette-4)',
+  'var(--mb-color-palette-5)',
+  'var(--mb-color-palette-6)',
+  'var(--mb-color-palette-7)',
+  'var(--mb-color-palette-8)',
+  'var(--mb-color-palette-9)',
+  'var(--mb-color-palette-10)',
+  'var(--mb-color-palette-11)',
+  'var(--mb-color-palette-12)',
+  'var(--mb-color-palette-13)',
+  'var(--mb-color-palette-14)',
+  'var(--mb-color-palette-15)',
+  'var(--mb-color-palette-16)',
 ] as const
 
 /** 图表取色输入：纯 id 全集（自动 hash 分槽）或已解析槽位表（含用户显式色）。 */
 export type CategoryColorUniverse = readonly string[] | ReadonlyMap<string, number>
 
-/** 色板可读名：按色相从红到紫红排列，与 series-1..16 一一对应；只用于 tooltip。 */
-export const SERIES_COLOR_LABELS = [
+/** 色板可读名：按色相从红到紫红排列，与 palette-1..16 一一对应；只用于 tooltip。 */
+export const PALETTE_COLOR_LABELS = [
   '红', '朱红', '橙', '琥珀', '黄绿', '绿', '青绿', '青',
   '青蓝', '天蓝', '蓝', '靛蓝', '紫', '紫红', '灰', '石墨灰',
 ] as const
 
-/** 「其余 N 类」专用中性槽（series-16 石墨灰）；被占用时 DonutChart 会另找空槽。 */
+/** 「其余 N 类」专用中性槽（palette-16 石墨灰）；被占用时 DonutChart 会另找空槽。 */
 export const REST_SLOT = 15
-
-export const CATEGORY_COLORS = [
-  'var(--mb-color-cat-1)',
-  'var(--mb-color-cat-2)',
-  'var(--mb-color-cat-3)',
-  'var(--mb-color-cat-4)',
-  'var(--mb-color-cat-5)',
-  'var(--mb-color-cat-6)',
-] as const
 
 /** FNV-1a 32 位；只用于稳定分槽，不追求密码学强度。 */
 function hashOf(key: string): number {
@@ -115,31 +105,20 @@ export function stableColorMap(
   return new Map([...slots].map(([key, slot]) => [key, palette[slot]]))
 }
 
-/** 类别身份色：id → chart-series 槽位 → tone class 后缀 / token。
- *
- * 收支分类、账户分类都用「根分类 id」作身份串，设置页图标、图表、图例三处
- * 都调用本函数，保证同一类别跨页面同色。二级分类传根 id（继承一级）。
- * 全集一次传入才能消解碰撞，故给出 wholeIds；单个 id 的查询走 memo 表。
- */
-export function categoryColorSlot(rootId: string, allRootIds: readonly string[]): number {
-  const slot = stableSlotMap(allRootIds, SERIES_COLORS.length).get(rootId)
-  return slot ?? 0
-}
-
 /**
- * 类别身份色解析：显式 token 优先占槽，未指定的 id 按稳定 hash 分槽并避让已占槽。
+ * palette 身份色解析：显式 token 优先占槽，未指定的 id 按稳定 hash 分槽并避让已占槽。
  *
  * - explicitSlots：id → 用户选择的槽位（0-based）；只传有显式选择的 id。
  * - 自动 id 的基准槽仍由 stableSlotMap 给出（排序 / 金额不参与），
  *   若撞上显式槽则按身份优先级向后探查，保证同图不撞色；
  *   显式色之间允许重复（用户主动选择，系统不擅自改）。
  */
-export function resolveCategorySlots(
+export function resolvePaletteSlots(
   identities: readonly string[],
   explicitSlots: ReadonlyMap<string, number>,
 ): Map<string, number> {
   const keys = [...new Set(identities.filter((key) => key.length > 0))]
-  const baseline = stableSlotMap(keys, SERIES_COLORS.length)
+  const baseline = stableSlotMap(keys, PALETTE_COLORS.length)
   const occupied = new Set([...explicitSlots.values()])
   const result = new Map<string, number>(explicitSlots)
 
@@ -159,8 +138,8 @@ export function resolveCategorySlots(
   for (const key of autoKeys) {
     const preferred = baseline.get(key) ?? 0
     let assigned = preferred
-    for (let step = 0; step < SERIES_COLORS.length; step += 1) {
-      const candidate = (preferred + step) % SERIES_COLORS.length
+    for (let step = 0; step < PALETTE_COLORS.length; step += 1) {
+      const candidate = (preferred + step) % PALETTE_COLORS.length
       if (!occupied.has(candidate)) {
         assigned = candidate
         break
@@ -172,12 +151,12 @@ export function resolveCategorySlots(
   return result
 }
 
-/** 类别身份色对应的图标 tone class 后缀（series-1..series-16）。 */
+/** 类别身份色对应的图标 tone class 后缀（palette-1..palette-16）。 */
 export function categoryTone(slot: number): string {
-  return `series-${slot + 1}`
+  return `palette-${slot + 1}`
 }
 
 /** 类别身份色的 CSS token 值。 */
 export function categoryColorToken(slot: number): string {
-  return SERIES_COLORS[slot] ?? SERIES_COLORS[0]
+  return PALETTE_COLORS[slot] ?? PALETTE_COLORS[0]
 }

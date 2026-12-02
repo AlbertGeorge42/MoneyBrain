@@ -31,17 +31,17 @@
   border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-hero-line);
   border-radius: var(--mb-radius-pill);
   background: var(--mb-color-income-bg);
-  color: var(--mb-color-hero-pos);
+  color: var(--mb-color-income);
   font-size: var(--mb-fs-0);
 }
 
 .mb-ov-change--neg {
-  color: var(--mb-color-hero-neg);
+  color: var(--mb-color-expense);
   background: var(--mb-color-expense-bg);
 }
 
 .mb-ov-change--pos {
-  color: var(--mb-color-hero-pos);
+  color: var(--mb-color-income);
 }
 
 .mb-ov-worth {
@@ -95,13 +95,13 @@
 .mb-ov-cell-value--pos,
 .mb-ov-hero-delta--pos,
 .mb-ov-inline strong.is-pos {
-  color: var(--mb-color-hero-pos);
+  color: var(--mb-color-income);
 }
 
 .mb-ov-cell-value--neg,
 .mb-ov-hero-delta--neg,
 .mb-ov-inline strong.is-neg {
-  color: var(--mb-color-hero-neg);
+  color: var(--mb-color-expense);
 }
 
 .mb-ov-hero-delta {
@@ -300,32 +300,71 @@
 }
 
 
-/* 账户分类圆点：仅总览账户入口使用；分类图标本体见 shared/chart.css。 */
+/* 账户分类圆点：与设置页 / 报表共用 palette 身份色；分类图标本体见 shared/chart.css。 */
 
-.mb-ov-dot.mb-tone-cat-1 {
-  background: var(--mb-color-cat-1);
+.mb-ov-dot.mb-tone-palette-1 {
+  background: var(--mb-color-palette-1);
 }
 
-.mb-ov-dot.mb-tone-cat-2 {
-  background: var(--mb-color-cat-2);
+.mb-ov-dot.mb-tone-palette-2 {
+  background: var(--mb-color-palette-2);
 }
 
-.mb-ov-dot.mb-tone-cat-3 {
-  background: var(--mb-color-cat-3);
+.mb-ov-dot.mb-tone-palette-3 {
+  background: var(--mb-color-palette-3);
 }
 
-.mb-ov-dot.mb-tone-cat-4 {
-  background: var(--mb-color-cat-4);
+.mb-ov-dot.mb-tone-palette-4 {
+  background: var(--mb-color-palette-4);
 }
 
-.mb-ov-dot.mb-tone-cat-5 {
-  background: var(--mb-color-cat-5);
+.mb-ov-dot.mb-tone-palette-5 {
+  background: var(--mb-color-palette-5);
 }
 
-.mb-ov-dot.mb-tone-cat-6 {
-  background: var(--mb-color-cat-6);
+.mb-ov-dot.mb-tone-palette-6 {
+  background: var(--mb-color-palette-6);
 }
 
+.mb-ov-dot.mb-tone-palette-7 {
+  background: var(--mb-color-palette-7);
+}
+
+.mb-ov-dot.mb-tone-palette-8 {
+  background: var(--mb-color-palette-8);
+}
+
+.mb-ov-dot.mb-tone-palette-9 {
+  background: var(--mb-color-palette-9);
+}
+
+.mb-ov-dot.mb-tone-palette-10 {
+  background: var(--mb-color-palette-10);
+}
+
+.mb-ov-dot.mb-tone-palette-11 {
+  background: var(--mb-color-palette-11);
+}
+
+.mb-ov-dot.mb-tone-palette-12 {
+  background: var(--mb-color-palette-12);
+}
+
+.mb-ov-dot.mb-tone-palette-13 {
+  background: var(--mb-color-palette-13);
+}
+
+.mb-ov-dot.mb-tone-palette-14 {
+  background: var(--mb-color-palette-14);
+}
+
+.mb-ov-dot.mb-tone-palette-15 {
+  background: var(--mb-color-palette-15);
+}
+
+.mb-ov-dot.mb-tone-palette-16 {
+  background: var(--mb-color-palette-16);
+}
 /* ===== 走势图 ===== */
 
 .mb-ov-trend-card .mb-ov-trend-delta {
@@ -405,18 +444,18 @@
 }
 
 .mb-shared-tooltip rect {
-  fill: var(--mb-color-chart-tooltip-bg);
+  fill: var(--mb-color-float-bg);
 }
 
 .mb-shared-tooltip-label {
-  fill: var(--mb-color-chart-tooltip-ink);
+  fill: var(--mb-color-float-ink);
   font-family: var(--mb-font-ui);
   font-size: var(--mb-fs-0);
   opacity: 0.68;
 }
 
 .mb-shared-tooltip-value {
-  fill: var(--mb-color-chart-tooltip-ink);
+  fill: var(--mb-color-float-ink);
   font-family: var(--mb-font-num);
   font-size: var(--mb-fs-1);
   font-weight: 600;

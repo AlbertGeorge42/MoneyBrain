@@ -40,7 +40,7 @@
 }
 
 .mb-rp-compare-title--expense {
-  color: var(--mb-color-expense-display);
+  color: var(--mb-color-expense);
 }
 
 /* 资产沿用主色，负债沿用支出色。 */
@@ -49,7 +49,7 @@
 }
 
 .mb-rp-compare-title--liability {
-  color: var(--mb-color-expense-display);
+  color: var(--mb-color-expense);
 }
 
 /* 两侧各自标尺：只标本侧满格金额，不比较两侧柱长。 */

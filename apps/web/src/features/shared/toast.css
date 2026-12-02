@@ -26,8 +26,8 @@
   gap: var(--mb-s-3);
   padding: var(--mb-s-2) var(--mb-s-4);
   border-radius: var(--mb-radius-pill);
-  background: var(--mb-color-chart-tooltip-bg);
-  color: var(--mb-color-chart-tooltip-ink);
+  background: var(--mb-color-float-bg);
+  color: var(--mb-color-float-ink);
   font-size: var(--mb-fs-1);
   box-shadow: var(--mb-sh-2);
   white-space: nowrap;

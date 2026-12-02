@@ -147,14 +147,13 @@ const LIGHT_COLOR_VARS: MbColorVars = {
   '--mb-color-accent-fill-hover': '#93d12a',
   '--mb-color-accent-fill-pressed': '#84be1f',
   '--mb-color-accent-soft': '#e4f0d7',
-  '--mb-color-focus': '#356b0c',
+  '--mb-color-focus': 'var(--mb-color-accent)',
   '--mb-color-skeleton': '#e7e8e3',
 
   /* ===== 财务语义色 ===== */
   '--mb-color-income': '#1b7a48',
   '--mb-color-income-bg': '#e7f3eb',
   '--mb-color-expense': '#a64d56',
-  '--mb-color-expense-display': '#b65b62',
   '--mb-color-expense-bg': '#f9e7e3',
   '--mb-color-transfer': '#1d6d8e',
   '--mb-color-transfer-bg': '#e5f0f4',
@@ -182,47 +181,43 @@ const LIGHT_COLOR_VARS: MbColorVars = {
   '--mb-fill-width': '0%',
   '--mb-over-min': 'calc(76.9231% + 8px)',
 
-  /* ===== 分类图标 / 图表序列（设计资产） ===== */
-  '--mb-color-cat-1': '#3f7d0f',
-  '--mb-color-cat-2': '#0f7d6a',
-  '--mb-color-cat-3': '#1b6fa8',
-  '--mb-color-cat-4': '#6d4fd6',
-  '--mb-color-cat-5': '#c25383',
-  '--mb-color-cat-6': '#b07a0b',
-  /* 图表序列色只用于图表填充（环形 / 堆叠条 / 桑基），不用于分类图标；
+  /* ===== 分类身份色（设计资产） ===== */
+  /* 分类身份色用于分类图标、列表、图表填充与 Legend（环形 / 堆叠条 / 桑基），不用于分类图标；
      前 7 槽按色盲 ΔE 排序后保持不动，8–10 槽补齐红 / 绿 / 棕；
      构成图仍按 6 具名 +「其余」合并，总览等展示全部分类时同图最多 10 色不重复。 */
-  '--mb-chart-series-1': '#C44545',
-  '--mb-chart-series-2': '#C85A32',
-  '--mb-chart-series-3': '#C87524',
-  '--mb-chart-series-4': '#A98216',
-  '--mb-chart-series-5': '#718F22',
-  '--mb-chart-series-6': '#39834A',
-  '--mb-chart-series-7': '#25866B',
-  '--mb-chart-series-8': '#147F83',
-  '--mb-chart-series-9': '#12728d',
-  '--mb-chart-series-10': '#367FAF',
+  '--mb-color-palette-1': '#C44545',
+  '--mb-color-palette-2': '#C85A32',
+  '--mb-color-palette-3': '#C87524',
+  '--mb-color-palette-4': '#A98216',
+  '--mb-color-palette-5': '#718F22',
+  '--mb-color-palette-6': '#39834A',
+  '--mb-color-palette-7': '#25866B',
+  '--mb-color-palette-8': '#147F83',
+  '--mb-color-palette-9': '#12728d',
+  '--mb-color-palette-10': '#367FAF',
   /* 11–16 槽：黄绿 / 青 / 紫 / 金棕 / 珊瑚红 / 青绿，色相与前 10 槽错开；
      经 CIEDE2000 全矩阵校验，任意两槽最小 ΔE00 ≥ 11、浅色对白卡 ≥ 2.6；
      作为分类身份色可持久化到 colorToken，浅深两套保持同一色相语义。 */
-  '--mb-chart-series-11': '#315FA8',
-  '--mb-chart-series-12': '#474591',
-  '--mb-chart-series-13': '#7049B2',
-  '--mb-chart-series-14': '#a153b8',
-  '--mb-chart-series-15': '#858B91',
-  '--mb-chart-series-16': '#59636D',
+  '--mb-color-palette-11': '#315FA8',
+  '--mb-color-palette-12': '#474591',
+  '--mb-color-palette-13': '#7049B2',
+  '--mb-color-palette-14': '#a153b8',
+  '--mb-color-palette-15': '#858B91',
+  '--mb-color-palette-16': '#59636D',
   /* 二级环（子分类）在父色相上做明度阶梯：浅色只向深调，整段区间不含 100%，
      任何子级都不等于父色（父色只作锚点），相邻子级跨 7 槽实测 ΔE00 ≥ 3.0、对白卡 ≥ 3.8。 */
   '--mb-chart-sub-from': '90%',
   '--mb-chart-sub-to': '40%',
   '--mb-chart-sub-tint': '#14161a',
-  '--mb-color-chart-axis': '#63686e',
+  '--mb-color-chart-axis': 'var(--mb-color-text-tertiary)',
   '--mb-color-chart-grid': '#e3e5e0',
-  /* tooltip 跟随主题：浅色用白底深字，暗色用深底浅字；不在两套主题里写死深色。 */
-  '--mb-color-chart-tooltip-bg': 'var(--mb-color-surface-raised)',
-  '--mb-color-chart-tooltip-ink': 'var(--mb-color-text-primary)',
-  '--mb-color-chart-annot-pos': '#1b7a48',
-  '--mb-color-chart-annot-neg': '#a64d56',
+  '--mb-color-chart-annot-pos': 'var(--mb-color-income)',
+  '--mb-color-chart-annot-neg': 'var(--mb-color-expense)',
+
+  /* 通用浮层前景/背景：图表 tooltip、shared tooltip 与 toast 共用；
+     跟随主题，始终取 raised 面与 primary 文字，不在两套主题里写死深色。 */
+  '--mb-color-float-bg': 'var(--mb-color-surface-raised)',
+  '--mb-color-float-ink': 'var(--mb-color-text-primary)',
 
   /* 现金流活动分类色：分类语义，不表达收入 / 支出、盈利 / 亏损或正负方向，不给金额着色。
      提明度 + 提彩度，与高明度的品牌黄绿同一调性；operating 走黄绿邻色（与主题深浅呼应、
@@ -235,7 +230,7 @@ const LIGHT_COLOR_VARS: MbColorVars = {
   '--mb-color-activity-financing-bg': '#f8f0ff',
 
   /* 现金流设置里的资产标记固定分组：现金红、投资蓝、其他灰。
-     属固定业务语义，不参与用户可自定义的 chart-series 分类身份色。 */
+     属固定业务语义，不参与用户可自定义的 palette 分类身份色。 */
   '--mb-color-asset-cash': '#C44545',
   '--mb-color-asset-cash-bg': '#f9eaea',
   '--mb-color-asset-investment': '#315FA8',
@@ -244,13 +239,11 @@ const LIGHT_COLOR_VARS: MbColorVars = {
   '--mb-color-asset-other-bg': '#eff0f1',
 
   /* 主卡随主题切换层级：浅色 = surface-raised 卡片（不常驻深底），靠尺寸与排版做焦点。
-     涨跌色直接取文字档语义色，保证 12px chip 在白底 ≥ 4.5:1。 */
+     涨跌 chip 直接用 income / expense 文字档语义色，保证 12px 在白底 ≥ 4.5:1。 */
   '--mb-color-hero-bg': 'var(--mb-color-surface-raised)',
   '--mb-color-hero-ink': 'var(--mb-color-text-primary)',
   '--mb-color-hero-muted': 'var(--mb-color-text-secondary)',
   '--mb-color-hero-line': 'var(--mb-color-border)',
-  '--mb-color-hero-pos': 'var(--mb-color-income)',
-  '--mb-color-hero-neg': 'var(--mb-color-expense)',
 
   /* ===== 阴影 ===== */
   '--mb-sh-1': '0 1px 2px rgba(20, 22, 26, 0.05), 0 8px 24px rgba(20, 22, 26, 0.06)',
@@ -279,14 +272,13 @@ const DARK_COLOR_VARS: MbColorVars = {
   '--mb-color-accent-fill-hover': '#b0e352',
   '--mb-color-accent-fill-pressed': '#93d12a',
   '--mb-color-accent-soft': '#1c2611',
-  '--mb-color-focus': '#a3e635',
+  '--mb-color-focus': 'var(--mb-color-accent)',
   '--mb-color-skeleton': '#1a1e20',
 
   /* ===== 财务语义色 ===== */
   '--mb-color-income': '#4ade80',
   '--mb-color-income-bg': '#0f2417',
   '--mb-color-expense': '#f0a4ab',
-  '--mb-color-expense-display': '#f0a4ab',
   '--mb-color-expense-bg': '#2a1615',
   '--mb-color-transfer': '#4c9fc4',
   '--mb-color-transfer-bg': '#13252d',
@@ -309,42 +301,38 @@ const DARK_COLOR_VARS: MbColorVars = {
   '--mb-progress-over': '#c9615f',
   '--mb-progress-track': '#4a5257',
 
-  /* ===== 分类图标 / 图表序列（设计资产） ===== */
-  '--mb-color-cat-1': '#a3e635',
-  '--mb-color-cat-2': '#4cc9e8',
-  '--mb-color-cat-3': '#a78bfa',
-  '--mb-color-cat-4': '#d9a21b',
-  '--mb-color-cat-5': '#34d399',
-  '--mb-color-cat-6': '#ff7ab6',
-  /* 图表序列色：暗色另调一套（沿用浅色档会失去对暗底对比），规则同浅色；
+  /* ===== 分类身份色（设计资产） ===== */
+  /* 分类身份色：暗色另调一套（沿用浅色档会失去对暗底对比），规则同浅色；
      8–10 槽与浅色槽位一一对应：红 / 绿 / 棕，只提亮不改色相语义。 */
-  '--mb-chart-series-1': '#F07878',
-  '--mb-chart-series-2': '#F08A62',
-  '--mb-chart-series-3': '#EBA04F',
-  '--mb-chart-series-4': '#D7B84F',
-  '--mb-chart-series-5': '#A8C95A',
-  '--mb-chart-series-6': '#65C982',
-  '--mb-chart-series-7': '#55C6A0',
-  '--mb-chart-series-8': '#4BC4BE',
-  '--mb-chart-series-9': '#44b6d3',
-  '--mb-chart-series-10': '#72B6E5',
-  '--mb-chart-series-11': '#7298E3',
-  '--mb-chart-series-12': '#7977e3',
-  '--mb-chart-series-13': '#AD8AE8',
-  '--mb-chart-series-14': '#ce92dd',
-  '--mb-chart-series-15': '#A0A6AD',
-  '--mb-chart-series-16': '#77838E',
+  '--mb-color-palette-1': '#F07878',
+  '--mb-color-palette-2': '#F08A62',
+  '--mb-color-palette-3': '#EBA04F',
+  '--mb-color-palette-4': '#D7B84F',
+  '--mb-color-palette-5': '#A8C95A',
+  '--mb-color-palette-6': '#65C982',
+  '--mb-color-palette-7': '#55C6A0',
+  '--mb-color-palette-8': '#4BC4BE',
+  '--mb-color-palette-9': '#44b6d3',
+  '--mb-color-palette-10': '#72B6E5',
+  '--mb-color-palette-11': '#7298E3',
+  '--mb-color-palette-12': '#7977e3',
+  '--mb-color-palette-13': '#AD8AE8',
+  '--mb-color-palette-14': '#ce92dd',
+  '--mb-color-palette-15': '#A0A6AD',
+  '--mb-color-palette-16': '#77838E',
   /* 二级环：暗色只向浅调，整段区间不含 100%，子级全部比父色浅且互不相同；
      相邻子级跨 7 槽实测 ΔE00 ≥ 2.24（最差为亮青 #45C9C0），对暗卡 ≥ 6.9，对比度只增不减。 */
   '--mb-chart-sub-from': '84%',
   '--mb-chart-sub-to': '32%',
   '--mb-chart-sub-tint': '#ffffff',
-  '--mb-color-chart-axis': '#7f878d',
+  '--mb-color-chart-axis': 'var(--mb-color-text-tertiary)',
   '--mb-color-chart-grid': '#242a2e',
-  '--mb-color-chart-tooltip-bg': 'var(--mb-color-surface-raised)',
-  '--mb-color-chart-tooltip-ink': 'var(--mb-color-text-primary)',
-  '--mb-color-chart-annot-pos': '#4ade80',
-  '--mb-color-chart-annot-neg': '#f0a4ab',
+  '--mb-color-chart-annot-pos': 'var(--mb-color-income)',
+  '--mb-color-chart-annot-neg': 'var(--mb-color-expense)',
+
+  /* 通用浮层前景/背景：与浅色同一套绑定，暗色自动取 raised 面与 primary 文字。 */
+  '--mb-color-float-bg': 'var(--mb-color-surface-raised)',
+  '--mb-color-float-ink': 'var(--mb-color-text-primary)',
 
   /* 现金流活动分类色：暗色独立调，非浅色反相；提明度保彩度，避免荧光感。 */
   '--mb-color-activity-operating': '#a4bc4d',
@@ -364,12 +352,10 @@ const DARK_COLOR_VARS: MbColorVars = {
 
   /* 暗色主卡比普通卡片高一档（raised #16191B → #1D2226），靠底色与 1px 高光边分层 */
   '--mb-color-hero-bg': '#1d2226',
-  '--mb-color-hero-ink': '#eceeef',
-  '--mb-color-hero-muted': '#9ca3a8',
+  '--mb-color-hero-ink': 'var(--mb-color-text-primary)',
+  '--mb-color-hero-muted': 'var(--mb-color-text-secondary)',
   '--mb-color-hero-line': 'rgba(255, 255, 255, 0.16)',
-  /* 涨跌色取文字档语义色；暗色两者均已提亮，小字 chip 也 ≥ 4.5:1 */
-  '--mb-color-hero-pos': 'var(--mb-color-income)',
-  '--mb-color-hero-neg': 'var(--mb-color-expense-display)',
+  /* 涨跌 chip 直接用 income / expense 文字档语义色；暗色两者均已提亮，小字也 ≥ 4.5:1 */
 
   /* ===== 阴影 — 深色：顶亮线 + 大黑晕 ===== */
   '--mb-sh-1': '0 1px 0 rgba(255, 255, 255, 0.03), 0 10px 28px rgba(0, 0, 0, 0.45)',

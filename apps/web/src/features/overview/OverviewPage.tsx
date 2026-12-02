@@ -213,12 +213,7 @@ export function OverviewPage({
       <PageShell head={<PageHead device={device} />}>
         <MobileHero summary={summary} />
         <MobileSnapshots summary={summary} />
-        <AccountEntry
-          summary={summary}
-          accounts={ledger.accounts}
-          categories={ledger.accountCategories}
-          onOpen={onOpenAccounts}
-        />
+        <AccountEntry summary={summary} ledger={ledger} onOpen={onOpenAccounts} />
         <NetWorthTrend points={trend} device="mobile" />
         <div className="mb-dp-charts">
           <ExpenseTrendChart points={expenseCharts.trend} device="mobile" />
@@ -247,12 +242,7 @@ export function OverviewPage({
     <>
     <PageShell head={<PageHead device={device} />}>
       <NetWorthHero summary={summary} />
-      <AccountEntry
-        summary={summary}
-        accounts={ledger.accounts}
-        categories={ledger.accountCategories}
-        onOpen={onOpenAccounts}
-      />
+      <AccountEntry summary={summary} ledger={ledger} onOpen={onOpenAccounts} />
       <div className="mb-dp-mid">
         <RecentTransactions
           device="desktop"

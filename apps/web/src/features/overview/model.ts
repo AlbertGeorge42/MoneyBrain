@@ -10,7 +10,7 @@ import {
   type CashFlowActivityKey, type Minor,
 } from '@domain/index'
 import { formatDay, parseDay } from '@/utils/date'
-import { categoryTone, resolveCategorySlots } from '@/features/shared/seriesColor'
+import { PALETTE_COLORS, categoryTone, resolvePaletteSlots, stableSlotMap } from '@/features/shared/seriesColor'
 import { categoryColorSlotOfToken } from '@contracts/constants'
 
 export type TxType = 'expense' | 'income' | 'transfer' | 'refund' | 'adjustment'
@@ -674,7 +674,7 @@ export function categoryColorSlots(ledger: Ledger): Map<string, number> {
     const slot = categoryColorSlotOfToken(category.colorToken)
     if (slot !== null) explicit.set(category.id, slot)
   }
-  return resolveCategorySlots(categoryRootIds(ledger), explicit)
+  return resolvePaletteSlots(categoryRootIds(ledger), explicit)
 }
 
 /** 账户分类最终槽位表：显式 colorToken 优先，其余按 id 稳定分槽。 */
@@ -685,7 +685,7 @@ export function accountCategoryColorSlots(ledger: Ledger): Map<string, number> {
     const slot = categoryColorSlotOfToken(category.colorToken)
     if (slot !== null) explicit.set(category.id, slot)
   }
-  return resolveCategorySlots(accountCategoryRootIds(ledger), explicit)
+  return resolvePaletteSlots(accountCategoryRootIds(ledger), explicit)
 }
 
 /**
@@ -703,10 +703,18 @@ export function categoryToneOf(ledger: Ledger, categoryId: string): string {
 
 /** 账户（分组）图标 tone：按根分组最终色；账户跟随所属分组。 */
 export function accountToneOf(ledger: Ledger, accountId: string, groupId?: string | null): string {
-  const slots = accountCategoryColorSlots(ledger)
   const account = ledger.accounts.find((item) => item.id === accountId)
+  const groups = ledger.accountCategories ?? []
+  // 没有账户分组表时按账户性质取色；身份串与分组 id 分开，避免误命中同名。
+  if (groups.length === 0) {
+    const kinds: AccountKind[] = ['cash', 'deposit', 'investment', 'credit']
+    const keys = kinds.map((kind) => `kind:${kind}`)
+    const kind = account?.kind ?? 'cash'
+    return categoryTone(stableSlotMap(keys, PALETTE_COLORS.length).get(`kind:${kind}`) ?? 0)
+  }
+  const slots = accountCategoryColorSlots(ledger)
   const rootId = groupId ?? account?.categoryId ?? ''
-  const group = (ledger.accountCategories ?? []).find((item) => item.id === rootId)
+  const group = groups.find((item) => item.id === rootId)
   const id = group?.parentId ? group.parentId : rootId
   const ownSlot = categoryColorSlotOfToken(group?.colorToken)
   return categoryTone(ownSlot ?? slots.get(id || '__ungrouped') ?? 0)

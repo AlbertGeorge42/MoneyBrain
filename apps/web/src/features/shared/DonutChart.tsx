@@ -14,7 +14,7 @@ import { useEffect, useId, useRef, useState, type RefObject } from 'react'
 import { minor } from '@domain/index'
 import { formatCurrency } from '@/utils/format'
 import { Button } from './Button'
-import { REST_SLOT, SERIES_COLORS, stableSlotMap, type CategoryColorUniverse } from './seriesColor'
+import { REST_SLOT, PALETTE_COLORS, stableSlotMap, type CategoryColorUniverse } from './seriesColor'
 import type { DeviceMode } from './types'
 import './donut.css'
 
@@ -163,18 +163,18 @@ export function DonutChart({
             ...((colorUniverse ?? []) as readonly string[]),
             ...roots.filter((node) => node.id !== 'rest').map(identityOf),
           ],
-          SERIES_COLORS.length,
+          PALETTE_COLORS.length,
         )
   const usedSlots = new Set(rootSlots.values())
   const restSlot = usedSlots.has(REST_SLOT)
-    ? [...SERIES_COLORS.keys()].find((slot) => !usedSlots.has(slot)) ?? REST_SLOT
+    ? [...PALETTE_COLORS.keys()].find((slot) => !usedSlots.has(slot)) ?? REST_SLOT
     : REST_SLOT
   const rootColorOf = (node: DonutNode) => {
-    if (node.id === 'rest') return SERIES_COLORS[restSlot]
+    if (node.id === 'rest') return PALETTE_COLORS[restSlot]
     const identity = identityOf(node)
-    return colorById?.get(identity) ?? SERIES_COLORS[rootSlots.get(identity) ?? restSlot]
+    return colorById?.get(identity) ?? PALETTE_COLORS[rootSlots.get(identity) ?? restSlot]
   }
-  const parentColor = drilled ? rootColorOf(drilled) : SERIES_COLORS[REST_SLOT]
+  const parentColor = drilled ? rootColorOf(drilled) : PALETTE_COLORS[REST_SLOT]
   const amountSum = levelNodes.reduce((sum, node) => sum + node.amount, 0)
   const denom = amountSum > 0 ? amountSum : drilled?.amount ?? total
   const items = levelNodes.map((node, index) => ({

@@ -115,6 +115,8 @@ cd apps/web && npx vitest run tests/unit/ErrorBoundary.test.tsx
 
 投资分析的 XIRR（含 CJS / ESM 真实运行）、收益指标、TWR、资产配置、再平衡与历史快照都有固定输入 + 输出快照基线，见 `packages/domain/tests/investment-analysis.test.ts`；快照前链规则见 `packages/domain/tests/investment.test.ts`，落库重链见 `apps/api/tests/unit/snapshot-chain.repository.test.ts` 与 `apps/api/tests/integration/snapshot-relink.test.ts`，入站本地字段剔除见 `packages/sync/tests/container.test.ts`，占比峰值指标见 `apps/api/tests/unit/investment-analysis.service.test.ts`。
 
+分类身份色统一由 `palette-1~16` 提供：`apps/web/tests/unit/series-color.test.tsx` 覆盖身份哈希稳定、输入顺序无关、同图不撞槽、显式色占槽、跨页面同色与账户圆点统一槽位；`apps/web/tests/unit/overview-model.test.ts` 覆盖二级继承与显式色绑定；`apps/api/tests/integration/settings-write.route.test.ts` 覆盖 `palette-N` 合法值落库与非法值 400。数据库迁移 `20261201200000_rename_category_color_token` 一次性把 `series-N` 改为 `palette-N`，旧格式备份不再兼容。
+
 ### 5.3 同步不变量（7–11）
 
 | 不变量 | 覆盖 | 位置 |

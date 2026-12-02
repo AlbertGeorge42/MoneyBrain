@@ -8,10 +8,9 @@ import { describe, expect, it } from 'vitest'
 import { createElement } from 'react'
 import { render } from '@testing-library/react'
 import {
-  CATEGORY_COLORS,
   REST_SLOT,
-  SERIES_COLORS,
-  SERIES_COLOR_LABELS,
+  PALETTE_COLORS,
+  PALETTE_COLOR_LABELS,
   stableColorMap,
   stableSlotMap,
   categoryColorToken,
@@ -24,12 +23,21 @@ import { accountCategoryColorSlots } from '@/features/overview/model'
 import { createTestLedger } from '@/test-fixtures/ledger'
 import type {
   ExpenseCategorySlice,
+  Ledger,
   LedgerAccount,
   LedgerAccountCategory,
   OverviewSummary,
 } from '@/features/overview/model'
 
 const expenseNames = ['餐饮', '居住', '购物', '交通', '娱乐', '医疗', '教育']
+
+/** 用最小差异构造测试账本，账户圆点走与设置页相同的 palette 槽位。 */
+function ledgerWithAccounts(
+  accounts: LedgerAccount[],
+  accountCategories: LedgerAccountCategory[] = [],
+): Ledger {
+  return { ...createTestLedger(), accounts, accountCategories }
+}
 
 /** 真实账本的 9 个支出一级分类（见 data/qianji/README.md 的导出批次说明）。 */
 const REAL_EXPENSE_ROOTS = ['餐饮', '服饰', '交通', '生活', '恋爱', '消费', '娱乐', '送礼', '其他']
@@ -104,51 +112,51 @@ function toneOf(container: HTMLElement): Map<string, string> {
   return new Map(
     [...container.querySelectorAll<HTMLElement>('.mb-ov-dot')].map((dot) => [
       dot.textContent ?? '',
-      [...dot.classList].find((name) => name.startsWith('mb-tone-cat-')) ?? '',
+      [...dot.classList].find((name) => name.startsWith('mb-tone-palette-')) ?? '',
     ]),
   )
 }
 
 describe('stableColorMap', () => {
   it('同一实体在任意输入顺序下得到同一颜色', () => {
-    const forward = stableColorMap(expenseNames, SERIES_COLORS)
-    const reversed = stableColorMap([...expenseNames].reverse(), SERIES_COLORS)
+    const forward = stableColorMap(expenseNames, PALETTE_COLORS)
+    const reversed = stableColorMap([...expenseNames].reverse(), PALETTE_COLORS)
     for (const name of expenseNames) {
       expect(reversed.get(name)).toBe(forward.get(name))
     }
   })
 
   it('同图内实体数不超过槽位数时不撞槽', () => {
-    const colors = stableColorMap(expenseNames, SERIES_COLORS)
+    const colors = stableColorMap(expenseNames, PALETTE_COLORS)
     expect(new Set(colors.values()).size).toBe(expenseNames.length)
   })
 
   it('真实库 9 个支出一级分类在 10 槽内同图无重复色', () => {
-    const colors = stableColorMap(REAL_EXPENSE_ROOTS, SERIES_COLORS)
+    const colors = stableColorMap(REAL_EXPENSE_ROOTS, PALETTE_COLORS)
     expect(colors.size).toBe(REAL_EXPENSE_ROOTS.length)
     expect(new Set(colors.values()).size).toBe(REAL_EXPENSE_ROOTS.length)
-    for (const color of colors.values()) expect(SERIES_COLORS).toContain(color)
+    for (const color of colors.values()) expect(PALETTE_COLORS).toContain(color)
   })
 
   it('实体数超过槽位数时只回绕到既有色板，不新增颜色', () => {
     const many = Array.from({ length: 12 }, (_, index) => `分类-${index}`)
-    const colors = stableColorMap(many, SERIES_COLORS)
-    for (const color of colors.values()) expect(SERIES_COLORS).toContain(color)
-    expect(new Set(colors.values()).size).toBeLessThanOrEqual(SERIES_COLORS.length)
+    const colors = stableColorMap(many, PALETTE_COLORS)
+    for (const color of colors.values()) expect(PALETTE_COLORS).toContain(color)
+    expect(new Set(colors.values()).size).toBeLessThanOrEqual(PALETTE_COLORS.length)
   })
 
   it('总览与报表的共同分类跨页面同色（一套 10 槽色板）', () => {
-    const overview = stableColorMap(expenseNames, SERIES_COLORS)
-    const reports = stableColorMap(['餐饮', '居住', '购物', '娱乐', '医疗', '教育'], SERIES_COLORS)
+    const overview = stableColorMap(expenseNames, PALETTE_COLORS)
+    const reports = stableColorMap(['餐饮', '居住', '购物', '娱乐', '医疗', '教育'], PALETTE_COLORS)
     for (const name of ['餐饮', '居住', '购物', '娱乐', '医疗', '教育']) {
       expect(reports.get(name)).toBe(overview.get(name))
     }
   })
 
-  it('分类圆点用 6 槽色板，槽位不超界', () => {
-    const slots = stableSlotMap(expenseNames, CATEGORY_COLORS.length)
+  it('分类圆点用统一 16 槽色板，槽位不超界', () => {
+    const slots = stableSlotMap(expenseNames, PALETTE_COLORS.length)
     for (const slot of slots.values()) expect(slot).toBeGreaterThanOrEqual(0)
-    for (const slot of slots.values()) expect(slot).toBeLessThan(CATEGORY_COLORS.length)
+    for (const slot of slots.values()) expect(slot).toBeLessThan(PALETTE_COLORS.length)
   })
 })
 
@@ -245,8 +253,7 @@ describe('组件取色跟随身份', () => {
     const { container, rerender } = render(
       <AccountEntry
         summary={EMPTY_SUMMARY}
-        accounts={accounts}
-        categories={categories}
+        ledger={ledgerWithAccounts(accounts, categories)}
         onOpen={() => {}}
       />,
     )
@@ -258,8 +265,7 @@ describe('组件取色跟随身份', () => {
     rerender(
       <AccountEntry
         summary={EMPTY_SUMMARY}
-        accounts={[...accounts].reverse()}
-        categories={categories}
+        ledger={ledgerWithAccounts([...accounts].reverse(), categories)}
         onOpen={() => {}}
       />,
     )
@@ -275,7 +281,7 @@ describe('组件取色跟随身份', () => {
     const { container, rerender } = render(
       <AccountEntry
         summary={EMPTY_SUMMARY}
-        accounts={accounts}
+        ledger={ledgerWithAccounts(accounts)}
         onOpen={() => {}}
       />,
     )
@@ -285,7 +291,7 @@ describe('组件取色跟随身份', () => {
     rerender(
       <AccountEntry
         summary={EMPTY_SUMMARY}
-        accounts={[...accounts].reverse()}
+        ledger={ledgerWithAccounts([...accounts].reverse())}
         onOpen={() => {}}
       />,
     )
@@ -304,10 +310,10 @@ describe('类别身份色按 id 绑定', () => {
     // 用 id 作 colorUniverse：与设置页 categoryRootIds(ledger) 同口径。
     const { container } = render(overviewDonutWithColorIds(slices, ids))
     const colors = expenseColors(container)
-    const expectedSlots = stableSlotMap(ids, SERIES_COLORS.length)
+    const expectedSlots = stableSlotMap(ids, PALETTE_COLORS.length)
     for (const slice of slices) {
       const style = colors.get(slice.id) ?? ''
-      expect(style).toContain(SERIES_COLORS[expectedSlots.get(slice.id)!])
+      expect(style).toContain(PALETTE_COLORS[expectedSlots.get(slice.id)!])
     }
 
     // 改名后同 id 仍同色。
@@ -347,21 +353,21 @@ function overviewDonutWithColorIds(
 
 describe('预设色板完整性', () => {
   it('16 色 token 与色板一一对应、编号连续无重复', () => {
-    expect(SERIES_COLORS).toHaveLength(16)
-    expect(new Set(SERIES_COLORS).size).toBe(16)
+    expect(PALETTE_COLORS).toHaveLength(16)
+    expect(new Set(PALETTE_COLORS).size).toBe(16)
     for (let slot = 0; slot < 16; slot += 1) {
-      expect(SERIES_COLORS[slot]).toBe(`var(--mb-chart-series-${slot + 1})`)
+      expect(PALETTE_COLORS[slot]).toBe(`var(--mb-color-palette-${slot + 1})`)
     }
   })
 
   it('token 编号即色谱顺序：1=红 → 14=紫红 → 15/16=中性灰', () => {
-    expect(SERIES_COLOR_LABELS).toEqual([
+    expect(PALETTE_COLOR_LABELS).toEqual([
       '红', '朱红', '橙', '琥珀', '黄绿', '绿', '青绿', '青',
       '青蓝', '天蓝', '蓝', '靛蓝', '紫', '紫红', '灰', '石墨灰',
     ])
-    // 「其余 N 类」用中性灰（series-16），不能用彩色槽
+    // 「其余 N 类」用中性灰（palette-16），不能用彩色槽
     expect(REST_SLOT).toBe(15)
-    expect(SERIES_COLORS[REST_SLOT]).toBe('var(--mb-chart-series-16)')
+    expect(PALETTE_COLORS[REST_SLOT]).toBe('var(--mb-color-palette-16)')
   })
 })
 
@@ -369,7 +375,7 @@ describe('图表与设置取色一致', () => {
   it('资产负债环按账户分类根 id 取设置页同一身份色', () => {
     const base = createTestLedger()
     const categories = (base.accountCategories ?? []).map((category) =>
-      category.id === 'grp-cash' ? { ...category, colorToken: 'series-12' } : category,
+      category.id === 'grp-cash' ? { ...category, colorToken: 'palette-12' } : category,
     )
     const ledger = { ...base, accountCategories: categories }
     const trees = buildBalanceTrees(
