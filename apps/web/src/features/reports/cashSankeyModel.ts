@@ -43,7 +43,6 @@ export interface CashSankeyNode {
   name: string
   /** 0 = 收入类，1 = 账户，2 = 支出类。 */
   layer: 0 | 1 | 2
-  tone: Tone
   amount: number
   children: CashChild[]
   hiddenCount?: number
@@ -85,7 +84,7 @@ export interface CashSankeyLink {
 }
 
 /** ribbon 的着色键：活动不同就分成多条，避免折叠 / 动画时 key 碰撞。 */
-export function linkIdentity(link: Pick<CashSankeyLink, 'sourceId' | 'targetId' | 'kind' | 'activity'>): string {
+function linkIdentity(link: Pick<CashSankeyLink, 'sourceId' | 'targetId' | 'kind' | 'activity'>): string {
   return `${link.sourceId}>${link.targetId}|${link.kind}|${link.activity ?? 'none'}`
 }
 
@@ -96,7 +95,6 @@ export interface CashSankey {
   closing: number
   inflow: number
   outflow: number
-  fee: number
   correction: number
   difference: number
   nodes: CashSankeyNode[]
@@ -493,7 +491,6 @@ function projectionSankey(ledger: Ledger, report: CashReport): CashSankey {
     closing: report.closingCash ?? 0,
     inflow: 0,
     outflow: 0,
-    fee: 0,
     correction: 0,
     difference: 0,
     nodes: [],
@@ -524,7 +521,6 @@ function projectionSankey(ledger: Ledger, report: CashReport): CashSankey {
       id: endpointId,
       name: endpoint?.name ?? role.base,
       layer: role.role === 'account' ? 1 : role.role === 'income' ? 0 : 2,
-      tone: role.role === 'account' ? 'neutral' : role.role,
       amount: 0,
       children: [],
     }
@@ -687,7 +683,6 @@ export function deriveCashSankey(
     closing: 0,
     inflow: 0,
     outflow: 0,
-    fee: 0,
     correction: 0,
     difference: 0,
     nodes: [],
@@ -707,23 +702,16 @@ export function deriveCashSankey(
   const includedAccounts = new Set<string>()
   const addAccountNode = (accountId: string, name: string) => {
     const id = `acct:${accountId}`
-    builder.addNode({ id, name, layer: 1, tone: 'neutral', amount: 0, children: [] })
+    builder.addNode({ id, name, layer: 1, amount: 0, children: [] })
     includedAccounts.add(accountId)
   }
 
-  const addCategoryNode = (
-    side: 'in' | 'out',
-    id: string,
-    name: string,
-    hidden: boolean,
-    tone?: Tone,
-  ) => {
+  const addCategoryNode = (side: 'in' | 'out', id: string, name: string, hidden: boolean) => {
     const nodeId = hidden ? `${side === 'in' ? 'in' : 'out'}:hidden` : categoryKey(side, id)
     const node = builder.addNode({
       id: nodeId,
       name: hidden ? `其他（已隐藏 ${groupIndex.hiddenGroups} 组）` : name,
       layer: side === 'in' ? 0 : 2,
-      tone: tone ?? (side === 'in' ? 'income' : 'expense'),
       amount: 0,
       children: [],
       hiddenCount: hidden ? groupIndex.hiddenGroups : undefined,
@@ -754,7 +742,6 @@ export function deriveCashSankey(
         id: endpoint.id,
         name: endpoint.name,
         layer: role.role === 'income' ? 0 : 2,
-        tone: 'neutral',
         amount: 0,
         children: [],
       })
@@ -765,8 +752,7 @@ export function deriveCashSankey(
     return addCategoryNode(side, categoryId, endpoint.name, hiddenForRoot(side, root?.id ?? categoryId))
   }
 
-  const hiddenNode = (side: 'in' | 'out') =>
-    addCategoryNode(side, 'hidden', '其他', true, side === 'in' ? 'income' : 'expense').nodeId
+  const hiddenNode = (side: 'in' | 'out') => addCategoryNode(side, 'hidden', '其他', true).nodeId
 
   if (report.apiSankey) {
     // ── 后端逐账户分配 ───────────────────────────────────────────────────────
@@ -896,7 +882,7 @@ export function deriveCashSankey(
       addAccountNode(account.id, account.name)
       if (adjustment.amount > 0) {
         const side = 'in'
-        const node = addCategoryNode(side, 'correction', '对账修正', hiddenForRoot(side, undefined), 'income')
+        const node = addCategoryNode(side, 'correction', '对账修正', hiddenForRoot(side, undefined))
         builder.addLink({
           sourceId: node.nodeId,
           targetId: `acct:${account.id}`,
@@ -909,7 +895,7 @@ export function deriveCashSankey(
         base.correction += adjustment.amount
       } else {
         const side = 'out'
-        const node = addCategoryNode(side, 'correction', '对账修正', hiddenForRoot(side, undefined), 'expense')
+        const node = addCategoryNode(side, 'correction', '对账修正', hiddenForRoot(side, undefined))
         builder.addLink({
           sourceId: `acct:${account.id}`,
           targetId: node.nodeId,
@@ -938,7 +924,6 @@ export function deriveCashSankey(
         id: runtime.nodeId,
         name: runtime.account.name,
         layer: 1,
-        tone: 'neutral',
         amount: 0,
         children: [],
         account: runtime.account,

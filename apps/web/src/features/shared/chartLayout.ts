@@ -6,7 +6,7 @@
  * 高度只在这里定义一次，组件把 CHART_HEIGHT 作为 SVG 的 height 属性，
  * 不再在 CSS 里重复声明。
  */
-import { useEffect, useRef, useState, type RefObject } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import type { DeviceMode } from './types'
 
 export const CHART_HEIGHT = 200
@@ -40,7 +40,10 @@ export function useChartWidth(): [RefObject<HTMLDivElement>, number] {
   const ref = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(0)
 
-  useEffect(() => {
+  // 首帧就量到真实宽度：用 effect 会先按 fallback 宽画一帧，ResizeObserver 再改成实测宽，
+  // 视觉上就是「页面打开时图表水平收缩一下」。layout effect 在浏览器绘制前完成这次修正。
+  const measureEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
+  measureEffect(() => {
     const node = ref.current
     if (!node) return
     const measure = () => setWidth(node.clientWidth)

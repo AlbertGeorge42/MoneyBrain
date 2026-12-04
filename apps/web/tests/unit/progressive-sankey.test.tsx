@@ -15,7 +15,7 @@ import { makeLedger } from '../helpers/ledger'
 
 /** 账户分类「现金」组：a1 / a2；一级收入分类「餐饮」组：午餐 / 外食；独立支出「房租」。 */
 function fixture(): CashSankey {
-  const node = (partial: Partial<CashSankeyNode> & Pick<CashSankeyNode, 'id' | 'name' | 'layer' | 'tone' | 'amount'>): CashSankeyNode => ({
+  const node = (partial: Partial<CashSankeyNode> & Pick<CashSankeyNode, 'id' | 'name' | 'layer' | 'amount'>): CashSankeyNode => ({
     children: [],
     groupId: `self:${partial.id}`,
     groupName: partial.name,
@@ -26,26 +26,26 @@ function fixture(): CashSankey {
     ...partial,
   })
   const a1 = node({
-    id: 'acct:a1', name: '微信', layer: 1, tone: 'neutral', amount: 30_000,
+    id: 'acct:a1', name: '微信', layer: 1, amount: 30_000,
     groupId: 'grp:acctcat:cash', groupName: '现金', expandable: true, rank: 0, memberIndex: 0,
   })
   const a2 = node({
-    id: 'acct:a2', name: '支付宝', layer: 1, tone: 'neutral', amount: 20_000,
+    id: 'acct:a2', name: '支付宝', layer: 1, amount: 20_000,
     groupId: 'grp:acctcat:cash', groupName: '现金', expandable: true, rank: 0, memberIndex: 1,
   })
   const lunch = node({
-    id: 'in:food_lunch', name: '午餐', layer: 0, tone: 'income', amount: 30_000,
+    id: 'in:food_lunch', name: '午餐', layer: 0, amount: 30_000,
     groupId: 'grp:cat:in:food', groupName: '餐饮', expandable: true, rank: 2, memberIndex: 0,
   })
   const takeout = node({
-    id: 'in:food_takeout', name: '外食', layer: 0, tone: 'income', amount: 20_000,
+    id: 'in:food_takeout', name: '外食', layer: 0, amount: 20_000,
     groupId: 'grp:cat:in:food', groupName: '餐饮', expandable: true, rank: 2, memberIndex: 1,
   })
-  const rent = node({ id: 'out:rent', name: '房租', layer: 2, tone: 'expense', amount: 50_000, rank: 3 })
+  const rent = node({ id: 'out:rent', name: '房租', layer: 2, amount: 50_000, rank: 3 })
   return {
     status: 'ready',
     opening: 100_000, closing: 100_000, inflow: 50_000, outflow: 50_000,
-    fee: 0, correction: 0, difference: 0, hiddenGroups: 0, transferTotal: 10_000,
+    correction: 0, difference: 0, hiddenGroups: 0, transferTotal: 10_000,
     nodes: [a1, a2, lunch, takeout, rent],
     links: [
       { id: 'l1', sourceId: 'in:food_lunch', targetId: 'acct:a1', nodeId: 'in:food_lunch', amount: 30_000, tone: 'income', kind: 'flow' },
@@ -454,7 +454,7 @@ describe('桑基分组与排序口径', () => {
     groupId: string | undefined, groupName: string | undefined,
     activity: CashSankeyNode['activity'],
   ): CashSankeyNode => ({
-    id, name, layer, tone: 'neutral', amount, children: [],
+    id, name, layer, amount, children: [],
     groupId, groupName, expandable: false,
     origin: layer === 1 ? 'account' : 'category',
     rank: 0, memberIndex: 0, activity,
@@ -466,7 +466,7 @@ describe('桑基分组与排序口径', () => {
   })
   const baseData = (nodes: CashSankeyNode[], links: ReturnType<typeof mkLink>[]): CashSankey => ({
     status: 'ready', opening: 100_000, closing: 100_000, inflow: 0, outflow: 0,
-    fee: 0, correction: 0, difference: 0, hiddenGroups: 0, transferTotal: 0,
+    correction: 0, difference: 0, hiddenGroups: 0, transferTotal: 0,
     accounts: [], nodes, links,
   })
 
@@ -661,18 +661,18 @@ describe('移动端「其他 (N)」按活动独立聚合：稳定分组、带活
   const mergedFixture = (): CashSankey => ({
     status: 'ready',
     opening: 420, closing: 420, inflow: 420, outflow: 100,
-    fee: 0, correction: 0, difference: 0, hiddenGroups: 0, transferTotal: 0,
+    correction: 0, difference: 0, hiddenGroups: 0, transferTotal: 0,
     nodes: [
-      n({ id: 'in:g1', name: 'g1', layer: 0, tone: 'income', amount: 100, groupId: 'grp:g1', groupName: 'g1', rank: 0, activity: act('operating') }),
-      n({ id: 'in:g2', name: 'g2', layer: 0, tone: 'income', amount: 90, groupId: 'grp:g2', groupName: 'g2', rank: 1, activity: act('operating') }),
-      n({ id: 'in:g3', name: 'g3', layer: 0, tone: 'income', amount: 70, groupId: 'grp:g3', groupName: 'g3', rank: 2, activity: act('operating') }),
-      n({ id: 'in:g4a', name: 'g4a', layer: 0, tone: 'income', amount: 50, groupId: 'grp:g4', groupName: 'g4', expandable: true, rank: 3, memberIndex: 0, activity: act('operating') }),
-      n({ id: 'in:g4b', name: 'g4b', layer: 0, tone: 'income', amount: 30, groupId: 'grp:g4', groupName: 'g4', expandable: true, rank: 3, memberIndex: 1, activity: act('operating') }),
-      n({ id: 'in:g6', name: 'g6', layer: 0, tone: 'income', amount: 60, groupId: 'grp:g6', groupName: 'g6', rank: 5, activity: act('investing') }),
-      n({ id: 'in:g7', name: 'g7', layer: 0, tone: 'income', amount: 50, groupId: 'grp:g7', groupName: 'g7', rank: 6, activity: act('investing') }),
-      n({ id: 'in:g8', name: 'g8', layer: 0, tone: 'income', amount: 40, groupId: 'grp:g8', groupName: 'g8', rank: 7, activity: act('financing') }),
-      n({ id: 'acct:a1', name: '账户', layer: 1, tone: 'neutral', amount: 420, groupId: 'self:acct:a1' }),
-      n({ id: 'out:rent', name: '房租', layer: 2, tone: 'expense', amount: 100, groupId: 'self:out:rent' }),
+      n({ id: 'in:g1', name: 'g1', layer: 0, amount: 100, groupId: 'grp:g1', groupName: 'g1', rank: 0, activity: act('operating') }),
+      n({ id: 'in:g2', name: 'g2', layer: 0, amount: 90, groupId: 'grp:g2', groupName: 'g2', rank: 1, activity: act('operating') }),
+      n({ id: 'in:g3', name: 'g3', layer: 0, amount: 70, groupId: 'grp:g3', groupName: 'g3', rank: 2, activity: act('operating') }),
+      n({ id: 'in:g4a', name: 'g4a', layer: 0, amount: 50, groupId: 'grp:g4', groupName: 'g4', expandable: true, rank: 3, memberIndex: 0, activity: act('operating') }),
+      n({ id: 'in:g4b', name: 'g4b', layer: 0, amount: 30, groupId: 'grp:g4', groupName: 'g4', expandable: true, rank: 3, memberIndex: 1, activity: act('operating') }),
+      n({ id: 'in:g6', name: 'g6', layer: 0, amount: 60, groupId: 'grp:g6', groupName: 'g6', rank: 5, activity: act('investing') }),
+      n({ id: 'in:g7', name: 'g7', layer: 0, amount: 50, groupId: 'grp:g7', groupName: 'g7', rank: 6, activity: act('investing') }),
+      n({ id: 'in:g8', name: 'g8', layer: 0, amount: 40, groupId: 'grp:g8', groupName: 'g8', rank: 7, activity: act('financing') }),
+      n({ id: 'acct:a1', name: '账户', layer: 1, amount: 420, groupId: 'self:acct:a1' }),
+      n({ id: 'out:rent', name: '房租', layer: 2, amount: 100, groupId: 'self:out:rent' }),
     ],
     links: [
       { id: 'l1', sourceId: 'in:g1', targetId: 'acct:a1', nodeId: 'in:g1', amount: 100, tone: 'income', kind: 'flow', activity: act('operating') },
@@ -757,10 +757,10 @@ describe('移动端「其他 (N)」按活动独立聚合：稳定分组、带活
     const data = mergedFixture()
     // 再给 investing 补 3 组（合计超额）、financing 补 3 组。
     const extra = [
-      n({ id: 'in:g9', name: 'g9', layer: 0, tone: 'income', amount: 45, groupId: 'grp:g9', groupName: 'g9', rank: 8, activity: act('investing') }),
-      n({ id: 'in:g10', name: 'g10', layer: 0, tone: 'income', amount: 35, groupId: 'grp:g10', groupName: 'g10', rank: 9, activity: act('investing') }),
-      n({ id: 'in:g11', name: 'g11', layer: 0, tone: 'income', amount: 30, groupId: 'grp:g11', groupName: 'g11', rank: 10, activity: act('financing') }),
-      n({ id: 'in:g12', name: 'g12', layer: 0, tone: 'income', amount: 20, groupId: 'grp:g12', groupName: 'g12', rank: 11, activity: act('financing') }),
+      n({ id: 'in:g9', name: 'g9', layer: 0, amount: 45, groupId: 'grp:g9', groupName: 'g9', rank: 8, activity: act('investing') }),
+      n({ id: 'in:g10', name: 'g10', layer: 0, amount: 35, groupId: 'grp:g10', groupName: 'g10', rank: 9, activity: act('investing') }),
+      n({ id: 'in:g11', name: 'g11', layer: 0, amount: 30, groupId: 'grp:g11', groupName: 'g11', rank: 10, activity: act('financing') }),
+      n({ id: 'in:g12', name: 'g12', layer: 0, amount: 20, groupId: 'grp:g12', groupName: 'g12', rank: 11, activity: act('financing') }),
     ]
     data.nodes.push(...extra)
     for (const node of extra) {
