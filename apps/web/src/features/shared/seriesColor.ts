@@ -41,8 +41,12 @@ export const PALETTE_COLOR_LABELS = [
   '青蓝', '天蓝', '蓝', '靛蓝', '紫', '紫红', '灰', '石墨灰',
 ] as const
 
-/** 「其余 N 类」专用中性槽（palette-16 石墨灰）；被占用时 DonutChart 会另找空槽。 */
+/**
+ * 「其余 N 类」专用中性灰槽：优先 palette-16 石墨灰，被占用时退到 palette-15 灰。
+ * 两槽都是 palette token 里的灰，绝不退回彩色槽——合并块靠斜纹与中性灰表达聚合语义。
+ */
 export const REST_SLOT = 15
+export const REST_FALLBACK_SLOT = 14
 
 /** FNV-1a 32 位；只用于稳定分槽，不追求密码学强度。 */
 function hashOf(key: string): number {

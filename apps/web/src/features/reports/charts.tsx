@@ -5,41 +5,19 @@
  * SVG 的 height 属性取 CHART_HEIGHT，宽度取容器实测宽度，字号与线宽不被缩放。
  * 报表页四个视图共用这里的折线 / 柱状 / 构成条 / 流向条，不复制第二套几何。
  */
-import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
-import { currencyAxisFormatter } from '@/utils/format'
+import { useState, type ReactNode } from 'react'
 import { Card } from '@/features/shared/Card'
 import { Segmented } from '@/features/shared/Segmented'
+import { TrendBarChart } from '@/features/shared/TrendBarChart'
+import { TrendLineChart, type LineTone } from '@/features/shared/TrendLineChart'
 import type { DeviceMode } from '@/features/shared/types'
-import {
-  CHART_TOOLTIP_H,
-  CHART_TOOLTIP_RX,
-  CHART_TOOLTIP_W,
-  buildChartLayout,
-} from '@/features/shared/chartLayout'
-import { barHeight, currency } from './reportsModel'
+import { currency } from './reportsModel'
 import type { FlowTreeNode } from './reportsModel'
 import { DonutChart, type DonutKind } from '@/features/shared/DonutChart'
 import type { CategoryColorUniverse } from '@/features/shared/seriesColor'
 
 // 构成环的唯一实现已下沉到 shared；这里再导出一次，保持报表侧既有 import 路径不变。
 export { DonutChart, type DonutKind, type DonutNode } from '@/features/shared/DonutChart'
-
-function useChartWidth(): [RefObject<HTMLDivElement>, number] {
-  const ref = useRef<HTMLDivElement>(null)
-  const [width, setWidth] = useState(0)
-
-  useEffect(() => {
-    const node = ref.current
-    if (!node) return
-    const measure = () => setWidth(node.clientWidth)
-    measure()
-    const observer = new ResizeObserver(measure)
-    observer.observe(node)
-    return () => observer.disconnect()
-  }, [])
-
-  return [ref, width]
-}
 
 export function ChartCard({
   title,
@@ -66,58 +44,6 @@ export function ChartCard({
       </div>
       {children}
     </Card>
-  )
-}
-
-interface TooltipRow {
-  label: string
-  value: number
-  tone?: 'assets' | 'liabilities' | 'net' | 'income' | 'expense'
-}
-
-/** 折线与柱状共用同一份 tooltip 几何与文字色口径，不为柱状再写一套。 */
-function ChartTooltip({
-  x,
-  y,
-  width,
-  height,
-  label,
-  rows,
-  labelSingle = false,
-}: {
-  x: number
-  y: number
-  width: number
-  height: number
-  label: string
-  rows: TooltipRow[]
-  /** 柱状图即使只显示一条也要带系列名，折线单线仍只显示金额。 */
-  labelSingle?: boolean
-}) {
-  return (
-    <g className="mb-rp-chart-tooltip" aria-hidden="true" transform={`translate(${x}, ${y})`}>
-      <rect x={-width / 2} y={0} width={width} height={height} rx={CHART_TOOLTIP_RX} />
-      <text className="mb-rp-chart-tooltip-label" x={0} y={16} textAnchor="middle">
-        {label}
-      </text>
-      {rows.length === 1 && !labelSingle ? (
-        <text className="mb-rp-chart-tooltip-value" x={0} y={32} textAnchor="middle">
-          {currency(rows[0].value)}
-        </text>
-      ) : (
-        rows.map((row, index) => (
-          <text
-            key={row.label}
-            className={`mb-rp-chart-tooltip-row${row.tone ? ` mb-rp-chart-tooltip-row--${row.tone}` : ''}`}
-            x={-width / 2 + 10}
-            y={34 + index * 18}
-            textAnchor="start"
-          >
-            {`${row.label} ${currency(row.value)}`}
-          </text>
-        ))
-      )}
-    </g>
   )
 }
 
@@ -152,44 +78,10 @@ export function ReportLineChart({
   /** 资产负债三线可切换资产 / 负债 / 全部，只影响图表绘制。 */
   switchable?: boolean
 }) {
-  const [bodyRef, measuredWidth] = useChartWidth()
-  const [hover, setHover] = useState<number | null>(null)
   const [view, setView] = useState<'all' | 'assets' | 'liabilities'>('all')
   const resolved: LineSeries[] = series ?? (points ? [{ label: '净资产', tone: 'net', points }] : [])
   const shown = view === 'all' ? resolved : resolved.filter((item) => item.tone === view)
   const labels = shown[0]?.points ?? []
-  const values = shown.flatMap((item) => item.points.map((point) => point.value))
-  const rawMax = Math.max(...values, 1)
-  const rawMin = Math.min(...values, 0)
-  const headroom = (rawMax - rawMin || 1) * 0.08
-  const max = rawMax + headroom
-  const min = rawMin - headroom
-  const span = max - min
-  const axisText = [max, (max + min) / 2, min].map((value) => currencyAxisFormatter(value))
-  const layout = buildChartLayout(device, measuredWidth, axisText)
-  const { width: viewW, height: viewH, padL, padR, padT, padB } = layout
-  const plotW = viewW - padL - padR
-  const plotH = viewH - padT - padB
-  const baseline = padT + plotH
-  const xOf = (index: number) =>
-    labels.length <= 1 ? padL + plotW / 2 : padL + (plotW * index) / (labels.length - 1)
-  const yOf = (value: number) => padT + ((max - value) / span) * plotH
-  const multi = shown.length > 1
-  const ticks = labels.length > 2 ? [0, Math.floor((labels.length - 1) / 2), labels.length - 1] : labels.length === 2 ? [0, 1] : labels.length === 1 ? [0] : []
-  const tooltipW = multi ? 148 : CHART_TOOLTIP_W
-  const tooltipH = multi ? 26 + shown.length * 18 : CHART_TOOLTIP_H
-  const tooltipHalf = tooltipW / 2
-  const tooltipX =
-    hover === null
-      ? 0
-      : Math.min(Math.max(xOf(hover), padL + tooltipHalf), viewW - padR - tooltipHalf)
-  const anchorY = yOf(shown[0]?.points[hover ?? 0]?.value ?? 0)
-  const tooltipY =
-    hover === null
-      ? 0
-      : anchorY - (tooltipH + 12) < padT
-        ? anchorY + 14
-        : anchorY - (tooltipH + 12)
   const switchControl = switchable ? (
     <Segmented
       size="xs"
@@ -204,10 +96,16 @@ export function ReportLineChart({
       onChange={setView}
     />
   ) : undefined
+  const input = shown.map((item) => ({
+    id: item.label,
+    label: item.label,
+    tone: item.tone as LineTone | undefined,
+    points: item.points.map((point) => ({ x: point.label, y: point.value })),
+  }))
 
   return (
     <ChartCard title={title} desc={desc} control={switchControl}>
-      {multi && (
+      {shown.length > 1 && (
         <div className="mb-rp-chart-legend">
           {shown.map((item) => (
             <span key={item.label}>
@@ -216,99 +114,18 @@ export function ReportLineChart({
           ))}
         </div>
       )}
-      <div ref={bodyRef} className={device === 'mobile' ? 'mb-rp-chart-body is-mobile' : 'mb-rp-chart-body'}>
+      <div className={device === 'mobile' ? 'mb-rp-chart-body is-mobile' : 'mb-rp-chart-body'}>
         {labels.length === 0 ? (
           <ChartEmpty />
         ) : (
-          <svg
-            className="mb-rp-chart-svg"
-            viewBox={`0 0 ${viewW} ${viewH}`}
-            height={viewH}
-            role="img"
-            aria-label={ariaLabel}
-          >
-            <g className="mb-rp-chart-grid" aria-hidden="true">
-              {axisText.map((label, index) => {
-                const y = padT + (plotH * index) / 2
-                return (
-                  <g key={label + index}>
-                    <line x1={padL} y1={y} x2={viewW - padR} y2={y} />
-                    <text x={padL - 8} y={y + 4} textAnchor="end">
-                      {label}
-                    </text>
-                  </g>
-                )
-              })}
-            </g>
-            {!multi && labels.length > 1 && (
-              <path
-                className={`mb-rp-chart-area mb-rp-chart-area--${shown[0].tone ?? 'net'}`}
-                d={`M ${xOf(0)} ${baseline} L ${labels.map((_, index) => `${xOf(index)} ${yOf(shown[0].points[index].value)}`).join(' L ')} L ${xOf(labels.length - 1)} ${baseline} Z`}
-                aria-hidden="true"
-              />
-            )}
-            {shown.map((item) => {
-              const className = `mb-rp-chart-line mb-rp-chart-line--${item.tone ?? 'net'}`
-              return (
-                <polyline
-                  key={item.label}
-                  className={className}
-                  points={item.points.map((point, index) => `${xOf(index)},${yOf(point.value)}`).join(' ')}
-                  aria-hidden="true"
-                />
-              )
-            })}
-            {shown.flatMap((item) =>
-              item.points.map((point, index) => (
-                <circle
-                  key={`${item.label}-${point.label}-${index}`}
-                  className={`mb-rp-chart-dot mb-rp-chart-dot--${item.tone ?? 'net'}${index === labels.length - 1 ? ' is-last' : ''}`}
-                  cx={xOf(index)}
-                  cy={yOf(point.value)}
-                  r={index === labels.length - 1 ? 4.5 : 2.5}
-                  aria-hidden="true"
-                />
-              )),
-            )}
-            {ticks.map((index) => (
-              <text
-                key={`tick-${index}`}
-                className="mb-rp-chart-axis"
-                x={xOf(index)}
-                y={viewH - 6}
-                textAnchor={index === 0 ? 'start' : index === labels.length - 1 ? 'end' : 'middle'}
-              >
-                {labels[index].label}
-              </text>
-            ))}
-            {labels.map((_, index) => (
-              <rect
-                key={`hit-${labels[index].label}-${index}`}
-                className="mb-rp-chart-hit"
-                x={xOf(index) - plotW / Math.max(1, labels.length - 1) / 2}
-                y={padT}
-                width={plotW / Math.max(1, labels.length - 1)}
-                height={plotH}
-                onMouseEnter={() => setHover(index)}
-                onMouseLeave={() => setHover(null)}
-                aria-hidden="true"
-              />
-            ))}
-            {hover !== null && (
-              <ChartTooltip
-                x={tooltipX}
-                y={tooltipY}
-                width={tooltipW}
-                height={tooltipH}
-                label={labels[hover].label}
-                rows={shown.map((item) => ({
-                  label: item.label,
-                  value: item.points[hover]?.value ?? 0,
-                  tone: item.tone,
-                }))}
-              />
-            )}
-          </svg>
+          <TrendLineChart
+            series={input}
+            device={device}
+            ariaLabel={ariaLabel}
+            domainMode="report"
+            formatValue={currency}
+            showArea={shown.length === 1}
+          />
         )}
       </div>
     </ChartCard>
@@ -331,35 +148,8 @@ export function ReportBarChart({
   /** 收支可切换支出 / 收入 / 全部，只影响图表绘制。 */
   switchable?: boolean
 }) {
-  const [bodyRef, measuredWidth] = useChartWidth()
-  const [hover, setHover] = useState<number | null>(null)
   const [view, setView] = useState<'all' | 'income' | 'expense'>('all')
-  const shown: ('income' | 'expense')[] =
-    view === 'all' ? ['income', 'expense'] : [view]
-  const max = Math.max(...series.flatMap((item) => shown.map((key) => item[key])), 1)
-  const axisText = [max, max / 2, 0].map((value) => currencyAxisFormatter(value))
-  const layout = buildChartLayout(device, measuredWidth, axisText)
-  const { width: viewW, height: viewH, padL, padR, padT, padB } = layout
-  const plotW = viewW - padL - padR
-  const plotH = viewH - padT - padB
-  const baseline = padT + plotH
-  const slot = series.length === 0 ? plotW : plotW / series.length
-  const barW = Math.max(3, Math.min(18, slot * 0.3))
-  const ticks = series.length > 2 ? [0, Math.floor((series.length - 1) / 2), series.length - 1] : series.length === 2 ? [0, 1] : series.length === 1 ? [0] : []
-  const tooltipW = 148
-  const tooltipH = 26 + shown.length * 18
-  const tooltipHalf = tooltipW / 2
-  const centerXOf = (index: number) => padL + slot * index + slot / 2
-  const tooltipX =
-    hover === null
-      ? 0
-      : Math.min(Math.max(centerXOf(hover), padL + tooltipHalf), viewW - padR - tooltipHalf)
-  const anchorY =
-    hover === null
-      ? baseline
-      : baseline -
-        Math.max(...shown.map((key) => barHeight(series[hover][key], max, plotH)))
-  const tooltipY = anchorY - (tooltipH + 12) < padT ? anchorY + 14 : anchorY - (tooltipH + 12)
+  const shown: ('income' | 'expense')[] = view === 'all' ? ['income', 'expense'] : [view]
   const switchControl = switchable ? (
     <Segmented
       size="xs"
@@ -389,99 +179,18 @@ export function ReportBarChart({
           </>
         )}
       </div>
-      <div ref={bodyRef} className={device === 'mobile' ? 'mb-rp-chart-body is-mobile' : 'mb-rp-chart-body'}>
-        {series.length === 0 ? (
+      {series.length === 0 ? (
+        <div className={device === 'mobile' ? 'mb-rp-chart-body is-mobile' : 'mb-rp-chart-body'}>
           <ChartEmpty />
-        ) : (
-          <svg
-            className="mb-rp-chart-svg"
-            viewBox={`0 0 ${viewW} ${viewH}`}
-            height={viewH}
-            role="img"
-            aria-label={ariaLabel}
-          >
-            <g className="mb-rp-chart-grid" aria-hidden="true">
-              {axisText.map((label, index) => {
-                const y = padT + (plotH * index) / 2
-                return (
-                  <g key={label + index}>
-                    <line x1={padL} y1={y} x2={viewW - padR} y2={y} />
-                    <text x={padL - 8} y={y + 4} textAnchor="end">
-                      {label}
-                    </text>
-                  </g>
-                )
-              })}
-            </g>
-            {series.map((item, index) => {
-              const centerX = centerXOf(index)
-              const incomeH = barHeight(item.income, max, plotH)
-              const expenseH = barHeight(item.expense, max, plotH)
-              return (
-                <g key={item.label + index} aria-hidden="true">
-                  {shown.includes('income') && (
-                    <rect
-                      className="mb-rp-bar--income"
-                      x={centerX - barW - 2}
-                      y={baseline - incomeH}
-                      width={barW}
-                      height={incomeH}
-                    />
-                  )}
-                  {shown.includes('expense') && (
-                    <rect
-                      className="mb-rp-bar--expense"
-                      x={centerX + 2}
-                      y={baseline - expenseH}
-                      width={barW}
-                      height={expenseH}
-                    />
-                  )}
-                </g>
-              )
-            })}
-            {ticks.map((index) => (
-              <text
-                key={`tick-${index}`}
-                className="mb-rp-chart-axis"
-                x={padL + slot * index + slot / 2}
-                y={viewH - 6}
-                textAnchor={index === 0 ? 'start' : index === series.length - 1 ? 'end' : 'middle'}
-              >
-                {series[index].label}
-              </text>
-            ))}
-            {series.map((item, index) => (
-              <rect
-                key={`hit-${item.label}-${index}`}
-                className="mb-rp-chart-hit"
-                x={centerXOf(index) - slot / 2}
-                y={padT}
-                width={slot}
-                height={plotH}
-                onMouseEnter={() => setHover(index)}
-                onMouseLeave={() => setHover(null)}
-                aria-hidden="true"
-              />
-            ))}
-            {hover !== null && series[hover] && (
-              <ChartTooltip
-                x={tooltipX}
-                y={tooltipY}
-                width={tooltipW}
-                height={tooltipH}
-                label={series[hover].label}
-                labelSingle
-                rows={shown.map((key) => ({
-                  label: key === 'income' ? '收入' : '支出',
-                  value: series[hover][key],
-                  tone: key,
-                }))}
-              />
-            )}
-          </svg>
-        )}
-      </div>
+        </div>
+      ) : (
+        <TrendBarChart
+          series={series}
+          device={device}
+          ariaLabel={ariaLabel}
+          shownKeys={shown}
+        />
+      )}
     </ChartCard>
   )
 }

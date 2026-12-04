@@ -561,6 +561,11 @@ function projectionSankey(ledger: Ledger, report: CashReport): CashSankey {
   }
 
   const nodes = [...nodeMap.values()]
+  // 后端给了 link 但金额全被过滤（如只有 0 分预测）时节点为空；d3 布局无法处理空列，
+  // 必须在进入渲染层前转失败态，否则整页会被 ErrorBoundary 接管。
+  if (nodes.length === 0) {
+    return { ...base, status: 'invalid', reason: '本窗口没有可绘制的现金流事件。' }
+  }
   // 先回填活动再分组：排序键含活动类型，必须让同一组的成员继承组的行为一致。
   assignNodeActivities(nodes, links)
   finalizeGroups(nodes, endpointMap)
@@ -965,6 +970,10 @@ export function deriveCashSankey(
 
   const links = [...builder.linkMap.values()]
   const nodes = [...builder.nodeMap.values()]
+  // 空节点让 d3-sankey 抛 Invalid array length，必须在渲染前收敛成可见失败态。
+  if (nodes.length === 0) {
+    return invalid('本窗口没有可绘制的现金流事件。')
+  }
 
   // 逐账户累计
   for (const link of links) {

@@ -557,7 +557,7 @@ describe('视图 ↔ 端点映射', () => {
     ).toBe(true)
     expect(sankey.nodes.filter((node) => node.layer === 1).every((node) => !node.account)).toBe(true)
     const { container } = render(createElement(CashSankeyChart, { data: sankey }))
-    expect(container.querySelector('.mb-rp-sankey-svg')).not.toBeNull()
+    expect(container.querySelector('.mb-rp-sankey svg')).not.toBeNull()
     expect(container.querySelector('.mb-rp-sankey-balance')).toBeNull()
   })
 
@@ -572,7 +572,7 @@ describe('视图 ↔ 端点映射', () => {
 
     expect(sankey.status).toBe('invalid')
     const { container } = render(createElement(CashSankeyChart, { data: sankey, onOpen: () => {} }))
-    expect(container.querySelector('.mb-rp-sankey-svg')).toBeNull()
+    expect(container.querySelector('.mb-rp-sankey svg')).toBeNull()
     expect(sankey.reason).toContain('逐账户期初 / 期末合计与报表现金不一致')
   })
 

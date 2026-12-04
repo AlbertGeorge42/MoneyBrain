@@ -1,20 +1,23 @@
 /**
  * 构成环（唯一实现）：总览支出分类环与报表收支 / 资产负债构成环共用这一份。
  *
- * 纯 SVG，面积按金额占比；一级根分类 Top 6 + 「其余 N 类」，第 7 类起并入「其余」。
+ * 绘制交给 Nivo Pie 原生 arcs；本地只做功能扩展：Top 6 + 「其余 N 类」合并、
+ * 稳定配色、下级阶梯色、点击下钻、面包屑与 Esc、中心读数。
  * 「其余」块叠 45° 斜纹并保留文字图例，不靠颜色单独编码。
  * 空态不画环；单条数据画 356° 弧 +「仅 1 类」，不把 360° 满环当成正常构成。
- * 一级类别有子分类时点进二级环（最多 5 个具名 + 其余）；叶子类别直接下钻到流水。
- * 面包屑与 Esc 回到一级；二级环不再有第三级。
  *
  * 金额与分类树都从调用方传入：总览用 category-breakdown 的扁平切片适配成树，
  * 报表用 report 的分类树。环不认识「流水 / 账户」等概念，只消费 id / name / amount。
  */
-import { useEffect, useId, useRef, useState, type RefObject } from 'react'
+import { useEffect, useState } from 'react'
+import { Pie, type PieCustomLayerProps } from '@nivo/pie'
+import { nivoChartTheme } from '@/styles/theme/nivoTheme'
 import { minor } from '@domain/index'
 import { formatCurrency } from '@/utils/format'
 import { Button } from './Button'
-import { REST_SLOT, PALETTE_COLORS, stableSlotMap, type CategoryColorUniverse } from './seriesColor'
+import { ChartTooltip, TooltipSwatch } from './ChartTooltip'
+import { REST_SLOT, REST_FALLBACK_SLOT, PALETTE_COLORS, stableSlotMap, type CategoryColorUniverse } from './seriesColor'
+import { useChartWidth } from './chartLayout'
 import type { DeviceMode } from './types'
 import './donut.css'
 
@@ -35,23 +38,6 @@ export interface DonutNode {
 }
 
 export type DonutKind = 'income' | 'expense' | 'asset' | 'liability'
-
-function useChartWidth(): [RefObject<HTMLDivElement>, number] {
-  const ref = useRef<HTMLDivElement>(null)
-  const [width, setWidth] = useState(0)
-
-  useEffect(() => {
-    const node = ref.current
-    if (!node) return
-    const measure = () => setWidth(node.clientWidth)
-    measure()
-    const observer = new ResizeObserver(measure)
-    observer.observe(node)
-    return () => observer.disconnect()
-  }, [])
-
-  return [ref, width]
-}
 
 /** 合并尾部小类：金额最大的 keep 个具名分类 + 1 个「其余 N 类」，最多 keep + 1 个切块。 */
 function mergeTail(nodes: DonutNode[], keep: number): DonutNode[] {
@@ -80,25 +66,6 @@ function mergeTail(nodes: DonutNode[], keep: number): DonutNode[] {
   ]
 }
 
-/** 「其余 N 类」优先用第 7 槽（索引 6）的中性灰；该槽被具名分类占用时，退到本图未用的槽。 */
-
-function donutArc(
-  cx: number,
-  cy: number,
-  rOuter: number,
-  rInner: number,
-  start: number,
-  sweep: number,
-): string {
-  const toRad = (deg: number) => (deg * Math.PI) / 180
-  const outerStart = [cx + rOuter * Math.cos(toRad(start)), cy + rOuter * Math.sin(toRad(start))]
-  const outerEnd = [cx + rOuter * Math.cos(toRad(start + sweep)), cy + rOuter * Math.sin(toRad(start + sweep))]
-  const innerEnd = [cx + rInner * Math.cos(toRad(start + sweep)), cy + rInner * Math.sin(toRad(start + sweep))]
-  const innerStart = [cx + rInner * Math.cos(toRad(start)), cy + rInner * Math.sin(toRad(start))]
-  const large = sweep > 180 ? 1 : 0
-  return `M ${outerStart[0]} ${outerStart[1]} A ${rOuter} ${rOuter} 0 ${large} 1 ${outerEnd[0]} ${outerEnd[1]} L ${innerEnd[0]} ${innerEnd[1]} A ${rInner} ${rInner} 0 ${large} 0 ${innerStart[0]} ${innerStart[1]} Z`
-}
-
 /**
  * 二级环配色：父色只作锚点，子级明度阶梯整段不含 100%（任一子级都不等于父色）。
  * 浅色向深调（90%→40%），暗色向浅调（84%→32%）；只有 1 个子类时取阶梯中点。
@@ -109,6 +76,48 @@ function subFill(parentColor: string, index: number, count: number): string {
 }
 
 const currency = (value: number) => formatCurrency(minor(value))
+
+/** Nivo Pie 的原始 datum：业务字段随数据透传，供 colors / onClick 读取。 */
+interface SliceDatum {
+  id: string
+  value: number
+  node: DonutNode
+  color: string
+  rest: boolean
+  share: number
+}
+
+/**
+ * 中心读数是 Nivo Pie 没有的原生能力，作为唯一功能扩展层保留；
+ * 只画文案，不画弧、不接管配色（配色仍由原生 arcs + colors 决定）。
+ */
+function centerLayer(label: string, value: string, aria: string) {
+  const Layer = ({ centerX, centerY }: PieCustomLayerProps<SliceDatum>) => (
+    <g role="img" aria-label={aria} pointerEvents="none">
+      <text
+        data-testid="donut-center-label"
+        x={centerX}
+        y={centerY - 2}
+        textAnchor="middle"
+        fill="var(--mb-color-text-primary)"
+        style={{ fontSize: 13 }}
+      >
+        {label}
+      </text>
+      <text
+        data-testid="donut-center-value"
+        x={centerX}
+        y={centerY + 17}
+        textAnchor="middle"
+        fill="var(--mb-color-text-primary)"
+        style={{ fontSize: 15, fontWeight: 600 }}
+      >
+        {value}
+      </text>
+    </g>
+  )
+  return Layer
+}
 
 export function DonutChart({
   nodes,
@@ -138,8 +147,6 @@ export function DonutChart({
 }) {
   const [bodyRef, measuredWidth] = useChartWidth()
   const [drillId, setDrillId] = useState<string | null>(null)
-  const rawPatternId = useId()
-  const patternId = `mb-donut-${rawPatternId.replace(/[^a-zA-Z0-9_-]/g, '')}`
   // 只取一级根分类；0 金额分类不进环。
   const roots = mergeTail(
     nodes.filter((node) => node.level === 0 && node.amount > 0),
@@ -151,7 +158,6 @@ export function DonutChart({
     : []
   const isDrilled = Boolean(drilled && subChildren.length > 0)
   const levelNodes = isDrilled ? mergeTail(subChildren, 5) : roots
-  const rootIndex = drilled ? roots.findIndex((node) => node.id === drilled.id) : -1
   // 一级具名分类按身份 id 取色（与设置页 categoryToneOf 同一口径），金额排序不参与；
   // 未提供 colorId 的历史调用退回按 name，仍保持同一张图内稳定。
   const identityOf = (node: DonutNode) => (node.colorId ?? node.name.trim())
@@ -166,9 +172,12 @@ export function DonutChart({
           PALETTE_COLORS.length,
         )
   const usedSlots = new Set(rootSlots.values())
-  const restSlot = usedSlots.has(REST_SLOT)
-    ? [...PALETTE_COLORS.keys()].find((slot) => !usedSlots.has(slot)) ?? REST_SLOT
-    : REST_SLOT
+  // 合并块只在两个 palette 灰槽之间选：石墨灰被分类占掉就用灰，不退回彩色槽。
+  const restSlot = !usedSlots.has(REST_SLOT)
+    ? REST_SLOT
+    : !usedSlots.has(REST_FALLBACK_SLOT)
+      ? REST_FALLBACK_SLOT
+      : REST_SLOT
   const rootColorOf = (node: DonutNode) => {
     if (node.id === 'rest') return PALETTE_COLORS[restSlot]
     const identity = identityOf(node)
@@ -206,39 +215,6 @@ export function DonutChart({
   }, [isDrilled])
   const cap = device === 'mobile' ? 232 : 260
   const size = Math.max(140, Math.min(cap, measuredWidth || (device === 'mobile' ? cap : 200)))
-  const cx = size / 2
-  const cy = size / 2
-  const rOuter = size / 2 - 6
-  const thickness = device === 'mobile' ? 20 : 24
-  const rInner = Math.max(8, rOuter - thickness)
-  /** 命中层：桌面也必须有（弧本身 pointer-events:none），移动向内加厚到 44 触控带。 */
-  const hitInner = Math.max(1, rInner - (device === 'mobile' ? 24 : 6))
-  const hitBand = device === 'mobile' ? 44 : 30
-  // 切块角：先按金额占比扣 1° 白隙；<2° 的块保底 1.4°。保底增量不是从最大块扣，
-  // 而是按各块富余（sweep − 1.4°）占比分摊（富余为 0 的块不扣），保证总角 ≤ 360 − 白隙，
-  // 最细的块不会压到相邻块（含 270° 处的首块）。
-  const TOO_THIN = 1.4
-  const SLICE_GAP = 1
-  const rawSweeps =
-    items.length === 1
-      ? [360]
-      : items.map((item) => Math.max(TOO_THIN, (item.share / 100) * 360 - SLICE_GAP))
-  const budget = 360 - items.length * SLICE_GAP
-  const rawTotal = rawSweeps.reduce((sum, sweep) => sum + sweep, 0)
-  const deficit = Math.max(0, rawTotal - budget)
-  const slack = rawSweeps.map((sweep) => Math.max(0, sweep - TOO_THIN))
-  const slackTotal = slack.reduce((sum, value) => sum + value, 0)
-  const fitted =
-    deficit > 0 && slackTotal > 0
-      ? rawSweeps.map((sweep, index) => sweep - deficit * (slack[index] / slackTotal))
-      : rawSweeps
-  let cursor = -90
-  const slices = items.map((item, index) => {
-    const sweep = fitted[index]
-    const start = cursor
-    cursor += sweep + (items.length === 1 ? 0 : SLICE_GAP)
-    return { ...item, start, sweep }
-  })
   const isSingle = items.length === 1
   const sideLabel =
     kind === 'income' ? '收入' : kind === 'asset' ? '资产' : kind === 'liability' ? '负债' : '支出'
@@ -249,6 +225,21 @@ export function DonutChart({
       : sideLabel
   const centerValue = currency(isDrilled && drilled ? drilled.amount : denom)
   const aria = `${isDrilled && drilled ? `${drilled.name}构成` : title}：${items.map((item) => `${item.node.name} ${item.share.toFixed(1)}%`).join('，')}`
+  const data: SliceDatum[] = items.map((item) => ({
+    id: String(item.node.id),
+    value: item.node.amount,
+    node: item.node,
+    color: item.color,
+    rest: item.rest,
+    share: item.share,
+  }))
+  // 单条数据画 356°（留 4° 缺口表明「仅 1 类」）。Nivo Pie 的 startAngle/endAngle
+  // 用「度」为单位（默认 0→360），不是弧度。
+  const startAngle = -90
+  const endAngle = isSingle ? startAngle + 356 : startAngle + 360
+  // 「其余」块用 Nivo 原生 patternLines 叠斜纹；pattern 的 background 必须显式给底色，
+  // 否则透明底会盖掉原生 colors 的填充，切块看起来「没有颜色」。
+  const restColor = items.find((item) => item.rest)?.color ?? PALETTE_COLORS[restSlot]
 
   return (
     <div
@@ -276,129 +267,82 @@ export function DonutChart({
             )}
           </div>
           <div className="mb-rp-donut-chart">
-            <svg
-              className="mb-rp-donut-svg"
+            {/* 外扩留白 ≥ 外扩量：SVG 默认裁切视图边界，margin 太小悬停时切块会被切掉；
+                外扩幅度取小值，悬停只做轻微提示，不做大幅放大。 */}
+            <Pie<SliceDatum>
+              key={items.map((item) => item.node.id).join(',')}
+              data={data}
               width={size}
               height={size}
-              viewBox={`0 0 ${size} ${size}`}
-              role="img"
-              aria-label={aria}
-            >
-              <defs>
-                <pattern
-                  id={patternId}
-                  width="6"
-                  height="6"
-                  patternUnits="userSpaceOnUse"
-                  patternTransform="rotate(-45)"
-                >
-                  <line
-                    x1="0"
-                    y1="0"
-                    x2="0"
-                    y2="6"
-                    stroke="rgba(255,255,255,0.62)"
-                    strokeWidth="2"
-                  />
-                </pattern>
-              </defs>
-              {isSingle ? (
-                <g
-                  className="mb-rp-donut-slice"
-                  data-id={items[0].node.id}
-                  data-amount={items[0].node.amount}
-                  data-share={items[0].share}
-                  data-view={isDrilled ? 'sub' : 'root'}
-                  data-sub-step={isDrilled ? 0 : undefined}
-                  data-sub-parent={isDrilled ? rootIndex : undefined}
-                  data-start={-90}
-                  data-sweep={356}
-                  onClick={() => activate(items[0].node)}
-                >
-                  <path
-                    className="mb-rp-donut-arc"
-                    d={donutArc(cx, cy, rOuter, rInner, -90, 356)}
-                    style={{ fill: items[0].color }}
-                  />
-                  <path
-                    className="mb-rp-donut-hit"
-                    d={donutArc(cx, cy, rOuter, hitInner, -90, 356)}
-                    fill="transparent"
-                    data-hit={hitBand}
-                    aria-hidden="true"
-                  />
-                </g>
-              ) : (
-                slices.map((slice, index) => (
-                  <g
-                    key={slice.node.id}
-                    className="mb-rp-donut-slice"
-                    data-id={slice.node.id}
-                    data-amount={slice.node.amount}
-                    data-share={slice.share}
-                    data-sweep={slice.sweep}
-                    data-start={slice.start}
-                    data-view={isDrilled ? 'sub' : 'root'}
-                    data-sub-step={isDrilled ? index : undefined}
-                    data-sub-parent={isDrilled ? rootIndex : undefined}
-                    onClick={() => activate(slice.node)}
-                  >
-                    <path
-                      className={slice.rest ? 'mb-rp-donut-arc is-rest' : 'mb-rp-donut-arc'}
-                      d={donutArc(cx, cy, rOuter, rInner, slice.start, slice.sweep)}
-                      style={{ fill: slice.color }}
-                    />
-                    {slice.rest && (
-                      <path
-                        className="mb-rp-donut-rest"
-                        d={donutArc(cx, cy, rOuter, rInner, slice.start, slice.sweep)}
-                        fill={`url(#${patternId})`}
-                        aria-hidden="true"
-                      />
-                    )}
-                    <path
-                      className="mb-rp-donut-hit"
-                      d={donutArc(cx, cy, rOuter, hitInner, slice.start, slice.sweep)}
-                      fill="transparent"
-                      data-hit={hitBand}
-                      aria-hidden="true"
-                    />
-                  </g>
-                ))
+              theme={nivoChartTheme}
+              margin={{ top: 8, right: 8, bottom: 8, left: 8 }}
+              innerRadius={device === 'mobile' ? 0.58 : 0.62}
+              padAngle={2}
+              cornerRadius={4}
+              activeOuterRadiusOffset={3}
+              sortByValue={false}
+              startAngle={startAngle}
+              endAngle={endAngle}
+              isInteractive
+              animate={false}
+              enableArcLabels
+              arcLabelsSkipAngle={12}
+              arcLabel={(datum) => `${(datum.data as SliceDatum).share.toFixed(0)}%`}
+              arcLabelsTextColor="var(--mb-color-text-primary)"
+              enableArcLinkLabels={false}
+              colors={(datum) => datum.data.color}
+              defs={[
+                {
+                  id: 'mb-donut-rest-stripes',
+                  type: 'patternLines',
+                  background: restColor,
+                  color: 'rgba(255,255,255,0.62)',
+                  lineWidth: 2,
+                  spacing: 6,
+                  rotation: -45,
+                },
+              ]}
+              fill={[{ id: 'mb-donut-rest-stripes', match: (datum) => datum.data.rest }]}
+              onClick={(datum) => activate(datum.data.node)}
+              tooltip={({ datum }) => (
+                <ChartTooltip>
+                  <div style={{ display: 'flex', alignItems: 'center' }}>
+                    <TooltipSwatch color={datum.data.color} />
+                    <strong>{datum.data.node.name}</strong>
+                  </div>
+                  <div style={{ marginTop: 4, fontVariantNumeric: 'tabular-nums' }}>
+                    {currency(datum.data.node.amount)} · {datum.data.share.toFixed(1)}%
+                  </div>
+                </ChartTooltip>
               )}
-              <text className="mb-rp-donut-center-label" x={cx} y={cy - 2} textAnchor="middle">
-                {centerLabel}
-              </text>
-              <text className="mb-rp-donut-center-value" x={cx} y={cy + 17} textAnchor="middle">
-                {centerValue}
-              </text>
-            </svg>
+              layers={['arcs', 'arcLabels', centerLayer(centerLabel, centerValue, aria)]}
+            />
           </div>
           <div className="mb-rp-donut-legend">
-            {slices.map((slice) => (
+            {items.map((item) => (
               <Button
-                key={slice.node.id}
+                key={item.node.id}
                 className="mb-rp-compare-row is-interactive mb-rp-donut-legend-row"
-                aria-label={`查看 ${slice.node.name} ${currency(slice.node.amount)} 的下钻`}
-                onClick={() => activate(slice.node)}
+                aria-label={`查看 ${item.node.name} ${currency(item.node.amount)} 的下钻`}
+                onClick={() => activate(item.node)}
               >
                 <span className="mb-rp-compare-row-head">
                   <span className="mb-rp-compare-name">
                     <span
-                      className={slice.rest ? 'mb-rp-donut-swatch is-rest' : 'mb-rp-donut-swatch'}
+                      className={item.rest ? 'mb-rp-donut-swatch is-rest' : 'mb-rp-donut-swatch'}
                       style={{
-                        background: slice.color,
-                        backgroundImage: slice.rest
+                        background: item.color,
+                        backgroundImage: item.rest
                           ? 'repeating-linear-gradient(45deg, transparent 0 2px, rgba(255,255,255,0.62) 2px 3px)'
                           : undefined,
                       }}
                       aria-hidden="true"
                     />
-                    {slice.node.name}
+                    {item.node.name}
                   </span>
                   <span className="mb-rp-donut-meta">
-                    <span className="mb-rp-compare-amount">{currency(slice.node.amount)}</span>
-                    <span className="mb-rp-donut-pct">{slice.share.toFixed(1)}%</span>
+                    <span className="mb-rp-compare-amount">{currency(item.node.amount)}</span>
+                    <span className="mb-rp-donut-pct">{item.share.toFixed(1)}%</span>
                   </span>
                 </span>
               </Button>

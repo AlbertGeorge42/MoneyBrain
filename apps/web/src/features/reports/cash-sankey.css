@@ -1,124 +1,11 @@
-/* 现金流桑基（CashSankey.tsx）：三层节点、活动色调 ribbon、命中带与图例。 */
+/* 现金流桑基（CashSankey.tsx）：绘制与 hover 全部由 Nivo 原生层承担，
+   这里只保留容器、活动图例与守恒失败态。 */
 
-
-/* 现金流桑基（PC）：三层节点 + 每条 link 独立命中带（24px）。 */
 .mb-rp-sankey {
   display: flex;
   flex-direction: column;
   gap: var(--mb-s-2);
   min-width: 0;
-}
-
-.mb-rp-sankey-svg {
-  width: 100%;
-  height: auto;
-  shape-rendering: geometricPrecision;
-}
-
-/* 节点竖条与 ribbon 共用一套活动色调：一条流从源到汇颜色连贯。
-   neutral = 账户列 / 非收支流，transfer = 账户间内部转账。 */
-.mb-rp-sankey-ribbon {
-  fill: var(--mb-color-text-tertiary);
-  opacity: 0.6;
-  pointer-events: none;
-}
-
-.mb-rp-sankey-tone--neutral .mb-rp-sankey-ribbon {
-  fill: var(--mb-color-text-tertiary);
-}
-
-.mb-rp-sankey-tone--transfer .mb-rp-sankey-ribbon {
-  fill: var(--mb-color-transfer);
-}
-
-.mb-rp-sankey-tone--operating .mb-rp-sankey-ribbon {
-  fill: var(--mb-color-activity-operating);
-}
-
-.mb-rp-sankey-tone--investing .mb-rp-sankey-ribbon {
-  fill: var(--mb-color-activity-investing);
-}
-
-.mb-rp-sankey-tone--financing .mb-rp-sankey-ribbon {
-  fill: var(--mb-color-activity-financing);
-}
-
-.mb-rp-sankey-link:hover .mb-rp-sankey-ribbon {
-  opacity: 0.78;
-}
-
-.mb-rp-sankey-hit {
-  fill: transparent;
-  stroke: transparent;
-  stroke-linejoin: round;
-  pointer-events: all;
-  cursor: pointer;
-}
-
-.mb-rp-sankey-node-body {
-  fill: var(--mb-color-text-tertiary);
-  pointer-events: none;
-}
-
-.mb-rp-sankey-tone--neutral .mb-rp-sankey-node-body {
-  fill: var(--mb-color-text-tertiary);
-}
-
-.mb-rp-sankey-tone--transfer .mb-rp-sankey-node-body {
-  fill: var(--mb-color-transfer);
-}
-
-.mb-rp-sankey-tone--operating .mb-rp-sankey-node-body {
-  fill: var(--mb-color-activity-operating);
-}
-
-.mb-rp-sankey-tone--investing .mb-rp-sankey-node-body {
-  fill: var(--mb-color-activity-investing);
-}
-
-.mb-rp-sankey-tone--financing .mb-rp-sankey-node-body {
-  fill: var(--mb-color-activity-financing);
-}
-
-.mb-rp-sankey-node-hit {
-  fill: transparent;
-  pointer-events: all;
-  cursor: pointer;
-}
-
-/* 渐进式：可展开的组节点 / 已展开成员，竖条与文字有 hover / focus 反馈。 */
-.mb-rp-sankey-node--expandable .mb-rp-sankey-node-body {
-  transition: filter 120ms ease;
-}
-
-/* 可展开节点：focus 反馈用竖条高亮，不用 outline（SVG <g tabindex> 的 UA 默认 focus ring 是黄框）。 */
-.mb-rp-sankey-node--expandable {
-  outline: none;
-}
-
-.mb-rp-sankey-node--expandable:hover .mb-rp-sankey-node-body,
-.mb-rp-sankey-node--expandable:focus-visible .mb-rp-sankey-node-body {
-  filter: brightness(1.18);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .mb-rp-sankey-node--expandable .mb-rp-sankey-node-body {
-    transition: none;
-  }
-}
-
-.mb-rp-sankey-value,
-.mb-rp-sankey-balance {
-  fill: var(--mb-color-text-secondary);
-  font-family: var(--mb-font-num);
-  font-variant-numeric: tabular-nums;
-  font-size: var(--mb-fs-0);
-}
-
-.mb-rp-sankey-name {
-  fill: var(--mb-color-text-primary);
-  font-family: var(--mb-font-ui);
-  font-size: var(--mb-fs-0);
 }
 
 /* 活动图例：色块只标分类，文字承载语义；颜色不是唯一信息载体。 */
@@ -143,7 +30,7 @@
   width: 14px;
   height: 8px;
   border-radius: 2px;
-  background: var(--mb-color-text-tertiary);
+  background: var(--mb-color-palette-16);
 }
 
 .mb-rp-sankey-legend-item[data-activity='operating']::before {

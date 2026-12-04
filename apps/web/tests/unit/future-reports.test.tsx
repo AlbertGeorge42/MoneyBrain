@@ -539,7 +539,10 @@ describe('未来时间轴：三态与上限', () => {
         ]}
       />,
     )
-    expect(container.querySelectorAll('polyline')).toHaveLength(3)
+    // Nivo 原生点锚点：三条线各有身份，不靠自建 class。
+    for (const id of ['总资产', '总负债', '净资产']) {
+      expect(container.querySelector(`[data-testid^="line.point.${id}."]`)).toBeTruthy()
+    }
     expect(screen.getByText('总资产')).toBeTruthy()
     expect(screen.getByText('总负债')).toBeTruthy()
     expect(screen.getByText('净资产')).toBeTruthy()
@@ -561,19 +564,16 @@ describe('未来时间轴：三态与上限', () => {
       />,
     )
     expect(screen.getByRole('group', { name: '资产负债走势系列' })).toBeTruthy()
-    expect(container.querySelectorAll('polyline')).toHaveLength(3)
-    const hits = container.querySelectorAll('.mb-rp-chart-hit')
-    fireEvent.mouseEnter(hits[0])
-    expect(container.querySelector('.mb-rp-chart-tooltip-row--assets')).toBeTruthy()
-    expect(container.querySelector('.mb-rp-chart-tooltip-row--liabilities')).toBeTruthy()
-    fireEvent.mouseLeave(hits[0])
+    const ids = () => [...container.querySelectorAll('[data-testid^="line.point."]')]
+      .map((el) => el.getAttribute('data-testid')!.split('.')[2])
+    expect(new Set(ids())).toEqual(new Set(['总资产', '总负债', '净资产']))
     fireEvent.click(screen.getByRole('button', { name: '资产' }))
-    expect(container.querySelectorAll('polyline')).toHaveLength(1)
+    expect(new Set(ids())).toEqual(new Set(['总资产']))
     expect(screen.queryByText('总负债')).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: '负债' }))
-    expect(container.querySelectorAll('polyline')).toHaveLength(1)
+    expect(new Set(ids())).toEqual(new Set(['总负债']))
     fireEvent.click(screen.getByRole('button', { name: '全部' }))
-    expect(container.querySelectorAll('polyline')).toHaveLength(3)
+    expect(new Set(ids())).toEqual(new Set(['总资产', '总负债', '净资产']))
   })
 
   it('单线面积色跟随所选系列，不再固定用强调色', () => {
@@ -594,13 +594,16 @@ describe('未来时间轴：三态与上限', () => {
         ]}
       />,
     )
+    // Nivo 原生 area path：多线不画面积；单线面积 fill 跟随该线的 tone 语义色。
+    const areaFill = () => [...container.querySelectorAll('svg path')]
+      .map((p) => p.getAttribute('fill') || p.style.fill)
+      .find((fill) => fill && fill.startsWith('var(--mb-color-'))
     fireEvent.click(screen.getByRole('button', { name: '全部' }))
-    expect(container.querySelector('.mb-rp-chart-area')).toBeNull()
+    expect(areaFill()).toBeUndefined()
     fireEvent.click(screen.getByRole('button', { name: '负债' }))
-    expect(container.querySelector('.mb-rp-chart-area--liabilities')).toBeTruthy()
-    expect(container.querySelector('.mb-rp-chart-area--net')).toBeNull()
+    expect(areaFill()).toBe('var(--mb-color-expense)')
     fireEvent.click(screen.getByRole('button', { name: '资产' }))
-    expect(container.querySelector('.mb-rp-chart-area--assets')).toBeTruthy()
+    expect(areaFill()).toBe('var(--mb-color-income)')
   })
 
   it('收支柱状图可切换支出 / 收入 / 全部，并有 hover 标签', () => {
@@ -617,25 +620,23 @@ describe('未来时间轴：三态与上限', () => {
       />,
     )
     expect(screen.getByRole('group', { name: '收支走势系列' })).toBeTruthy()
-    expect(container.querySelectorAll('.mb-rp-bar--income')).toHaveLength(2)
-    expect(container.querySelectorAll('.mb-rp-bar--expense')).toHaveLength(2)
+    const bars = (key: string) => container.querySelectorAll(`[data-testid^="bar.item.${key}."]`)
+    expect(bars('income')).toHaveLength(2)
+    expect(bars('expense')).toHaveLength(2)
 
-    const hits = container.querySelectorAll('.mb-rp-chart-hit')
-    expect(hits).toHaveLength(2)
-    fireEvent.mouseEnter(hits[0])
-    expect(container.querySelector('.mb-rp-chart-tooltip')?.textContent).toContain('收入')
-    expect(container.querySelector('.mb-rp-chart-tooltip')?.textContent).toContain('支出')
-    fireEvent.mouseLeave(hits[0])
-    expect(container.querySelector('.mb-rp-chart-tooltip')).toBeNull()
+    fireEvent.mouseEnter(bars('income')[0])
+    const tip = () => [...document.querySelectorAll('div')].find((el) => el.textContent?.includes('¥1.00') && el.textContent?.includes('收入'))?.textContent ?? ''
+    expect(tip()).toContain('收入')
+    expect(tip()).toContain('支出')
 
     fireEvent.click(screen.getByRole('button', { name: '支出' }))
-    expect(container.querySelectorAll('.mb-rp-bar--income')).toHaveLength(0)
-    expect(container.querySelectorAll('.mb-rp-bar--expense')).toHaveLength(2)
-    fireEvent.mouseEnter(hits[1])
-    expect(container.querySelector('.mb-rp-chart-tooltip')?.textContent).toContain('支出')
-    expect(container.querySelector('.mb-rp-chart-tooltip')?.textContent).not.toContain('收入')
+    expect(bars('income')).toHaveLength(0)
+    expect(bars('expense')).toHaveLength(2)
+    fireEvent.mouseEnter(bars('expense')[1])
+    const tip2 = () => [...document.querySelectorAll('div')].find((el) => el.textContent?.includes('¥0.50') && el.textContent?.includes('支出'))?.textContent ?? ''
+    expect(tip2()).toContain('支出')
     fireEvent.click(screen.getByRole('button', { name: '全部' }))
-    expect(container.querySelectorAll('.mb-rp-bar--income')).toHaveLength(2)
+    expect(bars('income')).toHaveLength(2)
   })
 
   it('季桶按自然季切分并输出 YYYY-Qn 标签', () => {
@@ -843,30 +844,31 @@ describe('查询参数只使用派生日期范围', () => {
     expect(apiReports).toContain('getInvestmentAnalysis(from, to)')
   })
 
-  it('tooltip 文字色规则比通用 SVG text 更具体，避免被坐标轴色覆盖成黑字', () => {
-    const css = readFileSync(resolve(WEB_ROOT, 'src/features/reports/report-charts.css'), 'utf8')
-    expect(css).toMatch(
-      /\.mb-rp-chart-svg \.mb-rp-chart-tooltip-label\s*\{[^}]*fill:\s*var\(--mb-color-float-ink\)/,
-    )
-    expect(css).toMatch(
-      /\.mb-rp-chart-svg \.mb-rp-chart-tooltip-row\s*\{[^}]*fill:\s*var\(--mb-color-float-ink\)/,
-    )
+  it('图表样式只有一份：Nivo theme 映射 float token 与语义色，不再散落 feature CSS', () => {
+    const theme = readFileSync(resolve(WEB_ROOT, 'src/styles/theme/nivoTheme.ts'), 'utf8')
+    expect(theme).toMatch(/background:\s*'var\(--mb-color-float-bg\)'/)
+    expect(theme).toMatch(/color:\s*'var\(--mb-color-float-ink\)'/)
+    expect(theme).toMatch(/case 'liabilities':\s*return 'var\(--mb-color-expense\)'/)
     const tokens = readFileSync(resolve(WEB_ROOT, 'src/styles/theme/theme-tokens.ts'), 'utf8')
     expect(tokens.match(/'--mb-color-float-bg': 'var\(--mb-color-surface-raised\)'/g)).toHaveLength(2)
     expect(tokens.match(/'--mb-color-float-ink': 'var\(--mb-color-text-primary\)'/g)).toHaveLength(2)
-    expect(css).toMatch(/\.mb-rp-chart-area--liabilities\s*\{[^}]*var\(--mb-color-expense\)/)
+    // 旧 feature 私有折线样式已删除，样式不再两处漂移。
+    const reportCss = readFileSync(resolve(WEB_ROOT, 'src/features/reports/report-charts.css'), 'utf8')
+    expect(reportCss).not.toContain('.mb-rp-chart-area--liabilities')
+    expect(reportCss).not.toContain('.mb-rp-chart-tooltip-row')
   })
 
   it('通用浮层 token 由 tooltip / shared tooltip / toast 共用，旧 chart-tooltip 名零残留', () => {
-    const files = [
+    // 图表 tooltip 样式已统一到 nivoTheme；此处只守 toast 与旧名零残留。
+    const toast = readFileSync(resolve(WEB_ROOT, 'src/features/shared/toast.css'), 'utf8')
+    expect(toast).toMatch(/var\(--mb-color-float-(bg|ink)\)/)
+    for (const rel of [
+      'src/styles/theme/nivoTheme.ts',
       'src/features/reports/report-charts.css',
       'src/features/overview/overview.css',
       'src/features/shared/toast.css',
-    ]
-    for (const rel of files) {
-      const text = readFileSync(resolve(WEB_ROOT, rel), 'utf8')
-      expect(text).toMatch(/var\(--mb-color-float-(bg|ink)\)/)
-      expect(text).not.toContain('--mb-color-chart-tooltip-')
+    ]) {
+      expect(readFileSync(resolve(WEB_ROOT, rel), 'utf8')).not.toContain('--mb-color-chart-tooltip-')
     }
     const tokens = readFileSync(resolve(WEB_ROOT, 'src/styles/theme/theme-tokens.ts'), 'utf8')
     expect(tokens).not.toContain('--mb-color-chart-tooltip-')

@@ -385,82 +385,6 @@
   color: var(--mb-color-chart-annot-neg);
 }
 
-/* 1:1 单位 viewBox：高度由 SVG height 属性（CHART_HEIGHT 单一来源）决定，
-   宽度由 JS 按容器实测写入 viewBox，字号不被缩放 */
-.mb-shared-body {
-  width: 100%;
-}
-
-.mb-shared-svg {
-  display: block;
-  width: 100%;
-  overflow: visible;
-}
-
-.mb-shared-grid line {
-  stroke: var(--mb-color-chart-grid);
-  stroke-width: var(--mb-border-width);
-}
-
-.mb-shared-grid text,
-.mb-shared-month {
-  fill: var(--mb-color-chart-axis);
-  font-family: var(--mb-font-num);
-  font-size: var(--mb-fs-0);
-}
-
-/* 1:1 单位下渲染字号 = CSS 字号；移动端取 13px，桌面默认 12px */
-.mb-shared-body.is-mobile .mb-shared-grid text,
-.mb-shared-body.is-mobile .mb-shared-month {
-  font-size: var(--mb-fs-1);
-}
-
-.mb-shared-area {
-  fill: color-mix(in srgb, var(--mb-color-accent-fill) 16%, transparent);
-}
-
-.mb-shared-chart-line {
-  fill: none;
-  stroke: var(--mb-color-accent);
-  stroke-width: calc(var(--mb-border-width) * 2.5);
-  stroke-linejoin: round;
-  stroke-linecap: round;
-}
-
-.mb-shared-dot {
-  fill: var(--mb-color-surface-raised);
-  stroke: var(--mb-color-accent);
-  stroke-width: calc(var(--mb-border-width) * 2);
-}
-
-.mb-shared-dot.is-last {
-  fill: var(--mb-color-accent-fill);
-  stroke: var(--mb-color-surface-raised);
-}
-
-.mb-shared-hit {
-  fill: transparent;
-  cursor: crosshair;
-}
-
-.mb-shared-tooltip rect {
-  fill: var(--mb-color-float-bg);
-}
-
-.mb-shared-tooltip-label {
-  fill: var(--mb-color-float-ink);
-  font-family: var(--mb-font-ui);
-  font-size: var(--mb-fs-0);
-  opacity: 0.68;
-}
-
-.mb-shared-tooltip-value {
-  fill: var(--mb-color-float-ink);
-  font-family: var(--mb-font-num);
-  font-size: var(--mb-fs-1);
-  font-weight: 600;
-}
-
 /* ===== 支出图表（趋势 + 分类构成） ===== */
 
 .mb-dp-charts {
@@ -474,24 +398,6 @@
 .mb-ov-chart-card,
 .mb-ov-pie-card {
   min-width: 0;
-}
-
-/* 支出口径统一用支出色，方向不再靠正负号单独表达 */
-.mb-ov-chart-card .mb-shared-chart-line {
-  stroke: var(--mb-color-expense);
-}
-
-.mb-ov-chart-card .mb-shared-area {
-  fill: color-mix(in srgb, var(--mb-color-expense) 14%, transparent);
-}
-
-.mb-ov-chart-card .mb-shared-dot {
-  stroke: var(--mb-color-expense);
-}
-
-.mb-ov-chart-card .mb-shared-dot.is-last {
-  fill: var(--mb-color-expense);
-  stroke: var(--mb-color-surface-raised);
 }
 
 @media (max-width: 1180px) {

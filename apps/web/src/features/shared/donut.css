@@ -190,40 +190,9 @@
   justify-content: center;
 }
 
-.mb-rp-donut-svg {
-  flex: none;
-  shape-rendering: geometricPrecision;
-}
-
-.mb-rp-donut-slice {
+/* Nivo 原生 arcs 全部可点击下钻，指针形态给出可交互提示。 */
+.mb-rp-donut-chart [data-testid^="arc."] {
   cursor: pointer;
-}
-
-.mb-rp-donut-arc,
-.mb-rp-donut-rest {
-  pointer-events: none;
-}
-
-.mb-rp-donut-slice:hover .mb-rp-donut-arc {
-  opacity: 0.86;
-}
-
-.mb-rp-donut-hit {
-  pointer-events: all;
-  cursor: pointer;
-}
-
-.mb-rp-donut-center-label {
-  fill: var(--mb-color-text-tertiary);
-  font-size: var(--mb-fs-0);
-}
-
-.mb-rp-donut-center-value {
-  fill: var(--mb-color-text-primary);
-  font-family: var(--mb-font-num);
-  font-size: var(--mb-fs-3);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
 }
 
 .mb-rp-donut-legend {

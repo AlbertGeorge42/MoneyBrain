@@ -1,13 +1,14 @@
 /**
- * 渐进式现金流桑基：组 → 成员两级展开。
+ * 渐进式现金流桑基：组 → 成员两级展开（Nivo 原生绘制）。
  *
  * 守护口径：初始每个一级分类 / 账户分类折叠成组节点；点击展开直接成员，
  * 再点成员收起；不展开更深层级。投影只改可见节点与连线，不改任何守恒合计。
+ * 布局 / hover / tooltip 由 Nivo 原生层承担；展开操作锚在节点标签
+ * （data-node-id，可展开节点带 role=button 与键盘支持）。
  */
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import { CashSankeyChart } from '@/features/reports/CashSankey'
-import { frameProgress, interpolateSankeyFrame, type SankeyFrame } from '@/features/reports/useAnimatedSankeyFrame'
 import { mapCashReport } from '@/features/reports/apiReports'
 import { assignNodeActivities, deriveCashSankey, projectCashSankey, sankeyOrder, type CashSankey, type CashSankeyLink, type CashSankeyNode } from '@/features/reports/cashSankeyModel'
 import { makeLedger } from '../helpers/ledger'
@@ -60,6 +61,15 @@ const totals = (data: CashSankey) => ({
   opening: data.opening, closing: data.closing, inflow: data.inflow,
   outflow: data.outflow, difference: data.difference, transferTotal: data.transferTotal,
 })
+
+/** 节点标签：data-node-id 是 Nivo 渲染层唯一的业务身份锚点（渐变 defs 在独立 svg，须限定主图）。 */
+function nodeLabel(container: HTMLElement, nodeId: string): SVGTextElement | null {
+  return container.querySelector<SVGTextElement>('svg[role="img"]')?.querySelector(`[data-node-id="${nodeId}"]`) ?? null
+}
+
+function chartSvg(container: HTMLElement): SVGSVGElement {
+  return container.querySelector('svg[role="img"]')!
+}
 
 describe('projectCashSankey：组 → 成员投影', () => {
   it('默认折叠：一级分类与账户分类各成一个组节点', () => {
@@ -122,26 +132,27 @@ describe('projectCashSankey：组 → 成员投影', () => {
 describe('CashSankeyChart：点击展开 / 收起', () => {
   it('点击组节点展开成员，再点成员收起', () => {
     const { container } = render(<CashSankeyChart data={fixture()} device="desktop" animate={false} />)
-    const cashGroup = () => container.querySelector<SVGGElement>('.mb-rp-sankey-node[data-id="grp:acctcat:cash"]')
+    const cashGroup = () => nodeLabel(container, 'grp:acctcat:cash')!
     expect(cashGroup()).not.toBeNull()
-    expect(cashGroup()?.getAttribute('aria-expanded')).toBe('false')
+    expect(cashGroup().getAttribute('role')).toBe('button')
+    expect(cashGroup().getAttribute('aria-expanded')).toBe('false')
 
-    fireEvent.click(cashGroup()!)
-    expect(container.querySelector('[data-id="grp:acctcat:cash"]')).toBeNull()
-    const a1 = container.querySelector<SVGGElement>('.mb-rp-sankey-node[data-id="acct:a1"]')!
+    fireEvent.click(cashGroup())
+    expect(nodeLabel(container, 'grp:acctcat:cash')).toBeNull()
+    const a1 = nodeLabel(container, 'acct:a1')!
     expect(a1).not.toBeNull()
     expect(a1.getAttribute('aria-expanded')).toBe('true')
 
     fireEvent.click(a1)
-    expect(container.querySelector('[data-id="grp:acctcat:cash"]')).not.toBeNull()
+    expect(nodeLabel(container, 'grp:acctcat:cash')).not.toBeNull()
     cleanup()
   })
 
   it('键盘 Enter / 空格可展开，数据层守恒仍为 0', () => {
     const { container } = render(<CashSankeyChart data={fixture()} device="desktop" animate={false} />)
-    const foodGroup = container.querySelector<SVGGElement>('.mb-rp-sankey-node[data-id="grp:cat:in:food"]')!
+    const foodGroup = nodeLabel(container, 'grp:cat:in:food')!
     fireEvent.keyDown(foodGroup, { key: 'Enter' })
-    expect(container.querySelector('[data-id="in:food_lunch"]')).not.toBeNull()
+    expect(nodeLabel(container, 'in:food_lunch')).not.toBeNull()
     expect(container.querySelector('.mb-rp-sankey-check')).toBeNull()
     cleanup()
   })
@@ -149,30 +160,26 @@ describe('CashSankeyChart：点击展开 / 收起', () => {
   it('移动端 Top N 聚合与渐进式投影叠加：组可展开，无守恒脚注 DOM', () => {
     const { container } = render(<CashSankeyChart data={fixture()} device="mobile" animate={false} />)
     // 移动端仍渲染桑基，组节点可见且可点击展开
-    expect(container.querySelector('.mb-rp-sankey-svg')).not.toBeNull()
-    const cashGroup = container.querySelector<SVGGElement>('.mb-rp-sankey-node[data-id="grp:acctcat:cash"]')!
+    expect(chartSvg(container)).not.toBeNull()
+    const cashGroup = nodeLabel(container, 'grp:acctcat:cash')!
     expect(cashGroup).not.toBeNull()
     fireEvent.click(cashGroup)
-    expect(container.querySelector('[data-id="acct:a1"]')).not.toBeNull()
+    expect(nodeLabel(container, 'acct:a1')).not.toBeNull()
     expect(container.querySelector('.mb-rp-sankey-check')).toBeNull()
     cleanup()
   })
 
-  it('移动端 SVG 标记 data-device；无测量时 viewBox 回落 360，桌面端固定 1080', () => {
+  it('无测量时宽度回落：移动端 360，桌面端 1080', () => {
     const mobile = render(<CashSankeyChart data={fixture()} device="mobile" animate={false} />)
-    const svg = mobile.container.querySelector('.mb-rp-sankey-svg')!
-    expect(svg.getAttribute('data-device')).toBe('mobile')
-    expect(svg.getAttribute('viewBox')?.split(' ')[2]).toBe('360')
+    expect(chartSvg(mobile.container).getAttribute('width')).toBe('360')
     cleanup()
     const desktop = render(<CashSankeyChart data={fixture()} device="desktop" animate={false} />)
-    const dsvg = desktop.container.querySelector('.mb-rp-sankey-svg')!
-    expect(dsvg.getAttribute('data-device')).toBe('desktop')
-    expect(dsvg.getAttribute('viewBox')?.split(' ')[2]).toBe('1080')
+    expect(chartSvg(desktop.container).getAttribute('width')).toBe('1080')
     cleanup()
   })
 
-  it('移动端 viewBox 宽度跟随容器实测宽度，保证 SVG 内文字按真实 px 渲染不缩放', () => {
-    // 模拟 ResizeObserver 测到容器 338px：viewBox 宽度应等于 338，1 单位 = 1 CSS px。
+  it('移动端图形宽度跟随容器实测宽度，保证 SVG 内文字按真实 px 渲染不缩放', () => {
+    // 模拟 ResizeObserver 测到容器 338px：SVG 宽度应等于 338，1 单位 = 1 CSS px。
     const originalRO = globalThis.ResizeObserver
     const originalWidth = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'clientWidth')
     let roCallback: ResizeObserverCallback = () => {}
@@ -189,8 +196,7 @@ describe('CashSankeyChart：点击展开 / 收起', () => {
       act(() => {
         container = render(<CashSankeyChart data={fixture()} device="mobile" animate={false} />).container
       })
-      const svg = container.querySelector('.mb-rp-sankey-svg')!
-      expect(svg.getAttribute('viewBox')?.split(' ')[2]).toBe('338')
+      expect(chartSvg(container).getAttribute('width')).toBe('338')
     } finally {
       globalThis.ResizeObserver = originalRO
       if (originalWidth) Object.defineProperty(HTMLElement.prototype, 'clientWidth', originalWidth)
@@ -396,7 +402,7 @@ describe('deriveCashSankey：左右非现金节点按账户分类归组', () => 
 })
 
 describe('CashSankeyChart：现金流活动着色与图例', () => {
-  it('ribbon 按活动着色，内部转账用 transfer，图例给出文字冗余编码', () => {
+  it('条带按活动着色（渐变透传活动色），图例给出文字冗余编码', () => {
     const base = fixture()
     const data: CashSankey = {
       ...base,
@@ -415,13 +421,12 @@ describe('CashSankeyChart：现金流活动着色与图例', () => {
       ],
     }
     const { container } = render(<CashSankeyChart data={data} device="desktop" animate={false} />)
-    fireEvent.click(container.querySelector('[data-id="grp:acctcat:cash"]')!)
-    fireEvent.click(container.querySelector('[data-id="grp:cat:in:food"]')!)
-    for (const activity of ['operating', 'investing', 'financing']) {
-      expect(container.querySelector(`.mb-rp-sankey-tone--${activity} .mb-rp-sankey-ribbon`)).not.toBeNull()
-      expect(container.querySelector(`.mb-rp-sankey-tone--${activity} .mb-rp-sankey-node-body`)).not.toBeNull()
-    }
-    expect(container.querySelector('.mb-rp-sankey-tone--transfer .mb-rp-sankey-ribbon')).not.toBeNull()
+    // a3 是 transfer（不绘制）；其余三条各带本活动色，渐变两端同色。
+    const stopColors = [...chartSvg(container).querySelectorAll('stop')]
+      .map((stop) => stop.getAttribute('stop-color'))
+    expect(stopColors).toContain('var(--mb-color-activity-operating)')
+    expect(stopColors).toContain('var(--mb-color-activity-investing)')
+    expect(stopColors).toContain('var(--mb-color-activity-financing)')
     const legend = container.querySelectorAll('.mb-rp-sankey-legend-item')
     expect(Array.from(legend).map((item) => item.textContent)).toEqual(['经营', '投资', '筹资', '其他'])
     cleanup()
@@ -443,191 +448,7 @@ describe('CashSankeyChart：现金流活动着色与图例', () => {
   })
 })
 
-describe('桑基展开折叠动画：几何插值', () => {
-  const mkNode = (id: string, y: number, h: number, groupId?: string, isGroup = false) => ({
-    id, groupId, isGroup, x: 0, y, h, opacity: 1, render: { id },
-  })
-  const mkLink = (id: string, y1: number, y2: number, height: number) => ({
-    id, x1: 0, x2: 1, y1, y2, height, opacity: 1, transfer: false, render: { id },
-  })
-  const from: SankeyFrame = {
-    nodes: new Map([
-      ['a', mkNode('a', 10, 20)],
-      ['gone', mkNode('gone', 30, 40)],
-    ]),
-    links: new Map([
-      ['l1', mkLink('l1', 10, 30, 5)],
-      ['l-gone', mkLink('l-gone', 1, 2, 3)],
-    ]),
-    height: 100,
-  }
-  const to: SankeyFrame = {
-    nodes: new Map([
-      ['a', mkNode('a', 50, 60)],
-      ['fresh', mkNode('fresh', 70, 80)],
-    ]),
-    links: new Map([
-      ['l1', mkLink('l1', 50, 70, 9)],
-      ['l-fresh', mkLink('l-fresh', 4, 5, 6)],
-    ]),
-    height: 140,
-  }
-
-  it('共有元素按 t 插值，t=0 回落起点、t=1 落到终点', () => {
-    const start = interpolateSankeyFrame(from, to, 0)
-    expect(start.nodes.get('a')).toMatchObject({ y: 10, h: 20, opacity: 1 })
-    const end = interpolateSankeyFrame(from, to, 1)
-    expect(end.nodes.get('a')).toMatchObject({ y: 50, h: 60, opacity: 1 })
-    const mid = interpolateSankeyFrame(from, to, 0.5)
-    expect(mid.nodes.get('a')).toMatchObject({ y: 30, h: 40, opacity: 1 })
-    expect(mid.links.get('l1')).toMatchObject({ y1: 30, y2: 50, height: 7, opacity: 1 })
-    expect(mid.height).toBe(120)
-  })
-
-  it('新 key 线性淡入：t=0 透明、t=1 到位', () => {
-    expect(interpolateSankeyFrame(from, to, 0).nodes.get('fresh')?.opacity).toBe(0)
-    expect(interpolateSankeyFrame(from, to, 0.5).nodes.get('fresh')?.opacity).toBeCloseTo(0.5)
-    expect(interpolateSankeyFrame(from, to, 1).nodes.get('fresh')?.opacity).toBe(1)
-    expect(interpolateSankeyFrame(from, to, 1).nodes.get('fresh')).toMatchObject({ y: 70, h: 80 })
-  })
-
-  it('退出 key 线性淡出，t=1 归零', () => {
-    expect(interpolateSankeyFrame(from, to, 0.5).nodes.get('gone')?.opacity).toBeCloseTo(0.5)
-    expect(interpolateSankeyFrame(from, to, 0.5).links.get('l-gone')?.opacity).toBeCloseTo(0.5)
-    expect(interpolateSankeyFrame(from, to, 1).nodes.get('gone')?.opacity).toBe(0)
-  })
-
-  it('互补交接：任一时刻进入与退出的 opacity 之和恒为 1（无空档、无重影）', () => {
-    for (const t of [0, 0.2, 0.4, 0.5, 0.6, 0.8, 1]) {
-      const frame = interpolateSankeyFrame(from, to, t)
-      const sum = (frame.nodes.get('fresh')?.opacity ?? 0) + (frame.nodes.get('gone')?.opacity ?? 0)
-      expect(sum).toBeCloseTo(1)
-    }
-  })
-
-  it('组↔成员桥接：展开时成员从组几何散开，收起时成员向组几何聚拢', () => {
-    // 展开：from 有组节点 grp:g，to 有两个成员指向 grp:g
-    const collapsed: SankeyFrame = {
-      ...from,
-      nodes: new Map([['grp:g', mkNode('grp:g', 30, 100, 'grp:g', true)]]),
-      links: new Map(),
-    }
-    const expanded: SankeyFrame = {
-      ...to,
-      nodes: new Map([
-        ['m1', mkNode('m1', 10, 45, 'grp:g')],
-        ['m2', mkNode('m2', 85, 45, 'grp:g')],
-      ]),
-      links: new Map(),
-    }
-    // t=0：成员起点落在组的位置（散开前）
-    const opening = interpolateSankeyFrame(collapsed, expanded, 0)
-    expect(opening.nodes.get('m1')).toMatchObject({ y: 30, h: 100, opacity: 0 })
-    expect(opening.nodes.get('m2')).toMatchObject({ y: 30, h: 100, opacity: 0 })
-    // t=1：成员各就各位
-    const opened = interpolateSankeyFrame(collapsed, expanded, 1)
-    expect(opened.nodes.get('m1')).toMatchObject({ y: 10, h: 45, opacity: 1 })
-    // 收起：成员退出并聚拢回组几何（t=0 起于成员、t=1 落到组）
-    const closingStart = interpolateSankeyFrame(expanded, collapsed, 0)
-    const closingEnd = interpolateSankeyFrame(expanded, collapsed, 1)
-    expect(closingStart.nodes.get('m1')).toMatchObject({ y: 10, h: 45, opacity: 1 })
-    expect(closingEnd.nodes.get('m1')).toMatchObject({ y: 30, h: 100, opacity: 0 })
-    // 组节点作为新元素从自身几何淡入
-    expect(interpolateSankeyFrame(expanded, collapsed, 0).nodes.get('grp:g')?.opacity).toBe(0)
-  })
-
-  it('纯函数：不修改入参', () => {
-    const fromSnapshot = [...from.nodes].map(([k, v]) => [k, { ...v }])
-    interpolateSankeyFrame(from, to, 0.5)
-    expect([...from.nodes].map(([k, v]) => [k, { ...v }])).toEqual(fromSnapshot)
-  })
-})
-
-describe('CashSankeyChart：动画开关', () => {
-  it('animate=false 时关闭动画，点击后新成员直接以终态几何出现（opacity=1）', () => {
-    const { container } = render(<CashSankeyChart data={fixture()} device="desktop" animate={false} />)
-    const cashGroup = container.querySelector<SVGGElement>('.mb-rp-sankey-node[data-id="grp:acctcat:cash"]')!
-    fireEvent.click(cashGroup)
-    const a1 = container.querySelector<SVGGElement>('.mb-rp-sankey-node[data-id="acct:a1"]')!
-    expect(a1).not.toBeNull()
-    expect(a1.getAttribute('opacity')).toBe('1')
-    cleanup()
-  })
-})
-
-describe('桑基动画：帧进度（首帧不得跳到终点）', () => {
-  it('首帧以当前 now 为起点，t=0', () => {
-    const first = frameProgress(1000, 0, 420)
-    expect(first).toEqual({ t: 0, start: 1000 })
-  })
-
-  it('随后帧相对首帧推进，t 单调递增', () => {
-    const first = frameProgress(1000, 0, 420)
-    const mid = frameProgress(1210, first.start, 420)
-    const end = frameProgress(1420, first.start, 420)
-    expect(mid.t).toBeCloseTo(0.5)
-    expect(end.t).toBe(1)
-  })
-
-  it('now 早于 start（帧时间戳错位）时 t 钳制为 0，不外插跳变', () => {
-    expect(frameProgress(900, 1000, 420).t).toBe(0)
-  })
-
-  it('超过时长 t 钳制为 1，末尾才到终点', () => {
-    expect(frameProgress(9999, 1000, 420).t).toBe(1)
-  })
-})
-
-describe('CashSankeyChart：连续动画不闪现（回归）', () => {
-  const opacityOf = (container: HTMLElement, id: string) =>
-    container.querySelector<SVGGElement>(`.mb-rp-sankey-node[data-id="${id}"]`)?.getAttribute('opacity')
-
-  it('展开→收起→展开：每轮进入元素首帧从透明开始，退出元素不残留到下一轮', () => {
-    let cbs: Array<(now: number) => void> = []
-    vi.stubGlobal('requestAnimationFrame', (cb: (now: number) => void) => { cbs.push(cb); return cbs.length })
-    vi.stubGlobal('cancelAnimationFrame', () => {})
-    const container = render(<CashSankeyChart data={fixture()} device="desktop" animate />).container
-
-    const finish = () => {
-      let now = 1000
-      let step = 0
-      while (cbs.length && step < 12) {
-        const cb = cbs.shift()!
-        now += 420 / 6
-        act(() => { cb(now) })
-        step++
-      }
-    }
-
-    // R1 展开：成员首帧透明，末帧组退出且被清除（不在 DOM 中）
-    cbs = []
-    act(() => { fireEvent.click(container.querySelector('[data-id="grp:acctcat:cash"]')!) })
-    expect(opacityOf(container, 'acct:a1')).toBe('0')
-    finish()
-    expect(container.querySelector('[data-id="grp:acctcat:cash"]')).toBeNull()
-
-    // R2 收起：组作为进入元素首帧必须透明（旧 bug 会闪成 1）
-    cbs = []
-    act(() => { fireEvent.click(container.querySelector('[data-id="acct:a1"]')!) })
-    expect(opacityOf(container, 'grp:acctcat:cash')).toBe('0')
-    finish()
-    expect(container.querySelector('[data-id="acct:a1"]')).toBeNull()
-
-    // R3 再展开：成员首帧仍透明，末帧稳定
-    cbs = []
-    act(() => { fireEvent.click(container.querySelector('[data-id="grp:acctcat:cash"]')!) })
-    expect(opacityOf(container, 'acct:a1')).toBe('0')
-    finish()
-    expect(opacityOf(container, 'acct:a1')).toBe('1')
-    expect(container.querySelector('[data-id="grp:acctcat:cash"]')).toBeNull()
-
-    cleanup()
-    vi.unstubAllGlobals()
-  })
-})
-
-// ===== 回归：单成员账户分类组 / 活动色排序 / 标签垂直居中 =====
-describe('桑基分组与排序口径修复', () => {
+describe('桑基分组与排序口径', () => {
   const mkNode = (
     id: string, name: string, layer: 0 | 1 | 2, amount: number,
     groupId: string | undefined, groupName: string | undefined,
@@ -674,14 +495,14 @@ describe('桑基分组与排序口径修复', () => {
     expect(loneView.nodes[0]!.expandable).toBe(false)
 
     const { container } = render(<CashSankeyChart data={data} device="desktop" animate={false} />)
-    const group = () => container.querySelector<SVGGElement>('.mb-rp-sankey-node[data-id="out:grp-inv"]')!
+    const group = () => nodeLabel(container, 'out:grp-inv')!
     expect(group().getAttribute('aria-expanded')).toBe('false')
     fireEvent.click(group())
-    const member = container.querySelector<SVGGElement>('.mb-rp-sankey-node[data-id="out:nct:buy:xq"]')!
+    const member = nodeLabel(container, 'out:nct:buy:xq')!
     expect(member).not.toBeNull()
     expect(member.getAttribute('aria-expanded')).toBe('true')
     fireEvent.click(member)
-    expect(container.querySelector('[data-id="out:grp-inv"]')).not.toBeNull()
+    expect(nodeLabel(container, 'out:grp-inv')).not.toBeNull()
     cleanup()
   })
 
@@ -700,7 +521,7 @@ describe('桑基分组与排序口径修复', () => {
     ])
   })
 
-  it('标签相对节点垂直居中：分类节点名称/金额围绕节点中心', () => {
+  it('标签纵向落在节点中心，常驻只有名称（金额在悬浮卡片）', () => {
     const data = baseData(
       [
         mkNode('acct:wx', '微信', 1, 10_000, 'grp-cash', '现金', null),
@@ -709,19 +530,14 @@ describe('桑基分组与排序口径修复', () => {
       [mkLink('acct:wx', 'out:rent', 10_000, 'operating')],
     )
     const { container } = render(<CashSankeyChart data={data} device="desktop" animate={false} />)
-    const rent = container.querySelector<SVGGElement>('[data-id="out:rent"]')!
-    const body = rent.querySelector('.mb-rp-sankey-node-body')!
-    const name = rent.querySelector('.mb-rp-sankey-name')!
-    const value = rent.querySelector('.mb-rp-sankey-value')!
-    const y = (el: Element) => Number(el.getAttribute('y'))
-    const gy = y(body)
-    const gh = Number(body.getAttribute('height'))
-    const cy = gy + gh / 2
-    // 名称在中心上方、金额在中心下方，且都落在节点纵向范围内（相对居中而非顶部）。
-    expect(y(name)).toBeLessThan(cy)
-    expect(y(value)).toBeGreaterThan(cy)
-    expect(y(name)).toBeGreaterThanOrEqual(gy)
-    expect(y(value)).toBeLessThanOrEqual(gy + gh)
+    const rent = nodeLabel(container, 'out:rent')!
+    expect(rent.textContent).toBe('房租')
+    // Nivo labelPosition="outside"：右列节点（x 过半）标签锚在节点右侧（start）。
+    expect(rent.getAttribute('text-anchor')).toBe('start')
+    const wx = nodeLabel(container, 'acct:wx')!
+    // 中列节点 x < 半宽，标签锚在节点左侧（end），与左列同向。
+    expect(wx.getAttribute('text-anchor')).toBe('end')
+    expect(container.querySelector('.mb-rp-sankey-value')).toBeNull()
     cleanup()
   })
 
@@ -742,27 +558,6 @@ describe('桑基分组与排序口径修复', () => {
     expect(accounts.slice().sort(sankeyOrder).map((node) => node.id)).toEqual(['acct:a', 'acct:b', 'acct:c'])
   })
 
-  it('最小 ribbon 与节点竖条共用最小高度，且 ribbon 不超出节点', () => {
-    const data = baseData(
-      [
-        mkNode('acct:wx', '微信', 1, 100_000, 'self:acct:wx', '微信', null),
-        mkNode('out:small', '手续费', 2, 1, 'self:out:small', '手续费', 'operating'),
-      ],
-      [mkLink('acct:wx', 'out:small', 1, 'operating')],
-    )
-    const { container } = render(<CashSankeyChart data={data} device="desktop" animate={false} />)
-    // ribbonPath: M x y1 ... L x (y2+h) ...，第 8 / 10 个数即 y2 与 y2+h。
-    const nums = container.querySelector('.mb-rp-sankey-ribbon')!.getAttribute('d')!
-      .match(/-?\d+(?:\.\d+)?/g)!.map(Number)
-    const ribbonH = nums[9] - nums[7]
-    expect(ribbonH).toBe(5) // PC 的 minBandH
-    const nodeH = Number(container.querySelector('[data-id="out:small"] .mb-rp-sankey-node-body')!
-      .getAttribute('height'))
-    // 节点条高度严格等于 ribbon 高度：只有一条带时二者重合，不再被两行文字撑到 32px。
-    expect(nodeH).toBe(ribbonH)
-    cleanup()
-  })
-
   it('叶子一级分类（组名与成员名相同）无子类别，不可点击展开', () => {
     // 后端对叶子一级分类也下发 group，但组名就是自身名，展开只会显示同一节点。
     const leaf = baseData(
@@ -779,7 +574,7 @@ describe('桑基分组与排序口径修复', () => {
     expect(group.isGroup).toBe(false)
 
     const { container } = render(<CashSankeyChart data={leaf} device="desktop" animate={false} />)
-    const el = container.querySelector<SVGGElement>('.mb-rp-sankey-node[data-id="in:grp-cat"]')!
+    const el = nodeLabel(container, 'in:grp-cat')!
     expect(el).not.toBeNull()
     expect(el.getAttribute('role')).toBeNull()
     expect(el.getAttribute('aria-expanded')).toBeNull()
@@ -841,45 +636,6 @@ describe('桑基分组与排序口径修复', () => {
     expect(result.outflow).toBe(200)
     expect(result.difference).toBe(0)
   })
-
-  it('中列出边按右列节点顺序堆叠，金额最大的投资带不横穿其他活动', () => {
-    // 右列自上而下：经营 → 投资 → 筹资；金额故意倒挂（投资最大）来验证
-    // ribbon 顺序跟随目标节点而不是金额，否则大带会从上端横穿所有绿色带。
-    const data = baseData(
-      [
-        { ...mkNode('acct:wx', '微信', 1, 40_000, 'self:acct:wx', '微信', null), rank: 0 },
-        { ...mkNode('out:op', '餐饮', 2, 3_000, 'self:out:op', '餐饮', 'operating'), rank: 1 },
-        { ...mkNode('out:inv', '投资', 2, 31_000, 'self:out:inv', '投资', 'investing'), rank: 2 },
-        { ...mkNode('out:fin', '负债', 2, 6_000, 'self:out:fin', '负债', 'financing'), rank: 3 },
-      ],
-      [
-        mkLink('acct:wx', 'out:op', 3_000, 'operating'),
-        mkLink('acct:wx', 'out:inv', 31_000, 'investing'),
-        mkLink('acct:wx', 'out:fin', 6_000, 'financing'),
-      ],
-    )
-    const { container } = render(<CashSankeyChart data={data} device="desktop" animate={false} />)
-    const y2Of = (g: Element) => Number(g.querySelector('.mb-rp-sankey-ribbon')!.getAttribute('d')!
-      .match(/-?\d+(?:\.\d+)?/g)![7])
-    const targetY = (id: string) => Number(container.querySelector(`[data-id="${id}"] .mb-rp-sankey-node-body`)!
-      .getAttribute('y'))
-    const ribbons = [...container.querySelectorAll('.mb-rp-sankey-link')]
-    const inv = ribbons.find((g) => g.classList.contains('mb-rp-sankey-tone--investing'))!
-    const op = ribbons.find((g) => g.classList.contains('mb-rp-sankey-tone--operating'))!
-    const fin = ribbons.find((g) => g.classList.contains('mb-rp-sankey-tone--financing'))!
-    // 目标节点确实按活动顺序排列。
-    expect(targetY('out:op')).toBeLessThan(targetY('out:inv'))
-    expect(targetY('out:inv')).toBeLessThan(targetY('out:fin'))
-    // 出边在账户节点上的起点 y1 也按目标顺序递增：无交叉。
-    const startY = (g: Element) => Number(g.querySelector('.mb-rp-sankey-ribbon')!.getAttribute('d')!
-      .match(/-?\d+(?:\.\d+)?/g)![1])
-    expect(startY(op)).toBeLessThan(startY(inv))
-    expect(startY(inv)).toBeLessThan(startY(fin))
-    // y2 落在各自目标的入口，顺序同样递增。
-    expect(y2Of(op)).toBeLessThan(y2Of(inv))
-    expect(y2Of(inv)).toBeLessThan(y2Of(fin))
-    cleanup()
-  })
 })
 
 describe('移动端「其他 (N)」按活动独立聚合：稳定分组、带活动色、展开不重排', () => {
@@ -933,32 +689,34 @@ describe('移动端「其他 (N)」按活动独立聚合：稳定分组、带活
   })
 
   const mergedNode = (container: HTMLElement, activity = 'operating') =>
-    container.querySelector<SVGGElement>(`.mb-rp-sankey-node[data-id="in:merged:${activity}"]`)
-  const info = (el: SVGGElement | null) => {
+    nodeLabel(container, `in:merged:${activity}`)
+  const info = (el: SVGTextElement | null) => {
     if (!el) return null
     return {
-      name: el.querySelector('.mb-rp-sankey-name')?.textContent,
-      amount: el.getAttribute('data-amount'),
+      name: el.textContent,
       role: el.getAttribute('role'),
       expanded: el.getAttribute('aria-expanded'),
-      tone: [...el.classList].find((c) => c.startsWith('mb-rp-sankey-tone--')),
     }
   }
 
-  it('每个活动独立聚合：只有超额的 operating 生成「其他 (1)」，且带 operating 色', () => {
+  it('每个活动独立聚合：只有超额的 operating 生成「其他 (1)」', () => {
     const { container } = render(<CashSankeyChart data={mergedFixture()} device="mobile" animate={false} />)
     const op = info(mergedNode(container, 'operating'))!
     expect(op.name).toBe('其他 (1)')
-    expect(op.amount).toBe('70') // operating 组 g1=100/g2=90/g4=80/g3=70 → top3 保留，g3(70) 出局
-    expect(op.tone).toBe('mb-rp-sankey-tone--operating')
+    // 金额在悬浮卡片交代：hover「其他」节点可见 70 分 = ¥0.70。
+    const labels = Array.from(container.querySelectorAll<SVGTextElement>('[data-node-id]'))
+    const index = labels.findIndex((label) => label.getAttribute('data-node-id') === 'in:merged:operating')
+    const rects = [...chartSvg(container).querySelectorAll('rect')].filter((rect) => rect.getAttribute('rx') !== null)
+    fireEvent.mouseOver(rects[index]!, { clientX: 10, clientY: 10 })
+    expect(container.querySelector('[data-testid="chart-tooltip"]')?.textContent).toContain('¥0.70')
     // investing 只有 2 组、financing 只有 1 组，均未超额 → 没有各自的「其他」
     expect(mergedNode(container, 'investing')).toBeNull()
     expect(mergedNode(container, 'financing')).toBeNull()
     // 被合并的 g3 不显示，investing/financing 的组全部保留（投影后单成员组 id 为 grp:xxx）
-    expect(container.querySelector('[data-id="grp:g3"]')).toBeNull()
-    expect(container.querySelector('[data-id="grp:g6"]')).not.toBeNull()
-    expect(container.querySelector('[data-id="grp:g7"]')).not.toBeNull()
-    expect(container.querySelector('[data-id="grp:g8"]')).not.toBeNull()
+    expect(nodeLabel(container, 'grp:g3')).toBeNull()
+    expect(nodeLabel(container, 'grp:g6')).not.toBeNull()
+    expect(nodeLabel(container, 'grp:g7')).not.toBeNull()
+    expect(nodeLabel(container, 'grp:g8')).not.toBeNull()
     cleanup()
   })
 
@@ -966,16 +724,16 @@ describe('移动端「其他 (N)」按活动独立聚合：稳定分组、带活
     const { container } = render(<CashSankeyChart data={mergedFixture()} device="mobile" animate={false} />)
     const before = info(mergedNode(container, 'operating'))!
     // 展开 g4（operating top3 内的可展开组）。
-    fireEvent.click(container.querySelector<SVGGElement>('.mb-rp-sankey-node[data-id="grp:g4"]')!)
-    expect(container.querySelector('[data-id="in:g4a"]')).not.toBeNull()
-    expect(container.querySelector('[data-id="in:g4b"]')).not.toBeNull()
-    // 「其他」成员数、金额、名称、色完全不变。
+    fireEvent.click(nodeLabel(container, 'grp:g4')!)
+    expect(nodeLabel(container, 'in:g4a')).not.toBeNull()
+    expect(nodeLabel(container, 'in:g4b')).not.toBeNull()
+    // 「其他」成员数、金额、名称完全不变。
     expect(info(mergedNode(container, 'operating'))).toEqual(before)
     // g3 仍被合并，没有冒出来。
-    expect(container.querySelector('[data-id="grp:g3"]')).toBeNull()
+    expect(nodeLabel(container, 'grp:g3')).toBeNull()
     // 全部层0可见 id 不变（除 g4 展开为两成员）。
-    const ids = [...container.querySelectorAll('.mb-rp-sankey-node[data-layer="0"]')]
-      .map((el) => el.getAttribute('data-id'))
+    const ids = [...container.querySelectorAll<SVGTextElement>('[data-node-id]')]
+      .map((el) => el.getAttribute('data-node-id'))
     expect(ids).toContain('grp:g1')
     expect(ids).toContain('grp:g2')
     expect(ids).toContain('in:g4a')
@@ -990,12 +748,12 @@ describe('移动端「其他 (N)」按活动独立聚合：稳定分组、带活
     expect(before.role).toBeNull()
     expect(before.expanded).toBeNull()
     fireEvent.click(el)
-    expect(container.querySelector('[data-id="in:g4a"]')).toBeNull()
+    expect(nodeLabel(container, 'in:g4a')).toBeNull()
     expect(info(mergedNode(container, 'operating'))).toEqual(before)
     cleanup()
   })
 
-  it('多活动同时超额时，各自生成一个带本活动色的「其他」', () => {
+  it('多活动同时超额时，各自生成一个「其他」', () => {
     const data = mergedFixture()
     // 再给 investing 补 3 组（合计超额）、financing 补 3 组。
     const extra = [
@@ -1012,8 +770,6 @@ describe('移动端「其他 (N)」按活动独立聚合：稳定分组、带活
     // investing: 60/50/45/35 → top3 保留，35 出局
     const inv = info(mergedNode(container, 'investing'))!
     expect(inv.name).toBe('其他 (1)')
-    expect(inv.amount).toBe('35')
-    expect(inv.tone).toBe('mb-rp-sankey-tone--investing')
     // financing: 40/30/20 → top3 保留，无其他（恰好 3 组）
     expect(mergedNode(container, 'financing')).toBeNull()
     cleanup()

@@ -361,7 +361,7 @@ describe('资产负债表：走势在前、单框双环按分类占比', () => {
     expect(assetLegend).toContain('投资')
     expect(assetLegend).toContain('储蓄')
     expect(assetLegend).toContain('现金等价')
-    expect(sides[0].querySelectorAll('.mb-rp-donut-slice[data-view="root"]')).toHaveLength(3)
+    expect(sides[0].querySelectorAll('[data-testid^="arc."]')).toHaveLength(3)
     expect((sides[1].querySelector('.mb-rp-donut-legend')?.textContent ?? '')).toContain('信用账户')
   })
 })
@@ -420,7 +420,7 @@ describe('账户分类按设置平铺（真实库父子结构）', () => {
     expect(table.textContent).toContain('投资')
     // 资产环也按三个分类切块，而不是只画一个「资产」扇区。
     const assetSide = document.querySelectorAll('.mb-rp-compare-side')[0]
-    expect(assetSide.querySelectorAll('.mb-rp-donut-slice[data-view="root"]')).toHaveLength(3)
+    expect(assetSide.querySelectorAll('[data-testid^="arc."]')).toHaveLength(3)
   })
 })
 
@@ -464,7 +464,7 @@ describe('移动端构成环跟随分段切换', () => {
     expect(container.querySelectorAll('.mb-rp-compare')).toHaveLength(0)
     const donuts = container.querySelectorAll('.mb-rp-donut')
     expect(donuts).toHaveLength(1)
-    expect(donuts[0].querySelectorAll('.mb-rp-donut-slice')).toHaveLength(2)
+    expect(donuts[0].querySelectorAll('[data-testid^="arc."]')).toHaveLength(2)
     expect(screen.getByText('资产构成')).toBeInTheDocument()
   })
 })

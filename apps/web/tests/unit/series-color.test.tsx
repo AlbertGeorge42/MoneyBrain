@@ -101,9 +101,8 @@ function expenseColors(container: HTMLElement): Map<string, string> {
 
 function donutColors(container: HTMLElement): Map<string, string> {
   const colors = new Map<string, string>()
-  container.querySelectorAll<SVGGElement>('.mb-rp-donut-slice').forEach((slice) => {
-    const arc = slice.querySelector('.mb-rp-donut-arc')
-    colors.set(slice.dataset.id ?? '', arc?.getAttribute('style') ?? '')
+  container.querySelectorAll<SVGPathElement>('[data-testid^="arc."]').forEach((arc) => {
+    colors.set(arc.getAttribute('data-testid')!.slice(4), arc.getAttribute('fill') ?? '')
   })
   return colors
 }

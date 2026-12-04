@@ -60,7 +60,7 @@ describe('支出分类环形图（共享构成环）', () => {
       />,
     )
 
-    const arcs = document.querySelectorAll('.mb-rp-donut-arc')
+    const arcs = document.querySelectorAll('[data-testid^="arc."]')
     expect(arcs).toHaveLength(2)
     expect(screen.getByText('¥5,000.00')).toBeInTheDocument()
 
@@ -105,14 +105,15 @@ describe('支出趋势折线图', () => {
     }))
     render(<ExpenseTrendChart points={points} device="desktop" />)
 
-    const line = document.querySelector('.mb-shared-chart-line')
-    expect(line?.getAttribute('points')).not.toContain('NaN')
-    expect(document.querySelector('.mb-shared-area')?.getAttribute('d')).not.toContain('NaN')
+    // Nivo 原生 path：负值与全 0 都产出有限坐标，不出现 NaN / 除零。
+    const paths = [...document.querySelectorAll('svg path[d]')]
+    expect(paths.length).toBeGreaterThan(0)
+    for (const path of paths) expect(path.getAttribute('d')).not.toContain('NaN')
   })
 
   it('没有任何月份时走空态，不渲染空坐标系', () => {
     render(<ExpenseTrendChart points={[]} device="mobile" />)
     expect(screen.getByText('近 12 个月没有支出数据')).toBeInTheDocument()
-    expect(document.querySelector('.mb-shared-svg')).toBeNull()
+    expect(document.querySelector('.mb-trend-chart')).toBeNull()
   })
 })

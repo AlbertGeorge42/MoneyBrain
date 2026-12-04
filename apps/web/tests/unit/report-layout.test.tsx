@@ -318,21 +318,40 @@ describe('账户分类与构成环口径', () => {
 
   it('全项目只有一份构成环绘制实现，总览与报表都委托给它', () => {
     const donut = source('features/shared/DonutChart.tsx')
-    expect(donut).toContain('function donutArc')
+    // 环绘制唯一入口是 shared 里的 Nivo <Pie> 原生 arcs 层。
+    expect(donut).toContain("from '@nivo/pie'")
+    expect(donut).toContain('<Pie')
+    expect(donut).toContain("layers={['arcs'")
     expect(donut).toContain('function mergeTail')
     // 报表侧只 re-export，不再自己画弧。
     const charts = source('features/reports/charts.tsx')
-    expect(charts).not.toContain('function donutArc')
+    expect(charts).not.toContain('<Pie')
     expect(charts).toContain("export { DonutChart")
     // 总览侧只剩 OverviewPage 内联的数据适配，独立适配文件已删除。
     expect(existsSync(resolve(WEB_ROOT, 'src/features/overview/ExpenseCategoryPie.tsx'))).toBe(false)
     const overview = source('features/overview/OverviewPage.tsx')
     expect(overview).toContain('<DonutChart')
-    expect(overview).not.toContain('donutArc')
-    // 样式同源：环与图例只由 shared/donut.css 定义。
+    expect(overview).not.toContain('<Pie')
+    // 原生绘制：no 自绘圆弧 class；样式只由 shared/donut.css 图例与布局定义。
     const css = reportCss()
     expect(css).not.toContain('.mb-rp-donut-arc')
+    expect(source('features/shared/donut.css')).not.toContain('.mb-rp-donut-slice')
     expect(source('features/overview/overview.css')).not.toContain('.mb-expense-pie-arc')
+  })
+
+  it('三张图的 tooltip 共用唯一 ChartTooltip 外壳，样式只来自 nivoTheme', () => {
+    for (const file of [
+      'features/shared/TrendLineChart.tsx',
+      'features/shared/TrendBarChart.tsx',
+      'features/shared/DonutChart.tsx',
+    ]) {
+      const src = source(file)
+      expect(src).toContain('ChartTooltip')
+      expect(src).toContain('<ChartTooltip>')
+    }
+    const shell = source('features/shared/ChartTooltip.tsx')
+    expect(shell).toContain('nivoChartTheme.tooltip')
+    expect(source('styles/theme/nivoTheme.ts')).toContain('--mb-color-float-bg')
   })
 
   it('四条环下钻链路统一：都构造 DrillTarget 走同一份抽屉，而非环点击直接跳流水', () => {

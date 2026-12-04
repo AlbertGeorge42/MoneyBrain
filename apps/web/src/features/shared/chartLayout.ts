@@ -6,6 +6,7 @@
  * 高度只在这里定义一次，组件把 CHART_HEIGHT 作为 SVG 的 height 属性，
  * 不再在 CSS 里重复声明。
  */
+import { useEffect, useRef, useState, type RefObject } from 'react'
 import type { DeviceMode } from './types'
 
 export const CHART_HEIGHT = 200
@@ -32,6 +33,26 @@ export interface ChartLayout {
   padR: number
   padT: number
   padB: number
+}
+
+/** 图表容器实测宽度；ResizeObserver 只在挂载时包裹一次，全项目共用这一份。 */
+export function useChartWidth(): [RefObject<HTMLDivElement>, number] {
+  const ref = useRef<HTMLDivElement>(null)
+  const [width, setWidth] = useState(0)
+
+  useEffect(() => {
+    const node = ref.current
+    if (!node) return
+    const measure = () => setWidth(node.clientWidth)
+    measure()
+    // SSR / 旧测试环境无 ResizeObserver：只用首测宽度，回落值由 buildChartLayout 决定。
+    if (typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(measure)
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [])
+
+  return [ref, width]
 }
 
 export function estimateLabelWidth(text: string, device: DeviceMode): number {

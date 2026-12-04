@@ -1,12 +1,15 @@
 /**
- * 批 C：现金流桑基（三层重设计，PC + 移动端共用）
+ * 批 C：现金流桑基（Nivo 原生绘制，PC + 移动端共用）
  *
- * 守护口径：收入一级分类 → 账户 → 支出一级分类；期初 / 期末逐账户读数（仅 PC）；
- * 逐账户 + 总账双重守恒；现金账户之间转账画成账户 → 账户 link；
- * 移动端自动压缩布局（更窄 viewBox、紧凑行高、账户名不带期初/期末）。
+ * 守护口径：收入一级分类 → 账户 → 支出一级分类；渐进展开由投影层驱动；
+ * 逐账户 + 总账双重守恒；同列转账不再绘制（转入 / 转出在悬浮卡片给出）；
+ * 活动着色走 Nivo 渐变 startColor / endColor 透传；账户期初 / 期末读数在悬浮卡片。
+ *
+ * 渲染级断言的节点定位：Nivo 节点 rect 无 id，label 层带 data-node-id 且与
+ * rect 同序（同一 nodes 数组按序渲染），用 label 索引定位 rect。
  */
 import { describe, expect, it } from 'vitest'
-import { cleanup, render } from '@testing-library/react'
+import { cleanup, fireEvent, render } from '@testing-library/react'
 import { MantineProvider } from '@mantine/core'
 import { mapCashReport } from '@/features/reports/apiReports'
 import { CashView } from '@/features/reports/CashView'
@@ -122,14 +125,34 @@ const report = mapCashReport(CASH_FLOW as never, LEDGER, FROM, TO)
 const ALL_VISIBLE = { 经营: true, 投资: true, 筹资: true, 未分类: true, 账户间转账: true }
 const sankey = deriveCashSankey(LEDGER, report, ALL_VISIBLE)
 
+/** 节点 label（data-node-id）与节点 rect 同序：用 label 索引定位 rect。 */
+function chartSvg(container: HTMLElement): SVGSVGElement {
+  return container.querySelector('svg[role="img"]')!
+}
+
+function nodeRect(container: HTMLElement, nodeId: string): SVGRectElement {
+  const labels = Array.from(chartSvg(container).querySelectorAll<SVGTextElement>('[data-node-id]'))
+  const index = labels.findIndex((label) => label.getAttribute('data-node-id') === nodeId)
+  expect(index).toBeGreaterThanOrEqual(0)
+  // 主 svg 里第一个 rect 是 Nivo 主题背景（无 rx），节点 rect 与 label 同序。
+  const rects = [...chartSvg(container).querySelectorAll<SVGRectElement>('rect')].filter(
+    (rect) => rect.getAttribute('rx') !== null,
+  )
+  expect(rects.length).toBe(labels.length)
+  return rects[index]!
+}
+
 describe('CashSankeyChart', () => {
-  it('账户节点下方逐账户给出期初 → 期末读数（仅 PC）', () => {
-    const { container } = render(<CashSankeyChart data={sankey} device="desktop" />)
-    const balances = Array.from(container.querySelectorAll('.mb-rp-sankey-balance'))
-    expect(balances).toHaveLength(sankey.accounts.length)
-    for (const text of balances) {
-      expect(text.textContent).toMatch(/期初 .+ → 期末 .+/)
-    }
+  it('账户余额移入悬浮卡片，常驻标签只留名称', () => {
+    const { container } = render(<CashSankeyChart data={sankey} device="desktop" animate={false} />)
+    expect(container.querySelector('.mb-rp-sankey-balance')).toBeNull()
+    expect(container.querySelector('.mb-rp-sankey-value')).toBeNull()
+
+    fireEvent.mouseOver(nodeRect(container, 'acct:wx'), { clientX: 120, clientY: 200 })
+    const tooltip = container.querySelector('[data-testid="chart-tooltip"]')
+    expect(tooltip?.textContent).toMatch(/期初 .+ → 期末 .+/)
+    // 同列转账不绘制，转入 / 转出在悬浮卡片交代。
+    expect(tooltip?.textContent).toMatch(/转入 .+ · 转出 .+/)
   })
 
   it('页脚已移除：DOM 不再渲染期末计算条，但数据层守恒仍为 0', () => {
@@ -144,11 +167,85 @@ describe('CashSankeyChart', () => {
       <CashSankeyChart data={{ ...sankey, status: 'invalid', reason: '不守恒' }} device="desktop" />,
     )
     expect(container.querySelector('.mb-rp-sankey-fail')?.textContent).toBe('不守恒')
-    expect(container.querySelector('.mb-rp-sankey-svg')).toBeNull()
+    expect(container.querySelector('.mb-rp-sankey svg[role="img"]')).toBeNull()
+  })
+
+  it('空节点即使标成 ready 也停在局部失败态，不让 d3 抛错拖垮整页', () => {
+    const { container } = render(
+      <CashSankeyChart data={{ ...sankey, nodes: [], links: [] }} device="desktop" />,
+    )
+    expect(container.querySelector('.mb-rp-sankey-fail')?.textContent).toMatch(/没有可绘制的现金流节点/)
+    expect(container.querySelector('svg[role="img"]')).toBeNull()
+  })
+
+  it('条带走 Nivo 原生渐变，两端同色系但不同于账户节点色', () => {
+    const { container } = render(<CashSankeyChart data={sankey} device="desktop" animate={false} />)
+    const gradient = chartSvg(container).querySelector('linearGradient')
+    expect(gradient).not.toBeNull()
+    const stops = gradient!.querySelectorAll('stop')
+    expect(stops).toHaveLength(2)
+    // 活动色通过 startColor / endColor 透传：两端取同一条流的语义色，不引入账户中性灰。
+    expect(stops[0].getAttribute('stop-color')).toBe(stops[1].getAttribute('stop-color'))
+    const accountColor = 'var(--mb-color-palette-16)'
+    expect(stops[0].getAttribute('stop-color')).not.toBe(accountColor)
+    // 渐变 fill 是 Nivo 原生视觉语言。
+    expect(chartSvg(container).querySelector('path')?.getAttribute('fill')).toMatch(/^url\("#/)
+    // 账户节点色仍由 colors 回调决定（palette 石墨灰）。
+    const rects = chartSvg(container).querySelectorAll<SVGRectElement>('rect')
+    expect(Array.from(rects).some((rect) => rect.getAttribute('fill') === accountColor)).toBe(true)
+  })
+
+  it('官方悬停：hover 节点保留相连链路，其余节点与条带弱化', () => {
+    const { container } = render(<CashSankeyChart data={sankey} device="desktop" animate={false} />)
+    const salary = nodeRect(container, 'in:salary')
+    fireEvent.mouseOver(salary)
+
+    // Nivo 弱化口径：当前节点 stroke-opacity 保持 1，其余 0.35（fill-opacity 由
+    // react-spring 插值，jsdom 不跑帧无法断言；真实浏览器中同步弱化）。
+    expect(Number(salary.getAttribute('stroke-opacity'))).toBe(1)
+    expect(Number(nodeRect(container, 'out:edu').getAttribute('stroke-opacity'))).toBeCloseTo(0.35)
+    // 链接弱化是行为级：hover 条带出现 link 悬浮卡片（金额与端点方向）。
+    const paths = [...chartSvg(container).querySelectorAll('path')]
+    // drawLinks 顺序 = 投影序：salary→wx、wx→edu、wx→fee、wx→correction。
+    expect(paths).toHaveLength(4)
+    fireEvent.mouseOver(paths[1]!, { clientX: 60, clientY: 60 })
+    expect(container.querySelector('[data-testid="chart-tooltip"]')?.textContent).toContain('→')
+  })
+
+  it('悬浮卡片给出节点金额与条带来源 → 目标', () => {
+    const { container } = render(<CashSankeyChart data={sankey} device="desktop" animate={false} />)
+    fireEvent.mouseOver(nodeRect(container, 'in:salary'), { clientX: 100, clientY: 120 })
+    expect(container.querySelector('[data-testid="chart-tooltip"]')?.textContent).toContain('¥500.00')
+
+    const ribbon = [...chartSvg(container).querySelectorAll('path')][0]!
+    fireEvent.mouseOver(ribbon, { clientX: 140, clientY: 160 })
+    expect(container.querySelector('[data-testid="chart-tooltip"]')?.textContent).toContain('→')
+  })
+
+  it('同列转账不再绘制：DOM 中没有账户 → 账户条带', () => {
+    const { container } = render(<CashSankeyChart data={sankey} device="desktop" animate={false} />)
+    const paths = [...chartSvg(container).querySelectorAll('path')]
+    // salary→wx、wx→edu、wx→fee、wx→correction 四条流；转账（wx→zfb）不画。
+    expect(paths).toHaveLength(4)
+    expect(sankey.links.some((link) => link.kind === 'transfer')).toBe(true)
+    expect(sankey.transferTotal).toBeGreaterThan(0)
   })
 })
 
 describe('deriveCashSankey 三层与守恒', () => {
+  it('零金额 link 全被过滤后返回失败态，不给渲染层留空节点', () => {
+    const empty = deriveCashSankey(LEDGER, {
+      ...report,
+      projectionMode: true,
+      openingCash: 100_000,
+      closingCash: 100_000,
+      apiSankey: { nodes: [], links: [{ source: 'in:x', target: 'acct:y', value: 0 }] },
+    })
+    expect(empty.status).toBe('invalid')
+    expect(empty.nodes).toHaveLength(0)
+    expect(empty.reason).toMatch(/没有可绘制的现金流事件/)
+  })
+
   it('总账守恒：期初 + 流入 − 流出 − 期末 = 0，逐账户等式全部成立', () => {
     expect(sankey.status).toBe('ready')
     expect(sankey.difference).toBe(0)
@@ -179,7 +276,7 @@ describe('deriveCashSankey 三层与守恒', () => {
     }
   })
 
-  it('现金账户之间转账保留账户 → 账户 link，并反映在两侧余额变化', () => {
+  it('现金账户之间转账保留账户 → 账户 link（数据层），并反映在两侧余额变化', () => {
     expect(sankey.transferTotal).toBeGreaterThan(0)
     const transfers = sankey.links.filter((link) => link.kind === 'transfer')
     expect(transfers.length).toBeGreaterThan(0)
@@ -237,7 +334,7 @@ describe('deriveCashSankey 三层与守恒', () => {
     expect(two.hiddenGroups).toBe(2)
     // 本期只有经营 / 账户间转账有流水，全隐藏与隐藏 2 组同数。
     expect(all.hiddenGroups).toBe(2)
-    // 账户间转账隐藏后不再画账户 → 账户 link，但金额并入「其他」仍守恒。
+    // 账户间转账隐藏后数据层不再产出账户 → 账户 link，金额并入「其他」仍守恒。
     expect(two.links.some((link) => link.kind === 'transfer')).toBe(false)
     expect(two.transferTotal).toBe(sankey.transferTotal)
     expect(two.difference).toBe(0)
@@ -274,7 +371,7 @@ describe('deriveCashSankey 三层与守恒', () => {
     expect(() => assertCashSankeyConservation(10_000, 1_000, 500, 10_498)).toThrow('现金流桑基不守恒')
   })
 
-  it('十几项分类时按行带避让：同一列标签基线间距不小于 14px，图形随之变高', () => {
+  it('十几项分类时图随内容变高，标签行距不小于 14px', () => {
     const categories = Array.from({ length: 16 }, (_, index) => ({
       id: `dense_${index}`,
       name: `密集分类 ${index + 1}`,
@@ -332,19 +429,31 @@ describe('deriveCashSankey 三层与守恒', () => {
     const expenseNodes = dense.nodes.filter((node) => node.layer === 2)
     expect(expenseNodes.length).toBeGreaterThanOrEqual(16)
     const { container } = render(<CashSankeyChart data={dense} device="desktop" />)
-    const rows = Array.from(container.querySelectorAll<SVGGElement>('.mb-rp-sankey-node[data-layer="2"]'))
-      .map((node) => {
-        const name = node.querySelector('.mb-rp-sankey-name')
-        const value = node.querySelector('.mb-rp-sankey-value')
-        return { name: Number(name?.getAttribute('y')), value: Number(value?.getAttribute('y')) }
-      })
-      .sort((left, right) => left.name - right.name)
-    expect(rows.length).toBeGreaterThanOrEqual(16)
-    for (let index = 1; index < rows.length; index += 1) {
-      expect(rows[index].name - rows[index - 1].value).toBeGreaterThanOrEqual(14)
+    // 高度由内容决定：行数超出目标高度时图变高而不压缩标签。
+    const height = Number(chartSvg(container).getAttribute('height'))
+    expect(height).toBeGreaterThan(600)
+    // 行距由 d3 的 nodeSpacing 与节点高度决定（同一 ky 贯穿全图）；标签位置由
+    // react-spring 插值渲染，jsdom 无法断言坐标，只守护高度与规模。
+    const labels = chartSvg(container).querySelectorAll('[data-node-id]')
+    expect(labels.length).toBeGreaterThanOrEqual(17)
+    // 标签走布局终态坐标（不吃 Nivo 的 spring transform），新节点不会从原点飞入。
+    const points = [...labels].map((label) => ({
+      x: Number(label.getAttribute('x')),
+      y: Number(label.getAttribute('y')),
+    }))
+    expect(points.length).toBe(labels.length)
+    expect(points.every((point) => Number.isFinite(point.x) && Number.isFinite(point.y))).toBe(true)
+    // 行距承担标签行高：同一列内密集节点也不会叠字。
+    const byColumn = new Map<number, number[]>()
+    for (const point of points) {
+      byColumn.set(point.x, [...(byColumn.get(point.x) ?? []), point.y])
     }
-    const viewBox = container.querySelector('.mb-rp-sankey-svg')?.getAttribute('viewBox') ?? ''
-    expect(Number(viewBox.split(' ')[3])).toBeGreaterThan(600)
+    const pitches = [...byColumn.values()].flatMap((ys) => {
+      const sorted = ys.sort((a, b) => a - b)
+      return sorted.slice(1).map((y, i) => y - sorted[i])
+    })
+    expect(pitches.length).toBeGreaterThan(0)
+    expect(Math.min(...pitches)).toBeGreaterThanOrEqual(16)
   })
 })
 
@@ -413,10 +522,11 @@ describe('现金流 tab 的平台适配', () => {
     expect(container.querySelector('.mb-rp-flow-row')).toBeNull()
   })
 
-  it('PC 渲染完整版桑基（带账户期初/期末读数）', () => {
+  it('PC 渲染完整版桑基（账户余额在 hover 卡片里）', () => {
     const { container } = renderCashView('desktop')
     expect(container.querySelector('.mb-rp-sankey')).not.toBeNull()
-    expect(container.querySelector('.mb-rp-sankey-balance')).not.toBeNull()
+    fireEvent.mouseOver(nodeRect(container, 'acct:wx'), { clientX: 120, clientY: 200 })
+    expect(container.querySelector('[data-testid="chart-tooltip"]')?.textContent).toMatch(/期初 .+ → 期末 .+/)
     expect(container.querySelector('.mb-rp-flow-row')).toBeNull()
   })
 })

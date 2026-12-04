@@ -1,76 +1,22 @@
-import { useEffect, useRef, useState } from 'react'
-import { currencyAxisFormatter } from '@/utils/format'
 import { Card } from '@/features/shared/Card'
+import { TrendLineChart } from '@/features/shared/TrendLineChart'
 import type { DeviceMode } from '@/features/shared/types'
-import {
-  CHART_TOOLTIP_H,
-  CHART_TOOLTIP_RX,
-  CHART_TOOLTIP_W,
-  buildChartLayout,
-} from '@/features/shared/chartLayout'
 import { amountText, percentText, trendChangePct, trendMonthLabel } from './format'
 import type { TrendPoint } from './model'
 
 export function NetWorthTrend({ points, device }: { points: TrendPoint[]; device: DeviceMode }) {
-  const [hover, setHover] = useState<number | null>(null)
-  const bodyRef = useRef<HTMLDivElement>(null)
-  const [measuredWidth, setMeasuredWidth] = useState(0)
-
-  useEffect(() => {
-    const node = bodyRef.current
-    if (!node) return
-    const measure = () => setMeasuredWidth(node.clientWidth)
-    measure()
-    const observer = new ResizeObserver(measure)
-    observer.observe(node)
-    return () => observer.disconnect()
-  }, [])
-
   const values = points.map((point) => point.value)
   const rawMax = Math.max(...values)
   const rawMin = Math.min(...values)
-  const headroom = (rawMax - rawMin || 1) * 0.08
-  const max = rawMax + headroom
-  const min = rawMin - headroom
-  const span = max - min
-  const axisValues = [max, (max + min) / 2, min]
-  const axisLabelText = axisValues.map((value) => currencyAxisFormatter(value))
-
-  // 先算刻度文字，再按最长刻度反推左侧留白，避免 ¥1,234,567 这类标签越界
-  const layout = buildChartLayout(device, measuredWidth, axisLabelText)
-  const { width: VIEW_W, height: VIEW_H, padL: PAD_L, padR: PAD_R, padT: PAD_T, padB: PAD_B } = layout
-
-  const plotW = VIEW_W - PAD_L - PAD_R
-  const plotH = VIEW_H - PAD_T - PAD_B
-  const baseline = PAD_T + plotH
-
-  const xOf = (index: number) => PAD_L + (plotW * index) / (points.length - 1)
-  const yOf = (value: number) => PAD_T + ((max - value) / span) * plotH
-
-  const linePoints = points.map((point, index) => `${xOf(index)},${yOf(point.value)}`).join(' ')
-  const areaPath = `M ${xOf(0)} ${baseline} L ${points
-    .map((point, index) => `${xOf(index)} ${yOf(point.value)}`)
-    .join(' L ')} L ${xOf(points.length - 1)} ${baseline} Z`
-
   const change = trendChangePct(points)
-
-  const monthTicks = [0, Math.floor(points.length / 2), points.length - 1]
-
-  const hovered = hover === null ? null : points[hover]
-  const tooltipHalf = CHART_TOOLTIP_W / 2
-  const tooltipX =
-    hover === null
-      ? 0
-      : Math.min(
-          Math.max(xOf(hover), PAD_L + tooltipHalf),
-          VIEW_W - PAD_R - tooltipHalf,
-        )
-  const tooltipY =
-    hover === null
-      ? 0
-      : yOf(points[hover].value) - (CHART_TOOLTIP_H + 12) < PAD_T
-        ? yOf(points[hover].value) + 14
-        : yOf(points[hover].value) - (CHART_TOOLTIP_H + 12)
+  const series = [
+    {
+      id: 'net',
+      label: '净资产',
+      tone: 'accent' as const,
+      points: points.map((point) => ({ x: trendMonthLabel(point.month), y: point.value })),
+    },
+  ]
 
   return (
     <Card className="mb-ov-trend-card">
@@ -91,88 +37,17 @@ export function NetWorthTrend({ points, device }: { points: TrendPoint[]; device
           {change === null ? '基期无数据，无法计算涨幅' : percentText(change)}
         </span>
       </div>
-      <div
-        ref={bodyRef}
-        className={device === 'mobile' ? 'mb-shared-body is-mobile' : 'mb-shared-body'}
-      >
-        <svg
-          className="mb-shared-svg"
-          viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
-          height={VIEW_H}
-          role="img"
-          aria-label="近 12 个月净资产走势，单位元"
-        >
-          <g className="mb-shared-grid" aria-hidden="true">
-            {axisLabelText.map((label, index) => {
-              const y = PAD_T + (plotH * index) / 2
-              return (
-                <g key={label + index}>
-                  <line x1={PAD_L} y1={y} x2={VIEW_W - PAD_R} y2={y} />
-                  <text x={PAD_L - 8} y={y + 4} textAnchor="end">
-                    {label}
-                  </text>
-                </g>
-              )
-            })}
-          </g>
-          <path className="mb-shared-area" d={areaPath} aria-hidden="true" />
-          <polyline className="mb-shared-chart-line" points={linePoints} aria-hidden="true" />
-          {points.map((point, index) => (
-            <circle
-              key={point.month}
-              className={index === points.length - 1 ? 'mb-shared-dot is-last' : 'mb-shared-dot'}
-              cx={xOf(index)}
-              cy={yOf(point.value)}
-              r={index === points.length - 1 ? 4.5 : 2.5}
-              aria-hidden="true"
-            />
-          ))}
-          {monthTicks.map((index) => (
-            <text
-              key={points[index].month}
-              className="mb-shared-month"
-              x={xOf(index)}
-              y={VIEW_H - 6}
-              textAnchor={index === 0 ? 'start' : index === points.length - 1 ? 'end' : 'middle'}
-            >
-              {trendMonthLabel(points[index].month)}
-            </text>
-          ))}
-          {points.map((point, index) => (
-            <rect
-              key={`hit-${point.month}`}
-              className="mb-shared-hit"
-              x={xOf(index) - plotW / (points.length - 1) / 2}
-              y={PAD_T}
-              width={plotW / (points.length - 1)}
-              height={plotH}
-              onMouseEnter={() => setHover(index)}
-              onMouseLeave={() => setHover(null)}
-              aria-hidden="true"
-            />
-          ))}
-          {hovered && (
-            <g className="mb-shared-tooltip" aria-hidden="true" transform={`translate(${tooltipX}, ${tooltipY})`}>
-              <rect
-                x={-tooltipHalf}
-                y={0}
-                width={CHART_TOOLTIP_W}
-                height={CHART_TOOLTIP_H}
-                rx={CHART_TOOLTIP_RX}
-              />
-              <text className="mb-shared-tooltip-label" x={0} y={16} textAnchor="middle">
-                {trendMonthLabel(hovered.month)}
-              </text>
-              <text className="mb-shared-tooltip-value" x={0} y={32} textAnchor="middle">
-                {amountText(hovered.value)}
-              </text>
-            </g>
-          )}
-        </svg>
-        <p className="mb-shell-hidden">
-          近 12 个月净资产从 {amountText(rawMin)} 变化到 {amountText(rawMax)}。
-        </p>
-      </div>
+      <TrendLineChart
+        series={series}
+        device={device}
+        ariaLabel="近 12 个月净资产走势，单位元"
+        domainMode="networth"
+        formatValue={amountText}
+        showArea
+      />
+      <p className="mb-shell-hidden">
+        近 12 个月净资产从 {amountText(rawMin)} 变化到 {amountText(rawMax)}。
+      </p>
     </Card>
   )
 }
