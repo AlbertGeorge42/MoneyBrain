@@ -10,7 +10,7 @@ import { describe, expect, it } from 'vitest'
 import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import { CashSankeyChart } from '@/features/reports/CashSankey'
 import { mapCashReport } from '@/features/reports/apiReports'
-import { assignNodeActivities, deriveCashSankey, projectCashSankey, sankeyOrder, type CashSankey, type CashSankeyLink, type CashSankeyNode } from '@/features/reports/cashSankeyModel'
+import { aggregateByActivityForMobile, assignNodeActivities, deriveCashSankey, projectCashSankey, sankeyOrder, type CashSankey, type CashSankeyLink, type CashSankeyNode } from '@/features/reports/cashSankeyModel'
 import { makeLedger } from '../helpers/ledger'
 
 /** 账户分类「现金」组：a1 / a2；一级收入分类「餐饮」组：午餐 / 外食；独立支出「房租」。 */
@@ -64,11 +64,11 @@ const totals = (data: CashSankey) => ({
 
 /** 节点标签：data-node-id 是 Nivo 渲染层唯一的业务身份锚点（渐变 defs 在独立 svg，须限定主图）。 */
 function nodeLabel(container: HTMLElement, nodeId: string): SVGTextElement | null {
-  return container.querySelector<SVGTextElement>('svg[role="img"]')?.querySelector(`[data-node-id="${nodeId}"]`) ?? null
+  return container.querySelector<SVGTextElement>('svg[role="group"]')?.querySelector(`[data-node-id="${nodeId}"]`) ?? null
 }
 
 function chartSvg(container: HTMLElement): SVGSVGElement {
-  return container.querySelector('svg[role="img"]')!
+  return container.querySelector('svg[role="group"]')!
 }
 
 describe('projectCashSankey：组 → 成员投影', () => {
@@ -130,6 +130,16 @@ describe('projectCashSankey：组 → 成员投影', () => {
 })
 
 describe('CashSankeyChart：点击展开 / 收起', () => {
+  it('SVG 容器用 group 语义，不吞掉内部可展开按钮', () => {
+    const { container } = render(<CashSankeyChart data={fixture()} device="desktop" animate={false} />)
+    const svg = chartSvg(container)
+    expect(svg.getAttribute('role')).toBe('group')
+    expect(svg.getAttribute('aria-label')).toMatch(/现金流三层桑基图/)
+    // role=group 下内部按钮语义保留（role=img 会被辅助技术当图片吞掉后代）。
+    expect(nodeLabel(container, 'grp:acctcat:cash')!.getAttribute('role')).toBe('button')
+    cleanup()
+  })
+
   it('点击组节点展开成员，再点成员收起', () => {
     const { container } = render(<CashSankeyChart data={fixture()} device="desktop" animate={false} />)
     const cashGroup = () => nodeLabel(container, 'grp:acctcat:cash')!
@@ -154,6 +164,24 @@ describe('CashSankeyChart：点击展开 / 收起', () => {
     fireEvent.keyDown(foodGroup, { key: 'Enter' })
     expect(nodeLabel(container, 'in:food_lunch')).not.toBeNull()
     expect(container.querySelector('.mb-rp-sankey-check')).toBeNull()
+    cleanup()
+  })
+
+  it('可展开节点方块与标签均为手型，且标签保留键盘语义；不可点击节点方块为默认手势', () => {
+    const { container } = render(<CashSankeyChart data={fixture()} device="desktop" animate={false} />)
+    const labels = Array.from(chartSvg(container).querySelectorAll<SVGTextElement>('[data-node-id]'))
+    const rects = [...chartSvg(container).querySelectorAll('rect')].filter(
+      (rect) => rect.getAttribute('rx') !== null,
+    )
+    const rectOf = (id: string) => rects[labels.findIndex((el) => el.getAttribute('data-node-id') === id)]!
+    // 可展开组：方块手型 + 标签手型，标签仍带 button / aria-expanded（键盘焦点框在文字）。
+    expect(rectOf('grp:acctcat:cash').style.cursor).toBe('pointer')
+    const groupLabel = nodeLabel(container, 'grp:acctcat:cash')!
+    expect(groupLabel.style.cursor).toBe('pointer')
+    expect(groupLabel.getAttribute('role')).toBe('button')
+    // 不可点击的叶子：方块与标签均默认手势。
+    expect(rectOf('out:rent').style.cursor).toBe('default')
+    expect(nodeLabel(container, 'out:rent')!.style.cursor).toBe('')
     cleanup()
   })
 
@@ -421,14 +449,36 @@ describe('CashSankeyChart：现金流活动着色与图例', () => {
       ],
     }
     const { container } = render(<CashSankeyChart data={data} device="desktop" animate={false} />)
-    // a3 是 transfer（不绘制）；其余三条各带本活动色，渐变两端同色。
-    const stopColors = [...chartSvg(container).querySelectorAll('stop')]
-      .map((stop) => stop.getAttribute('stop-color'))
-    expect(stopColors).toContain('var(--mb-color-activity-operating)')
-    expect(stopColors).toContain('var(--mb-color-activity-investing)')
-    expect(stopColors).toContain('var(--mb-color-activity-financing)')
+    // a3 是 transfer（不绘制）；其余三条各带本活动色，直接 fill 到 path。
+    const fills = [...chartSvg(container).querySelectorAll('path')]
+      .map((path) => path.getAttribute('fill'))
+    expect(fills).toContain('var(--mb-color-activity-operating)')
+    expect(fills).toContain('var(--mb-color-activity-investing)')
+    expect(fills).toContain('var(--mb-color-activity-financing)')
     const legend = container.querySelectorAll('.mb-rp-sankey-legend-item')
     expect(Array.from(legend).map((item) => item.textContent)).toEqual(['经营', '投资', '筹资', '其他'])
+    cleanup()
+  })
+
+  it('无活动项（neutral）节点与条带统一用 palette-15，图例色块同步', () => {
+    const base = fixture()
+    const data: CashSankey = {
+      ...base,
+      nodes: base.nodes.map((node) => ({ ...node, activity: null })),
+      links: [
+        { ...base.links[0], id: 'n1', activity: null },
+        { ...base.links[3], id: 'n4', activity: null },
+      ],
+    }
+    const { container } = render(<CashSankeyChart data={data} device="desktop" animate={false} />)
+    const rects = [...chartSvg(container).querySelectorAll('rect')].filter((rect) => rect.getAttribute('rx') !== null)
+    // 分类节点（非账户列）取 neutral 灰；账户列仍保持 palette-16。
+    expect(rects.some((rect) => rect.getAttribute('fill') === 'var(--mb-color-palette-15)')).toBe(true)
+    expect(rects.some((rect) => rect.getAttribute('fill') === 'var(--mb-color-palette-16)')).toBe(true)
+    const fills = [...chartSvg(container).querySelectorAll('path')]
+      .map((path) => path.getAttribute('fill'))
+    expect(fills.length).toBeGreaterThan(0)
+    expect(fills.every((color) => color === 'var(--mb-color-palette-15)')).toBe(true)
     cleanup()
   })
 
@@ -638,9 +688,9 @@ describe('桑基分组与排序口径', () => {
   })
 })
 
-describe('移动端「其他 (N)」按活动独立聚合：稳定分组、带活动色、展开不重排', () => {
+describe('移动端「其他+活动」按活动独立聚合：稳定分组、带活动色、展开不重排', () => {
   // 收入侧按活动分桶，每桶 perActivityTop=3：
-  //   operating 4 组（100/90/g4=80/70）→ top3 保留 100/90/g4，其他(1)=70
+  //   operating 5 组（100/90/g4=80/70/60）→ top3 保留 100/90/g4，其他(2)=70+60
   //   investing 2 组（60/50）→ 全保留，无其他
   //   financing 1 组（40）→ 全保留，无其他
   // grp:g4(operating, 80) 是双成员组（50+30），可展开且稳定在 top3 内。
@@ -668,6 +718,7 @@ describe('移动端「其他 (N)」按活动独立聚合：稳定分组、带活
       n({ id: 'in:g3', name: 'g3', layer: 0, amount: 70, groupId: 'grp:g3', groupName: 'g3', rank: 2, activity: act('operating') }),
       n({ id: 'in:g4a', name: 'g4a', layer: 0, amount: 50, groupId: 'grp:g4', groupName: 'g4', expandable: true, rank: 3, memberIndex: 0, activity: act('operating') }),
       n({ id: 'in:g4b', name: 'g4b', layer: 0, amount: 30, groupId: 'grp:g4', groupName: 'g4', expandable: true, rank: 3, memberIndex: 1, activity: act('operating') }),
+      n({ id: 'in:g5', name: 'g5', layer: 0, amount: 60, groupId: 'grp:g5', groupName: 'g5', rank: 4, activity: act('operating') }),
       n({ id: 'in:g6', name: 'g6', layer: 0, amount: 60, groupId: 'grp:g6', groupName: 'g6', rank: 5, activity: act('investing') }),
       n({ id: 'in:g7', name: 'g7', layer: 0, amount: 50, groupId: 'grp:g7', groupName: 'g7', rank: 6, activity: act('investing') }),
       n({ id: 'in:g8', name: 'g8', layer: 0, amount: 40, groupId: 'grp:g8', groupName: 'g8', rank: 7, activity: act('financing') }),
@@ -680,6 +731,7 @@ describe('移动端「其他 (N)」按活动独立聚合：稳定分组、带活
       { id: 'l3', sourceId: 'in:g3', targetId: 'acct:a1', nodeId: 'in:g3', amount: 70, tone: 'income', kind: 'flow', activity: act('operating') },
       { id: 'l4a', sourceId: 'in:g4a', targetId: 'acct:a1', nodeId: 'in:g4a', amount: 50, tone: 'income', kind: 'flow', activity: act('operating') },
       { id: 'l4b', sourceId: 'in:g4b', targetId: 'acct:a1', nodeId: 'in:g4b', amount: 30, tone: 'income', kind: 'flow', activity: act('operating') },
+      { id: 'l5', sourceId: 'in:g5', targetId: 'acct:a1', nodeId: 'in:g5', amount: 60, tone: 'income', kind: 'flow', activity: act('operating') },
       { id: 'l6', sourceId: 'in:g6', targetId: 'acct:a1', nodeId: 'in:g6', amount: 60, tone: 'income', kind: 'flow', activity: act('investing') },
       { id: 'l7', sourceId: 'in:g7', targetId: 'acct:a1', nodeId: 'in:g7', amount: 50, tone: 'income', kind: 'flow', activity: act('investing') },
       { id: 'l8', sourceId: 'in:g8', targetId: 'acct:a1', nodeId: 'in:g8', amount: 40, tone: 'income', kind: 'flow', activity: act('financing') },
@@ -699,21 +751,27 @@ describe('移动端「其他 (N)」按活动独立聚合：稳定分组、带活
     }
   }
 
-  it('每个活动独立聚合：只有超额的 operating 生成「其他 (1)」', () => {
+  it('每个活动独立聚合：只有超出 2 项的 operating 生成「其他经营」', () => {
     const { container } = render(<CashSankeyChart data={mergedFixture()} device="mobile" animate={false} />)
     const op = info(mergedNode(container, 'operating'))!
-    expect(op.name).toBe('其他 (1)')
-    // 金额在悬浮卡片交代：hover「其他」节点可见 70 分 = ¥0.70。
+    expect(op.name).toBe('其他经营')
+    // 金额在悬浮卡片交代：hover「其他」节点可见 130 分 = ¥1.30。
     const labels = Array.from(container.querySelectorAll<SVGTextElement>('[data-node-id]'))
     const index = labels.findIndex((label) => label.getAttribute('data-node-id') === 'in:merged:operating')
     const rects = [...chartSvg(container).querySelectorAll('rect')].filter((rect) => rect.getAttribute('rx') !== null)
     fireEvent.mouseOver(rects[index]!, { clientX: 10, clientY: 10 })
-    expect(container.querySelector('[data-testid="chart-tooltip"]')?.textContent).toContain('¥0.70')
+    const tip = container.querySelector('[data-testid="chart-tooltip"]')?.textContent ?? ''
+    expect(tip).toContain('¥1.30')
+    // tooltip 追溯被合并成员：直接列名称与金额，不再有「活动 · 包含」说明行。
+    expect(tip).toContain('g3')
+    expect(tip).toContain('g5')
+    expect(tip).not.toContain('包含')
     // investing 只有 2 组、financing 只有 1 组，均未超额 → 没有各自的「其他」
     expect(mergedNode(container, 'investing')).toBeNull()
     expect(mergedNode(container, 'financing')).toBeNull()
-    // 被合并的 g3 不显示，investing/financing 的组全部保留（投影后单成员组 id 为 grp:xxx）
+    // 被合并的 g3/g5 不显示，investing/financing 的组全部保留（投影后单成员组 id 为 grp:xxx）
     expect(nodeLabel(container, 'grp:g3')).toBeNull()
+    expect(nodeLabel(container, 'grp:g5')).toBeNull()
     expect(nodeLabel(container, 'grp:g6')).not.toBeNull()
     expect(nodeLabel(container, 'grp:g7')).not.toBeNull()
     expect(nodeLabel(container, 'grp:g8')).not.toBeNull()
@@ -741,6 +799,28 @@ describe('移动端「其他 (N)」按活动独立聚合：稳定分组、带活
     cleanup()
   })
 
+  it('「其他」跟随活动主序排在本活动段尾，不甩到整列最后', () => {
+    const data = mergedFixture()
+    const projected = projectCashSankey(data, new Set())
+    const aggregated = aggregateByActivityForMobile(projected, data, 3)
+    const rankOf = (id: string) => aggregated.nodes.find((node) => node.id === id)?.rank
+    // operating 保留组 g1(rank0) / g2(rank1) / g4(rank3)；g3 被挤出。
+    // 「其他」应落在 operating 段尾（rank 3 + 0.5 = 3.5），早于 investing 的 g6(rank5)。
+    const otherRank = rankOf('in:merged:operating')!
+    expect(otherRank).toBeCloseTo(3.5)
+    expect(otherRank).toBeGreaterThan(rankOf('grp:g4')!)
+    expect(otherRank).toBeLessThan(rankOf('grp:g6')!)
+    // 几何层按 rank 排序后，「其他」位于本活动最后、下一活动之前。
+    const order = aggregated.nodes
+      .filter((node) => node.layer === 0)
+      .slice()
+      .sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0))
+      .map((node) => node.id)
+    const iOther = order.indexOf('in:merged:operating')
+    expect(order[iOther - 1]).toBe('grp:g4')
+    expect(order[iOther + 1]).toBe('grp:g6')
+  })
+
   it('「其他」节点不可点击：无 role / aria-expanded，点击不触发展开', () => {
     const { container } = render(<CashSankeyChart data={mergedFixture()} device="mobile" animate={false} />)
     const el = mergedNode(container, 'operating')!
@@ -755,23 +835,114 @@ describe('移动端「其他 (N)」按活动独立聚合：稳定分组、带活
 
   it('多活动同时超额时，各自生成一个「其他」', () => {
     const data = mergedFixture()
-    // 再给 investing 补 3 组（合计超额）、financing 补 3 组。
+    // 再给 investing 补 3 组（合计超额 2 项）、financing 补 2 组（恰好 3 组）。
     const extra = [
       n({ id: 'in:g9', name: 'g9', layer: 0, amount: 45, groupId: 'grp:g9', groupName: 'g9', rank: 8, activity: act('investing') }),
       n({ id: 'in:g10', name: 'g10', layer: 0, amount: 35, groupId: 'grp:g10', groupName: 'g10', rank: 9, activity: act('investing') }),
-      n({ id: 'in:g11', name: 'g11', layer: 0, amount: 30, groupId: 'grp:g11', groupName: 'g11', rank: 10, activity: act('financing') }),
-      n({ id: 'in:g12', name: 'g12', layer: 0, amount: 20, groupId: 'grp:g12', groupName: 'g12', rank: 11, activity: act('financing') }),
+      n({ id: 'in:g13', name: 'g13', layer: 0, amount: 25, groupId: 'grp:g13', groupName: 'g13', rank: 10, activity: act('investing') }),
+      n({ id: 'in:g11', name: 'g11', layer: 0, amount: 30, groupId: 'grp:g11', groupName: 'g11', rank: 11, activity: act('financing') }),
+      n({ id: 'in:g12', name: 'g12', layer: 0, amount: 20, groupId: 'grp:g12', groupName: 'g12', rank: 12, activity: act('financing') }),
     ]
     data.nodes.push(...extra)
     for (const node of extra) {
       data.links.push({ id: `l${node.id}`, sourceId: node.id, targetId: 'acct:a1', nodeId: node.id, amount: node.amount, tone: 'income', kind: 'flow', activity: node.activity ?? null })
     }
     const { container } = render(<CashSankeyChart data={data} device="mobile" animate={false} />)
-    // investing: 60/50/45/35 → top3 保留，35 出局
+    // investing: 60/50/45/35/25 → top3 保留，35/25 合成「其他投资」
     const inv = info(mergedNode(container, 'investing'))!
-    expect(inv.name).toBe('其他 (1)')
+    expect(inv.name).toBe('其他投资')
     // financing: 40/30/20 → top3 保留，无其他（恰好 3 组）
     expect(mergedNode(container, 'financing')).toBeNull()
+    cleanup()
+  })
+
+  it('「其他」tooltip 按金额降序列出成员，超过 5 项折叠为「等 N 项」', () => {
+    const data = mergedFixture()
+    // operating 再补 5 个小组（60/50/40/30/20），均低于 top3（100/90/80）。
+    // 连原 g3(70) / g5(60) 共 7 个成员被合并 → 「其他经营」，tooltip 列 5 项 + 等 7 项。
+    const extra = [60, 50, 40, 30, 20].map((amount, i) =>
+      n({
+        id: `in:tail${i}`,
+        name: `tail${i}`,
+        layer: 0,
+        amount,
+        groupId: `grp:tail${i}`,
+        groupName: `tail${i}`,
+        rank: 10 + i,
+        activity: act('operating'),
+      }),
+    )
+    data.nodes.push(...extra)
+    for (const node of extra) {
+      data.links.push({
+        id: `l${node.id}`, sourceId: node.id, targetId: 'acct:a1',
+        nodeId: node.id, amount: node.amount, tone: 'income', kind: 'flow', activity: 'operating',
+      })
+    }
+    const { container } = render(<CashSankeyChart data={data} device="mobile" animate={false} />)
+    expect(info(mergedNode(container, 'operating'))!.name).toBe('其他经营')
+
+    const labels = Array.from(container.querySelectorAll<SVGTextElement>('[data-node-id]'))
+    const index = labels.findIndex((label) => label.getAttribute('data-node-id') === 'in:merged:operating')
+    const rects = [...chartSvg(container).querySelectorAll('rect')].filter((rect) => rect.getAttribute('rx') !== null)
+    fireEvent.mouseOver(rects[index]!, { clientX: 10, clientY: 10 })
+    const tip = container.querySelector('[data-testid="chart-tooltip"]')?.textContent ?? ''
+    // 按金额降序：g3(70) → g5(60) → tail0(60)；只列前 5 项，tail3/tail4 被折叠。
+    expect(tip.indexOf('g3')).toBeLessThan(tip.indexOf('g5'))
+    expect(tip.indexOf('g5')).toBeLessThan(tip.indexOf('tail0'))
+    expect(tip).toContain('tail2')
+    expect(tip).toContain('等 7 项')
+    expect(tip).not.toContain('tail3')
+    cleanup()
+  })
+
+  it('只超出一项时不生成「其他」，直接保留原分类名称与顺序', () => {
+    const data = mergedFixture()
+    // 去掉 g5，operating 退回 4 组 → top3 之外只剩 g3 一项。
+    data.nodes = data.nodes.filter((node) => node.id !== 'in:g5')
+    data.links = data.links.filter((link) => link.id !== 'l5')
+    const projected = projectCashSankey(data, new Set())
+    const aggregated = aggregateByActivityForMobile(projected, data, 3)
+    expect(aggregated.nodes.some((node) => node.id === 'in:merged:operating')).toBe(false)
+    const g3 = aggregated.nodes.find((node) => node.id === 'grp:g3')
+    expect(g3).toBeDefined()
+    expect(g3!.name).toBe('g3')
+    expect(g3!.rank).toBe(2)
+    // 条带仍指向原分类，没有任何 redirect 到「其他」。
+    expect(aggregated.links.some((link) => link.sourceId.includes('merged') || link.targetId.includes('merged'))).toBe(false)
+
+    const { container } = render(<CashSankeyChart data={data} device="mobile" animate={false} />)
+    expect(mergedNode(container, 'operating')).toBeNull()
+    const label = nodeLabel(container, 'grp:g3')
+    expect(label).not.toBeNull()
+    expect(label!.textContent).toBe('g3')
+    cleanup()
+  })
+
+  it('指向「其他」的条带 hover 时直接显示原分类名，不再有补充说明', () => {
+    const data = mergedFixture()
+    const projected = projectCashSankey(data, new Set())
+    const aggregated = aggregateByActivityForMobile(projected, data, 3)
+    // g3 / g5 的端点被改到 merged 节点，但两条 ribbon 各自记住原分类名。
+    const traced = aggregated.links.filter((link) => link.mergedFromName)
+    expect(traced.map((link) => link.mergedFromName).sort()).toEqual(['g3', 'g5'])
+    expect(traced.every((link) =>
+      link.sourceId === 'in:merged:operating' || link.targetId === 'in:merged:operating')).toBe(true)
+
+    const { container } = render(<CashSankeyChart data={data} device="mobile" animate={false} />)
+    const paths = [...chartSvg(container).querySelectorAll('path')]
+    const tooltips = paths.map((path) => {
+      fireEvent.mouseOver(path, { clientX: 60, clientY: 60 })
+      return container.querySelector('[data-testid="chart-tooltip"]')?.textContent ?? ''
+    })
+    // 被重定向的两条 ribbon 主行直接显示原分类名，不出现「其他经营」，也没有补充说明。
+    const g3Tip = tooltips.find((text) => text.includes('g3') && text.includes('账户'))
+    const g5Tip = tooltips.find((text) => text.includes('g5') && text.includes('账户'))
+    expect(g3Tip).toBeDefined()
+    expect(g5Tip).toBeDefined()
+    expect(g3Tip).not.toContain('其他经营')
+    expect(g5Tip).not.toContain('其他经营')
+    expect(tooltips.every((text) => !text.includes('已并入') && !text.includes('原分类'))).toBe(true)
     cleanup()
   })
 })

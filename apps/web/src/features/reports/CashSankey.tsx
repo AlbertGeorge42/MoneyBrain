@@ -11,9 +11,10 @@ import { ChartTooltip, TooltipSwatch } from '@/features/shared/ChartTooltip'
 import { useChartWidth } from '@/features/shared/chartLayout'
 import { currency } from './reportsModel'
 import {
+  CASH_ACTIVITY_LABEL,
+  aggregateByActivityForMobile,
   projectCashSankey,
   type CashSankey,
-  type CashSankeyLink,
   type CashSankeyNode,
 } from './cashSankeyModel'
 import {
@@ -70,95 +71,12 @@ function sankeyMetrics(device: DeviceMode, measuredWidth: number): SankeyMetrics
   }
 }
 
-/** 移动端按活动独立聚合：每活动保留 Top N，其余合并为带活动色的「其他」。PC 不聚合。 */
-function aggregateByActivityForMobile(
-  projected: CashSankey,
-  data: CashSankey,
-  perActivityTop: number,
-): { nodes: CashSankeyNode[]; links: CashSankeyLink[] } {
-  const nodes = projected.nodes
-  let links = projected.links
-  if (perActivityTop <= 0) return { nodes, links }
-
-  type Activity = CashSankeyLink['activity']
-  const activityRank = (activity: Activity): number =>
-    activity === 'operating' ? 0 : activity === 'investing' ? 1 : activity === 'financing' ? 2 : 3
-  const merged: CashSankeyNode[] = []
-  const redirect = new Map<string, string>()
-  for (const layer of [0, 2] as const) {
-    const prefix = layer === 0 ? 'in' : 'out'
-    const units = new Map<string, { key: string; amount: number; activity: Activity; rank: number }>()
-    for (const node of data.nodes) {
-      if (node.layer !== layer) continue
-      const key = node.groupId ?? `self:${node.id}`
-      const current = units.get(key)
-      if (current) {
-        current.amount += node.amount
-        if (current.activity !== (node.activity ?? null)) current.activity = null
-      } else {
-        units.set(key, { key, amount: node.amount, activity: node.activity ?? null, rank: node.rank ?? 0 })
-      }
-    }
-    const buckets = new Map<Activity, Array<{ key: string; amount: number; activity: Activity; rank: number }>>()
-    for (const unit of units.values()) {
-      const list = buckets.get(unit.activity) ?? []
-      list.push(unit)
-      buckets.set(unit.activity, list)
-    }
-    const keepKeys = new Set<string>()
-    const hidden: Array<{ activity: Activity; keys: string[]; amount: number; count: number }> = []
-    for (const [activity, list] of buckets) {
-      list.sort((a, b) => b.amount - a.amount || a.rank - b.rank || a.key.localeCompare(b.key))
-      list.slice(0, perActivityTop).forEach((unit) => keepKeys.add(unit.key))
-      const tail = list.slice(perActivityTop)
-      if (tail.length > 0) {
-        hidden.push({
-          activity,
-          keys: tail.map((unit) => unit.key),
-          amount: tail.reduce((sum, unit) => sum + unit.amount, 0),
-          count: tail.length,
-        })
-      }
-    }
-    for (const node of projected.nodes) {
-      if (node.layer !== layer) continue
-      const key = node.groupId ?? `self:${node.id}`
-      if (keepKeys.has(key)) {
-        merged.push(node)
-        continue
-      }
-      const bucket = hidden.find((item) => item.keys.includes(key))
-      if (bucket) redirect.set(node.id, `${prefix}:merged:${bucket.activity ?? 'neutral'}`)
-    }
-    for (const item of hidden) {
-      merged.push({
-        id: `${prefix}:merged:${item.activity ?? 'neutral'}`,
-        name: `其他 (${item.count})`,
-        layer,
-        amount: item.amount,
-        children: [],
-        isGroup: false,
-        expandable: false,
-        rank: Number.MAX_SAFE_INTEGER - 10 + activityRank(item.activity),
-        memberIndex: 0,
-        activity: item.activity,
-      })
-    }
-  }
-  merged.push(...projected.nodes.filter((node) => node.layer === 1))
-  links = projected.links.map((link) => ({
-    ...link,
-    sourceId: redirect.get(link.sourceId) ?? link.sourceId,
-    targetId: redirect.get(link.targetId) ?? link.targetId,
-  }))
-  return { nodes: merged, links }
-}
-
 /** 节点语义色：账户列 palette 石墨灰，其余按活动 / 收支 tone。 */
 function nodeColorOf(node: CashSankeyNode): string {
-  return node.layer === 1
-    ? SANKEY_ACCOUNT_NODE_COLOR
-    : toneColor(node.activity ?? (node.layer === 0 ? 'income' : 'expense'))
+  if (node.layer === 1) return SANKEY_ACCOUNT_NODE_COLOR
+  // 无活动的分类节点（手续费 / 优惠券 / 对账修正 / neutral「其他」）用统一中性灰，
+  // 不按所在列冒充 income 绿或 expense 红。
+  return toneColor(node.activity ?? 'neutral')
 }
 
 /**
@@ -242,21 +160,27 @@ export function CashSankeyChart({
         groupId: business?.groupId,
         groupName: business?.groupName,
         account: business?.account,
+        activity: business?.activity,
+        mergedMembers: business?.mergedMembers,
       }
     })
   }, [frame, nodeById])
 
   const links: SankeyLinkView[] = useMemo(() => {
     const nodeName = (id: string) => nodeById.get(id)?.name ?? id
+    const linkById = new Map(drawLinks.map((link) => [link.id, link]))
     return frame.links.map((geometry) => {
-      const business = drawLinks.find((link) => link.id === geometry.id)
+      const business = linkById.get(geometry.id)
       const color = sankeyLinkColor(business?.activity ?? null, business?.kind)
+      const fromName = business?.mergedFromName
+      // 被合并端显示原分类名，让 ribbon 自己就能区分是哪一个被并入「其他」的分类。
+      const sourceMerged = Boolean(nodeById.get(geometry.sourceId)?.mergedMembers?.length)
       return {
         ...geometry,
-        startColor: color,
-        endColor: color,
-        sourceName: nodeName(geometry.sourceId),
-        targetName: nodeName(geometry.targetId),
+        color,
+        sourceName: fromName && sourceMerged ? fromName : nodeName(geometry.sourceId),
+        targetName: fromName && !sourceMerged ? fromName : nodeName(geometry.targetId),
+        mergedFromName: fromName,
       }
     })
   }, [frame, drawLinks, nodeById])
@@ -278,13 +202,29 @@ export function CashSankeyChart({
           转入 {currency(node.account.transferIn)} · 转出 {currency(node.account.transferOut)}
         </div>
       )}
+      {node.mergedMembers && node.mergedMembers.length > 0 && (
+        <div style={{ marginTop: 6, borderTop: '1px solid currentColor', paddingTop: 4, opacity: 0.85 }}>
+          {node.mergedMembers.slice(0, 5).map((member) => (
+            <div
+              key={member.id}
+              style={{ display: 'flex', justifyContent: 'space-between', gap: 16, fontVariantNumeric: 'tabular-nums' }}
+            >
+              <span>{member.name}</span>
+              <span>{currency(member.amount)}</span>
+            </div>
+          ))}
+          {node.mergedMembers.length > 5 && (
+            <div style={{ marginTop: 2 }}>等 {node.mergedMembers.length} 项</div>
+          )}
+        </div>
+      )}
     </ChartTooltip>
   )
 
   const renderLinkTooltip = (link: SankeyLinkView): ReactNode => (
     <ChartTooltip>
       <div style={{ display: 'flex', alignItems: 'center' }}>
-        <TooltipSwatch color={link.startColor} />
+        <TooltipSwatch color={link.color} />
         <strong>{link.sourceName}</strong>
         <span style={{ margin: '0 4px' }}>→</span>
         <strong>{link.targetName}</strong>
@@ -327,7 +267,7 @@ export function CashSankeyChart({
           width={metrics.width}
           height={frame.height}
           margin={{ top: 0, right: 0, bottom: 0, left: 0 }}
-          role="img"
+          role="group"
           ariaLabel={sankeyAria}
         >
           <LinkLayer
@@ -353,9 +293,9 @@ export function CashSankeyChart({
         </SvgWrapper>
       </Container>
       <div className="mb-rp-sankey-legend" aria-label="现金流活动图例">
-        <span className="mb-rp-sankey-legend-item" data-activity="operating">经营</span>
-        <span className="mb-rp-sankey-legend-item" data-activity="investing">投资</span>
-        <span className="mb-rp-sankey-legend-item" data-activity="financing">筹资</span>
+        <span className="mb-rp-sankey-legend-item" data-activity="operating">{CASH_ACTIVITY_LABEL.operating}</span>
+        <span className="mb-rp-sankey-legend-item" data-activity="investing">{CASH_ACTIVITY_LABEL.investing}</span>
+        <span className="mb-rp-sankey-legend-item" data-activity="financing">{CASH_ACTIVITY_LABEL.financing}</span>
         <span className="mb-rp-sankey-legend-item" data-activity="neutral">其他</span>
       </div>
     </div>

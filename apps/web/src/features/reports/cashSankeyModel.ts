@@ -25,6 +25,28 @@ import {
 
 type Tone = 'income' | 'expense' | 'neutral'
 
+/** 现金流活动中英文名。节点名、tooltip、图例共用这一份，避免多处漂移。 */
+export const CASH_ACTIVITY_LABEL: Record<CashFlowActivityKey, string> = {
+  operating: '经营',
+  investing: '投资',
+  financing: '筹资',
+}
+
+/** 「其他」聚合节点名：带活动后缀，让多个「其他」在图上一眼可分。 */
+export function mergedNodeName(activity: CashFlowActivityKey | null): string {
+  return activity ? `其他${CASH_ACTIVITY_LABEL[activity]}` : '其他'
+}
+
+/**
+ * 「其他+活动」节点的成员摘要：被 Top N 聚合挤出的分类，仅用于 tooltip 追溯来源。
+ * 按金额降序，金额单位分。不是账本实体、不带 groupId，不参与投影/布局/展开。
+ */
+export interface CashMergedMember {
+  id: string
+  name: string
+  amount: number
+}
+
 export interface CashSankeyAccount {
   id: string
   name: string
@@ -67,6 +89,8 @@ export interface CashSankeyNode {
    * 由投影层回填。
    */
   activity?: CashFlowActivityKey | null
+  /** 「其他+活动」聚合成员的摘要，仅用于 tooltip 追溯；普通节点不带。 */
+  mergedMembers?: CashMergedMember[]
 }
 
 export interface CashSankeyLink {
@@ -81,6 +105,11 @@ export interface CashSankeyLink {
   kind: 'flow' | 'transfer'
   /** 现金流活动分类；null = 内部转账 / 手续费 / 优惠券等非收支活动。 */
   activity: CashFlowActivityKey | null
+  /**
+   * 移动端聚合时，这条条带原本连接的分类名（被并入「其他」之前）。仅展示用，
+   * 让 ribbon tooltip 能追溯到具体原分类；普通条带不带。
+   */
+  mergedFromName?: string
 }
 
 /** ribbon 的着色键：活动不同就分成多条，避免折叠 / 动画时 key 碰撞。 */
@@ -1179,4 +1208,141 @@ export function projectCashSankey(
   }
 
   return { ...data, nodes: displayNodes, links: [...linkMap.values()] }
+}
+
+/**
+ * 移动端按活动独立聚合：每活动保留 Top N，超出 1 项才合并为「其他」；
+ * 只超出 1 项时直接保留原分类（避免「其他+活动」丢失原分类名称与顺序语义）。PC 不聚合。
+ *
+ * 被挤出的分类以 mergedMembers 摘要挂在「其他」节点上，仅用于 tooltip 追溯；
+ * 不给它们 groupId、不改 rank/memberIndex，因此不进投影、不参与布局、不可展开。
+ * 这是一次性展示聚合：信息留在节点里但不伪造「分类组」语义。
+ */
+export function aggregateByActivityForMobile(
+  projected: CashSankey,
+  data: CashSankey,
+  perActivityTop: number,
+): { nodes: CashSankeyNode[]; links: CashSankeyLink[] } {
+  const nodes = projected.nodes
+  let links = projected.links
+  if (perActivityTop <= 0) return { nodes, links }
+
+  const activityRank = (activity: CashFlowActivityKey | null): number =>
+    activity === 'operating' ? 0 : activity === 'investing' ? 1 : activity === 'financing' ? 2 : 3
+  type Unit = {
+    key: string
+    name: string
+    amount: number
+    activity: CashFlowActivityKey | null
+    rank: number
+  }
+  const merged: CashSankeyNode[] = []
+  // 原节点 id → 合并目标 + 原节点名。名字让 ribbon tooltip 能追溯到具体被合并分类。
+  const redirect = new Map<string, { id: string; name: string }>()
+  for (const layer of [0, 2] as const) {
+    const prefix = layer === 0 ? 'in' : 'out'
+    const units = new Map<string, Unit>()
+    for (const node of data.nodes) {
+      if (node.layer !== layer) continue
+      const key = node.groupId ?? `self:${node.id}`
+      const current = units.get(key)
+      if (current) {
+        current.amount += node.amount
+        if (current.activity !== (node.activity ?? null)) current.activity = null
+      } else {
+        // 展示名取投影节点上的组名：投影后 id=groupId 的组节点 name 即一级分类名，
+        // 直接从细图节点取会拿到组内成员名（如 g4a 而非 g4）。
+        const projectedNode = projected.nodes.find((candidate) => candidate.id === key || candidate.groupId === key)
+        units.set(key, {
+          key,
+          name: projectedNode?.name ?? node.groupName ?? node.name,
+          amount: node.amount,
+          activity: node.activity ?? null,
+          rank: node.rank ?? 0,
+        })
+      }
+    }
+    const buckets = new Map<CashFlowActivityKey | null, Unit[]>()
+    for (const unit of units.values()) {
+      const list = buckets.get(unit.activity) ?? []
+      list.push(unit)
+      buckets.set(unit.activity, list)
+    }
+    const keepKeys = new Set<string>()
+    const hidden: Array<{
+      activity: CashFlowActivityKey | null
+      keys: string[]
+      amount: number
+      count: number
+      members: CashMergedMember[]
+    }> = []
+    for (const [activity, list] of buckets) {
+      list.sort((a, b) => b.amount - a.amount || a.rank - b.rank || a.key.localeCompare(b.key))
+      list.slice(0, perActivityTop).forEach((unit) => keepKeys.add(unit.key))
+      const tail = list.slice(perActivityTop)
+      if (tail.length === 1) {
+        // 只多出一项时聚合没有收益：把单项包成「其他」就是那个分类本身，反而丢了名字、
+        // rank 和展开语义。直接保留原节点，按金额次序待在本活动段内。
+        keepKeys.add(tail[0]!.key)
+      } else if (tail.length > 1) {
+        hidden.push({
+          activity,
+          keys: tail.map((unit) => unit.key),
+          amount: tail.reduce((sum, unit) => sum + unit.amount, 0),
+          count: tail.length,
+          members: tail.map((unit) => ({ id: unit.key, name: unit.name, amount: unit.amount })),
+        })
+      }
+    }
+    // 每个活动段内保留节点的最大 rank（组 rank 由 finalizeGroups 按活动主序连续分配）。
+    // 「其他」用 maxRank + 0.5 落在该活动段末尾：既跟随活动主序（不甩到整列最后），
+    // 又排在本活动所有保留组之后；展开时成员共享组 rank，"其他" 仍在它们之后。
+    const activityMaxRank = new Map<CashFlowActivityKey | null, number>()
+    for (const node of projected.nodes) {
+      if (node.layer !== layer) continue
+      const key = node.groupId ?? `self:${node.id}`
+      if (keepKeys.has(key)) {
+        merged.push(node)
+        const act = node.activity ?? null
+        activityMaxRank.set(act, Math.max(activityMaxRank.get(act) ?? -Infinity, node.rank ?? 0))
+        continue
+      }
+      const bucket = hidden.find((item) => item.keys.includes(key))
+      if (bucket) {
+        redirect.set(node.id, { id: `${prefix}:merged:${bucket.activity ?? 'neutral'}`, name: node.name })
+      }
+    }
+    for (const item of hidden) {
+      const segmentEnd = activityMaxRank.get(item.activity)
+      merged.push({
+        id: `${prefix}:merged:${item.activity ?? 'neutral'}`,
+        name: mergedNodeName(item.activity),
+        layer,
+        amount: item.amount,
+        children: [],
+        isGroup: false,
+        expandable: false,
+        // 该活动有保留节点时跟在段尾；整段都被合并（极端）才退回整列末尾兜底。
+        rank: segmentEnd !== undefined
+          ? segmentEnd + 0.5
+          : Number.MAX_SAFE_INTEGER - 10 + activityRank(item.activity),
+        memberIndex: 0,
+        activity: item.activity,
+        mergedMembers: item.members,
+      })
+    }
+  }
+  merged.push(...projected.nodes.filter((node) => node.layer === 1))
+  links = projected.links.map((link) => {
+    const fromSource = redirect.get(link.sourceId)
+    const fromTarget = redirect.get(link.targetId)
+    return {
+      ...link,
+      sourceId: fromSource?.id ?? link.sourceId,
+      targetId: fromTarget?.id ?? link.targetId,
+      // 一条 ribbon 只有分类端会被合并（另一端是账户列），优先取被合并的那端。
+      mergedFromName: (fromSource ?? fromTarget)?.name,
+    }
+  })
+  return { nodes: merged, links }
 }

@@ -73,6 +73,9 @@ export function toneColor(tone: string | undefined): string {
       return 'var(--mb-color-activity-investing)'
     case 'financing':
       return 'var(--mb-color-activity-financing)'
+    case 'neutral':
+      // 手续费 / 优惠券 / 对账修正等无活动项：中性灰，不冒充收入绿或支出红。
+      return 'var(--mb-color-palette-15)'
     default:
       return 'var(--mb-color-accent)'
   }

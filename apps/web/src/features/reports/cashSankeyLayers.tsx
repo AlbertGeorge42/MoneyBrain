@@ -8,7 +8,7 @@
  * animate=false 走纯静态分支：既服务 reduced-motion，也让测试环境（不跑帧）
  * 拿到确定的 DOM；animate=true 才进入 spring 分支。
  */
-import { useCallback, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
 import {
   animated,
   to,
@@ -38,13 +38,19 @@ export interface SankeyNodeView extends ResolvedNodeGeometry {
   groupId?: string
   groupName?: string
   account?: CashSankeyAccount
+  /** 现金流活动，仅用于「其他」tooltip 标注来源分组；渲染色仍走 color。 */
+  activity?: string | null
+  /** 「其他+活动」的聚合成员摘要，仅用于 tooltip 追溯。 */
+  mergedMembers?: readonly { id: string; name: string; amount: number }[]
 }
 
 export interface SankeyLinkView extends ResolvedLinkGeometry {
-  startColor: string
-  endColor: string
+  /** 条带色：活动 / transfer 语义色，直接填色（两端同源，渐变无意义）。 */
+  color: string
   sourceName: string
   targetName: string
+  /** 来自移动端「其他」聚合时，被合并的原分类名，用于 tooltip 溯源。 */
+  mergedFromName?: string
 }
 
 interface LayerCommon {
@@ -68,15 +74,7 @@ const labelStyle: TextStyle = {
   outlineOpacity: 0,
 }
 
-/**
- * 复刻 Nivo 0.99 sankeyLinkHorizontal：monotoneX 闭合带，contract 固定为 0。
- * 渐变 id 用稳定逻辑 link id 派生，但不能含 % 转义：CSS 的 url(#...) 会解码
- * 百分号，导致引用与 DOM id 不匹配（条带整片不可见）。
- */
-function gradientId(linkId: string): string {
-  return `mb-link-${linkId.replace(/[^a-zA-Z0-9_-]/g, '_')}`
-}
-
+/** 复刻 Nivo 0.99 sankeyLinkHorizontal：monotoneX 闭合带，contract 固定为 0。 */
 function sankeyLinkPath(
   geometry: { pos0: number; pos1: number; thickness: number },
   sourceX1: number,
@@ -108,25 +106,37 @@ interface NodeSpring {
 
 type AnimatedCoord = number | SpringValue<number> | Interpolation<number>
 
+/** 节点是否可点击展开/收起：标签的 role/aria/手型与方块共用同一口径，避免漂移。 */
+function canToggleNode(node: SankeyNodeView): boolean {
+  return Boolean(node.expandable && node.groupId)
+}
+
 interface LabelViewProps {
   node: SankeyNodeView
   x: AnimatedCoord
   y: AnimatedCoord
   textAnchor: 'start' | 'end'
   onToggle: (groupId: string) => void
+  onEnter: (node: SankeyNodeView, event: MouseEvent<SVGElement>) => void
+  onMove: (node: SankeyNodeView, event: MouseEvent<SVGElement>) => void
+  onLeave: () => void
 }
 
 /** 单个标签：与节点共用 spring 派生出的 x/y，因此跟随节点动画。 */
-function LabelView({ node, x, y, textAnchor, onToggle }: LabelViewProps) {
+function LabelView({ node, x, y, textAnchor, onToggle, onEnter, onMove, onLeave }: LabelViewProps) {
   const shared = {
     'data-node-id': node.id,
     x,
     y,
     textAnchor,
     dominantBaseline: 'central' as const,
-    style: labelStyle,
+    // 标签与方块同等待遇：hover 出 tooltip，键盘聚焦时 role/aria 语义保留。
+    onMouseEnter: (event: MouseEvent<SVGTextElement>) => onEnter(node, event),
+    onMouseMove: (event: MouseEvent<SVGTextElement>) => onMove(node, event),
+    onMouseLeave: onLeave,
+    style: { ...labelStyle, pointerEvents: 'auto' as const },
   }
-  if (!node.expandable || !node.groupId) {
+  if (!canToggleNode(node)) {
     return <animated.text {...shared}>{node.name}</animated.text>
   }
   const toggle = () => onToggle(node.groupId!)
@@ -157,8 +167,9 @@ function LabelView({ node, x, y, textAnchor, onToggle }: LabelViewProps) {
 
 interface NodeHandlers {
   onToggle: (groupId: string) => void
-  onEnter: (node: SankeyNodeView, event: MouseEvent<SVGRectElement>) => void
-  onMove: (node: SankeyNodeView, event: MouseEvent<SVGRectElement>) => void
+  /** 事件类型放宽到 SVGElement：节点方块与标签文字共用同一套 tooltip handlers。 */
+  onEnter: (node: SankeyNodeView, event: MouseEvent<SVGElement>) => void
+  onMove: (node: SankeyNodeView, event: MouseEvent<SVGElement>) => void
   onLeave: () => void
 }
 
@@ -169,14 +180,14 @@ function useNodeHandlers(
 ): NodeHandlers {
   const { showTooltipFromEvent, hideTooltip } = useTooltip()
   const onEnter = useCallback(
-    (node: SankeyNodeView, event: MouseEvent<SVGRectElement>) => {
+    (node: SankeyNodeView, event: MouseEvent<SVGElement>) => {
       onCurrentChange(node.id)
       showTooltipFromEvent(<>{renderNodeTooltip(node)}</>, event, 'left')
     },
     [onCurrentChange, renderNodeTooltip, showTooltipFromEvent],
   )
   const onMove = useCallback(
-    (node: SankeyNodeView, event: MouseEvent<SVGRectElement>) => {
+    (node: SankeyNodeView, event: MouseEvent<SVGElement>) => {
       showTooltipFromEvent(<>{renderNodeTooltip(node)}</>, event, 'left')
     },
     [renderNodeTooltip, showTooltipFromEvent],
@@ -227,11 +238,12 @@ function StaticNodes({
               fillOpacity={opacity}
               strokeWidth={0}
               strokeOpacity={opacity}
+              style={{ cursor: canToggleNode(node) ? 'pointer' : 'default' }}
               onMouseEnter={(event) => handlers.onEnter(node, event)}
               onMouseMove={(event) => handlers.onMove(node, event)}
               onMouseLeave={handlers.onLeave}
               onClick={() => {
-                if (node.expandable && node.groupId) handlers.onToggle(node.groupId)
+                if (canToggleNode(node)) handlers.onToggle(node.groupId!)
               }}
             />
             <LabelView
@@ -240,6 +252,9 @@ function StaticNodes({
               y={(node.y0 + node.y1) / 2}
               textAnchor={onRight ? 'start' : 'end'}
               onToggle={handlers.onToggle}
+              onEnter={handlers.onEnter}
+              onMove={handlers.onMove}
+              onLeave={handlers.onLeave}
             />
           </g>
         )
@@ -270,32 +285,45 @@ function AnimatedNodeItem({
   onMove,
   onLeave,
 }: AnimatedNodeItemProps) {
-  const opacity = style.opacity.to((value) =>
-    Math.min(1, Math.max(0, value)) * (!active || highlighted ? NODE_OPACITY : NODE_OTHERS_OPACITY),
+  const { config } = useMotionConfig()
+  // hover 弱化目标值交给 spring 插值（Nivo 官方口径）：active 时当前节点保持
+  // NODE_OPACITY、其余降到 NODE_OTHERS_OPACITY，目标变化由弹簧平滑过渡，
+  // 不再随 highlighted/active 瞬时跳变。enter/leave 的淡入淡出仍由 transition
+  // 的 style.opacity 控制，两者相乘互不干扰。
+  const targetOpacity = !active || highlighted ? NODE_OPACITY : NODE_OTHERS_OPACITY
+  const hover = useSpring({ opacity: targetOpacity, config })
+  const opacity = to(
+    [style.opacity, hover.opacity],
+    (enter, hoverOpacity) =>
+      Math.min(1, Math.max(0, enter)) * Math.min(1, Math.max(0, hoverOpacity)),
   )
+  // gentle spring 会过冲：宽高收敛到小值时可能穿过 0 变负，SVG rect 拒绝负尺寸。
+  const width = style.width.to((value) => Math.max(0, value))
+  const height = style.height.to((value) => Math.max(0, value))
   const labelX = to(
-    [style.x0, style.width],
-    (x, width) => (onRight ? x + width + labelPadding : x - labelPadding),
+    [style.x0, width],
+    (x, w) => (onRight ? x + w + labelPadding : x - labelPadding),
   )
-  const labelY = to([style.y0, style.height], (y, height) => y + height / 2)
+  const labelY = to([style.y0, height], (y, h) => y + h / 2)
   return (
     <g>
       <animated.rect
         x={style.x0}
         y={style.y0}
-        width={style.width}
-        height={style.height}
+        width={width}
+        height={height}
         rx={3}
         ry={3}
         fill={node.color}
         fillOpacity={opacity}
         strokeWidth={0}
         strokeOpacity={opacity}
+        style={{ cursor: canToggleNode(node) ? 'pointer' : 'default' }}
         onMouseEnter={(event) => onEnter(node, event)}
         onMouseMove={(event) => onMove(node, event)}
         onMouseLeave={onLeave}
         onClick={() => {
-          if (node.expandable && node.groupId) onToggle(node.groupId)
+          if (canToggleNode(node)) onToggle(node.groupId!)
         }}
       />
       <LabelView
@@ -304,24 +332,72 @@ function AnimatedNodeItem({
         y={labelY}
         textAnchor={onRight ? 'start' : 'end'}
         onToggle={onToggle}
+        onEnter={onEnter}
+        onMove={onMove}
+        onLeave={onLeave}
       />
     </g>
   )
 }
 
+/**
+ * 组↔成员桥接：记住上一帧按 groupId 归拢的几何范围。
+ * 展开时新成员从旧组节点的位置散开，收起时组节点从成员范围聚拢，
+ * 比「原地淡入」更连贯。退出项不渲染，所以只需给进入项提供起点。
+ */
+function useGroupAnchors(nodes: readonly SankeyNodeView[]) {
+  const anchors = useRef(new Map<string, { x0: number; y0: number; width: number; height: number }>())
+  useEffect(() => {
+    const next = new Map<string, { x0: number; y0: number; width: number; height: number }>()
+    const groups = new Map<string, SankeyNodeView[]>()
+    for (const node of nodes) {
+      const key = node.groupId && !node.groupId.startsWith('self:') ? node.groupId : node.id
+      const list = groups.get(key) ?? []
+      list.push(node)
+      groups.set(key, list)
+    }
+    for (const [key, list] of groups) {
+      next.set(key, {
+        x0: list[0]!.x0,
+        y0: Math.min(...list.map((n) => n.y0)),
+        width: Math.max(0, list[0]!.x1 - list[0]!.x0),
+        height: Math.max(0, Math.max(...list.map((n) => n.y1)) - Math.min(...list.map((n) => n.y0))),
+      })
+    }
+    anchors.current = next
+  }, [nodes])
+  return anchors
+}
+
 function AnimatedNodes(props: NodeRenderProps) {
   const { config } = useMotionConfig()
+  const anchors = useGroupAnchors(props.nodes)
   const handlers = useNodeHandlers(props.onToggle, props.onCurrentChange, props.renderNodeTooltip)
   const transitions = useTransition(props.nodes, {
     keys: (node) => node.id,
-    from: (node) => ({
+    from: (node) => {
+      const key = node.groupId && !node.groupId.startsWith('self:') ? node.groupId : node.id
+      const anchor = anchors.current.get(key)
+      const targetHeight = Math.max(0, node.y1 - node.y0)
+      return {
+        x0: anchor?.x0 ?? node.x0,
+        y0: anchor?.y0 ?? node.y0,
+        width: anchor?.width ?? Math.max(0, node.x1 - node.x0),
+        // 桥接起点限制在终态的 1.15 倍内：成员范围总高含间隙，直接用作组节点
+        // 起点会让 gentle spring 过冲出明显高度抖动。
+        height: Math.min(anchor?.height ?? targetHeight, targetHeight * 1.15),
+        opacity: 0,
+      }
+    },
+    // enter 必须给出几何终态：from 提供了散开起点，若这里只写 opacity，
+    // 新成员会永远停在 from 的组位置，不会展开到自己的目标区间。
+    enter: (node) => ({
       x0: node.x0,
       y0: node.y0,
       width: Math.max(0, node.x1 - node.x0),
       height: Math.max(0, node.y1 - node.y0),
-      opacity: 0,
+      opacity: 1,
     }),
-    enter: { opacity: 1 },
     update: (node) => ({
       x0: node.x0,
       y0: node.y0,
@@ -334,8 +410,8 @@ function AnimatedNodes(props: NodeRenderProps) {
   })
   return (
     <g>
-      {transitions((style: SpringValues<NodeSpring>, node, _key, phase) => {
-        if (String(phase) === 'leave') return null
+      {transitions((style: SpringValues<NodeSpring>, node, transition) => {
+        if (transition.phase === 'leave') return null
         return (
           <AnimatedNodeItem
             key={node.id}
@@ -361,31 +437,6 @@ export type NodeLayerProps = NodeRenderProps
 export function NodeLayer(props: NodeLayerProps) {
   const { animate } = useMotionConfig()
   return animate ? <AnimatedNodes {...props} /> : <StaticNodes {...props} />
-}
-
-interface LinkDefsProps {
-  links: readonly SankeyLinkView[]
-}
-
-function LinkDefs({ links }: LinkDefsProps) {
-  return (
-    <defs>
-      {links.map((link) => (
-        <linearGradient
-          key={link.id}
-          id={gradientId(link.id)}
-          x1="0%"
-          x2="100%"
-          y1="0%"
-          y2="0%"
-          spreadMethod="pad"
-        >
-          <stop offset="0%" stopColor={link.startColor} />
-          <stop offset="100%" stopColor={link.endColor} />
-        </linearGradient>
-      ))}
-    </defs>
-  )
 }
 
 interface LinkHandlers {
@@ -438,12 +489,11 @@ function StaticLinks({
   const handlers = useLinkHandlers(onCurrentChange, renderLinkTooltip)
   return (
     <g>
-      <LinkDefs links={links} />
       {links.map((link) => {
         const source = nodeById.get(link.sourceId)
         const target = nodeById.get(link.targetId)
         if (!source || !target) return null
-        const opacity = !active || highlightedLinks.has(link.id)
+        const opacity = !active
           ? LINK_OPACITY
           : highlightedLinks.has(link.id)
             ? LINK_HOVER_OPACITY
@@ -452,12 +502,11 @@ function StaticLinks({
           <path
             key={link.id}
             d={sankeyLinkPath(link, source.x1, target.x0)}
-            fill={`url("#${gradientId(link.id)}")`}
+            fill={link.color}
             fillOpacity={opacity}
             onMouseEnter={(event) => handlers.onEnter(link, event)}
             onMouseMove={(event) => handlers.onMove(link, event)}
             onMouseLeave={handlers.onLeave}
-            style={{ mixBlendMode: 'multiply' }}
           />
         )
       })}
@@ -494,30 +543,40 @@ function AnimatedLinkItem({
   onLeave,
 }: AnimatedLinkItemProps) {
   const { config } = useMotionConfig()
+  // hover 弱化目标值并入几何 spring：与节点同节奏平滑过渡，不再瞬时跳变。
+  // active 时当前条带升到 LINK_HOVER_OPACITY、其余降到 LINK_OTHERS_OPACITY。
+  const targetOpacity = !active
+    ? LINK_OPACITY
+    : highlighted
+      ? LINK_HOVER_OPACITY
+      : LINK_OTHERS_OPACITY
   const geometry = useSpring({
     pos0: link.pos0,
     pos1: link.pos1,
     thickness: link.thickness,
     sourceX1,
     targetX0,
+    opacity: targetOpacity,
     config,
   })
   const path = to(
     [geometry.pos0, geometry.pos1, geometry.thickness, geometry.sourceX1, geometry.targetX0],
     (p0, p1, t, x1, x0) => sankeyLinkPath({ pos0: p0, pos1: p1, thickness: t }, x1, x0),
   )
-  const opacity = style.opacity.to((value) =>
-    Math.min(1, Math.max(0, value)) * (!active ? LINK_OPACITY : highlighted ? LINK_HOVER_OPACITY : LINK_OTHERS_OPACITY),
+  // transition 的 style.opacity 负责 enter/leave 淡入淡出，geometry.opacity 负责 hover 弱化。
+  const opacity = to(
+    [style.opacity, geometry.opacity],
+    (enter, hoverOpacity) =>
+      Math.min(1, Math.max(0, enter)) * Math.min(1, Math.max(0, hoverOpacity)),
   )
   return (
     <animated.path
       d={path}
-      fill={`url("#${gradientId(link.id)}")`}
+      fill={link.color}
       fillOpacity={opacity}
       onMouseEnter={(event) => onEnter(link, event)}
       onMouseMove={(event) => onMove(link, event)}
       onMouseLeave={onLeave}
-      style={{ mixBlendMode: 'multiply' }}
     />
   )
 }
@@ -535,9 +594,8 @@ function AnimatedLinks(props: LinkRenderProps) {
   })
   return (
     <g>
-      <LinkDefs links={props.links} />
-      {transitions((style: SpringValues<{ opacity: number }>, link, _key, phase) => {
-        if (String(phase) === 'leave') return null
+      {transitions((style: SpringValues<{ opacity: number }>, link, transition) => {
+        if (transition.phase === 'leave') return null
         const source = props.nodeById.get(link.sourceId)
         const target = props.nodeById.get(link.targetId)
         if (!source || !target) return null

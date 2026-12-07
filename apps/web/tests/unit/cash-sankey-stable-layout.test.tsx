@@ -73,7 +73,7 @@ interface Snapshot {
 }
 
 function snapshot(container: HTMLElement): Snapshot {
-  const svg = container.querySelector('svg[role="img"]')!
+  const svg = container.querySelector('svg[role="group"]')!
   const labels = [...svg.querySelectorAll<SVGTextElement>('text[data-node-id]')]
   const rects = [...svg.querySelectorAll<SVGRectElement>('rect[rx]')]
   const nodes = new Map<string, { x: number; y: number; w: number; h: number }>()

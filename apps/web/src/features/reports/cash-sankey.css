@@ -1,4 +1,4 @@
-/* 现金流桑基（CashSankey.tsx）：绘制与 hover 全部由 Nivo 原生层承担，
+/* 现金流桑基（CashSankey.tsx）：用 @nivo/core 外壳 + 自绘绘制层，
    这里只保留容器、活动图例与守恒失败态。 */
 
 .mb-rp-sankey {
@@ -43,6 +43,11 @@
 
 .mb-rp-sankey-legend-item[data-activity='financing']::before {
   background: var(--mb-color-activity-financing);
+}
+
+/* neutral：手续费 / 优惠券 / 对账等无活动项，与节点/条带取色一致（palette-15）。 */
+.mb-rp-sankey-legend-item[data-activity='neutral']::before {
+  background: var(--mb-color-palette-15);
 }
 
 .mb-rp-sankey-fail {

@@ -120,9 +120,22 @@ export function computeSankeyLayout(view: CashSankey, options: SankeyLayoutOptio
   const bandHeightOf = (link: CashSankeyLink): number =>
     Math.max(options.minBandHeight, link.amount * scale)
 
+  // 一次建索引，避免 stackHeightOf 对每个节点线性扫全部 link（O(N·L)）。
+  const bySource = new Map<string, CashSankeyLink[]>()
+  const byTarget = new Map<string, CashSankeyLink[]>()
+  for (const link of links) {
+    const out = bySource.get(link.sourceId) ?? []
+    out.push(link)
+    bySource.set(link.sourceId, out)
+    const into = byTarget.get(link.targetId) ?? []
+    into.push(link)
+    byTarget.set(link.targetId, into)
+  }
+
   const stackHeightOf = (node: CashSankeyNode, direction: 'in' | 'out'): number => {
-    const attached = links.filter((link) =>
-      direction === 'in' ? link.targetId === node.id : link.sourceId === node.id)
+    const attached = direction === 'in'
+      ? byTarget.get(node.id) ?? []
+      : bySource.get(node.id) ?? []
     if (attached.length === 0) return 0
     return attached.reduce((sum, link) => sum + bandHeightOf(link), 0)
       + (attached.length - 1) * options.bandGap

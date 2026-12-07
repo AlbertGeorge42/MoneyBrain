@@ -3,7 +3,7 @@
  *
  * 守护口径：收入一级分类 → 账户 → 支出一级分类；渐进展开由投影层驱动；
  * 逐账户 + 总账双重守恒；同列转账不再绘制（转入 / 转出在悬浮卡片给出）；
- * 活动着色走 Nivo 渐变 startColor / endColor 透传；账户期初 / 期末读数在悬浮卡片。
+ * 活动着色直接 fill 到条带 path（两端同源，无渐变）；账户期初 / 期末读数在悬浮卡片。
  *
  * 渲染级断言的节点定位：Nivo 节点 rect 无 id，label 层带 data-node-id 且与
  * rect 同序（同一 nodes 数组按序渲染），用 label 索引定位 rect。
@@ -127,7 +127,7 @@ const sankey = deriveCashSankey(LEDGER, report, ALL_VISIBLE)
 
 /** 节点 label（data-node-id）与节点 rect 同序：用 label 索引定位 rect。 */
 function chartSvg(container: HTMLElement): SVGSVGElement {
-  return container.querySelector('svg[role="img"]')!
+  return container.querySelector('svg[role="group"]')!
 }
 
 function nodeRect(container: HTMLElement, nodeId: string): SVGRectElement {
@@ -143,6 +143,15 @@ function nodeRect(container: HTMLElement, nodeId: string): SVGRectElement {
 }
 
 describe('CashSankeyChart', () => {
+  it('hover 标签文字同样出 tooltip，与方块同等待遇', () => {
+    const { container } = render(<CashSankeyChart data={sankey} device="desktop" animate={false} />)
+    const label = chartSvg(container).querySelector('[data-node-id="acct:wx"]')!
+    fireEvent.mouseOver(label, { clientX: 120, clientY: 200 })
+    const tooltip = container.querySelector('[data-testid="chart-tooltip"]')
+    expect(tooltip?.textContent).toMatch(/期初 .+ → 期末 .+/)
+    cleanup()
+  })
+
   it('账户余额移入悬浮卡片，常驻标签只留名称', () => {
     const { container } = render(<CashSankeyChart data={sankey} device="desktop" animate={false} />)
     expect(container.querySelector('.mb-rp-sankey-balance')).toBeNull()
@@ -167,7 +176,7 @@ describe('CashSankeyChart', () => {
       <CashSankeyChart data={{ ...sankey, status: 'invalid', reason: '不守恒' }} device="desktop" />,
     )
     expect(container.querySelector('.mb-rp-sankey-fail')?.textContent).toBe('不守恒')
-    expect(container.querySelector('.mb-rp-sankey svg[role="img"]')).toBeNull()
+    expect(container.querySelector('.mb-rp-sankey svg[role="group"]')).toBeNull()
   })
 
   it('空节点即使标成 ready 也停在局部失败态，不让 d3 抛错拖垮整页', () => {
@@ -175,21 +184,20 @@ describe('CashSankeyChart', () => {
       <CashSankeyChart data={{ ...sankey, nodes: [], links: [] }} device="desktop" />,
     )
     expect(container.querySelector('.mb-rp-sankey-fail')?.textContent).toMatch(/没有可绘制的现金流节点/)
-    expect(container.querySelector('svg[role="img"]')).toBeNull()
+    expect(container.querySelector('svg[role="group"]')).toBeNull()
   })
 
-  it('条带走 Nivo 原生渐变，两端同色系但不同于账户节点色', () => {
+  it('条带直填活动语义色，无冗余渐变 defs，且不同于账户节点色', () => {
     const { container } = render(<CashSankeyChart data={sankey} device="desktop" animate={false} />)
-    const gradient = chartSvg(container).querySelector('linearGradient')
-    expect(gradient).not.toBeNull()
-    const stops = gradient!.querySelectorAll('stop')
-    expect(stops).toHaveLength(2)
-    // 活动色通过 startColor / endColor 透传：两端取同一条流的语义色，不引入账户中性灰。
-    expect(stops[0].getAttribute('stop-color')).toBe(stops[1].getAttribute('stop-color'))
+    // 两端同源，渐变等价纯色：defs 已删除，条带直接 fill 语义色。
+    expect(chartSvg(container).querySelector('linearGradient')).toBeNull()
+    const paths = [...chartSvg(container).querySelectorAll('path')]
+    expect(paths.length).toBeGreaterThan(0)
+    const fills = paths.map((path) => path.getAttribute('fill'))
+    expect(fills.every((fill) => fill && !fill.startsWith('url('))).toBe(true)
+    expect(fills.every((fill) => fill?.startsWith('var(--mb-color-'))).toBe(true)
     const accountColor = 'var(--mb-color-palette-16)'
-    expect(stops[0].getAttribute('stop-color')).not.toBe(accountColor)
-    // 渐变 fill 是 Nivo 原生视觉语言。
-    expect(chartSvg(container).querySelector('path')?.getAttribute('fill')).toMatch(/^url\("#/)
+    expect(fills).not.toContain(accountColor)
     // 账户节点色仍由 colors 回调决定（palette 石墨灰）。
     const rects = chartSvg(container).querySelectorAll<SVGRectElement>('rect')
     expect(Array.from(rects).some((rect) => rect.getAttribute('fill') === accountColor)).toBe(true)
