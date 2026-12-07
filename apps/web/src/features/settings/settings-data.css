@@ -1,117 +1,179 @@
-/* ===== 数据与备份 ===== */
+/* ===== 数据分区 =====
+   共用日期 → 导出 / 导入 → 危险操作；备份由后端内部管理，这里不展示配置。
+   外层设置面板在这一分区不套壳，避免卡片套卡片。 */
+
+.mb-set-panel.mb-set-panel--data {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.mb-set-panel.mb-set-panel--data > .mb-set-panel-head {
+  padding: 0 var(--mb-s-1) var(--mb-s-1);
+}
 
 .mb-set-data {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--mb-s-3);
+  gap: var(--mb-s-4);
 }
 
-.mb-set-datacard {
+.mb-set-block {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: var(--mb-s-2);
+  align-items: stretch;
+  gap: var(--mb-s-3);
+  min-width: 0;
   padding: var(--mb-s-4);
   border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border);
   border-radius: var(--mb-radius-sm);
   background: var(--mb-color-surface-raised);
+  box-shadow: var(--mb-sh-1);
 }
 
-.mb-set-datacard--danger {
-  border-color: var(--mb-color-expense);
-  background: var(--mb-color-expense-bg);
+.mb-set-block-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mb-s-1);
 }
 
-.mb-set-datacard-head {
+.mb-set-block-title {
   display: flex;
   align-items: center;
   gap: var(--mb-s-2);
   color: var(--mb-color-text-primary);
 }
 
-.mb-set-datacard--danger .mb-set-datacard-head {
-  color: var(--mb-color-expense);
-}
-
-.mb-set-datacard h3 {
+.mb-set-block-title h3 {
   margin: 0;
   font-size: var(--mb-fs-2);
   font-weight: 600;
 }
 
-.mb-set-datacard p {
+.mb-set-clear-item p {
   margin: 0;
   font-size: var(--mb-fs-0);
   line-height: var(--mb-lh-body);
   color: var(--mb-color-text-secondary);
 }
 
-/* 数据区：导入预览 / 批次 / 清空备份状态 */
-.mb-set-warn {
-  color: var(--mb-color-warning);
+.mb-set-block h4 {
+  margin: 0;
+  font-size: var(--mb-fs-1);
+  font-weight: 600;
+  color: var(--mb-color-text-primary);
 }
 
+.mb-set-exchange-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--mb-s-4);
+}
+
+.mb-set-export-kinds {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--mb-s-1);
+}
+
+/* 导出 / 导入两步一致：操作区固定在配置或预览下方，主操作靠右。 */
+.mb-set-exchange-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--mb-s-2);
+  width: 100%;
+}
+
+.mb-set-date-fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mb-s-2);
+  width: 100%;
+}
+
+/* 日期是导出与导入共用的配置：单独一条窄带，不塞进任何一张卡。 */
+.mb-set-range-band {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding: var(--mb-s-3) var(--mb-s-4);
+  border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border);
+  border-radius: var(--mb-radius-sm);
+  background: var(--mb-color-surface-raised);
+}
+
+.mb-set-range-band .mb-dp {
+  max-width: 320px;
+}
+
+.mb-set-date-readonly {
+  margin: 0;
+  color: var(--mb-color-text-primary);
+  font-family: var(--mb-font-num);
+  font-size: var(--mb-fs-1);
+  line-height: var(--mb-lh-body);
+}
+
+/* 两种清空按严重程度递进：清空账本更重，按钮也用实心态。 */
+.mb-set-clear-list {
+  display: grid;
+  gap: var(--mb-s-2);
+  width: 100%;
+}
+
+.mb-set-clear-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--mb-s-3);
+  padding: var(--mb-s-3);
+  border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border-strong);
+  border-radius: var(--mb-radius-sm);
+  background: var(--mb-color-surface-raised);
+}
+
+.mb-set-clear-item > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+/* 数据区：预览 / 错误提示 */
 .mb-set-error {
   margin: 0;
   padding: var(--mb-s-2) var(--mb-s-3);
-  border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-expense);
+  border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-danger);
   border-radius: var(--mb-radius-sm);
-  background: var(--mb-color-expense-bg);
-  color: var(--mb-color-expense);
+  background: var(--mb-color-danger-bg);
+  color: var(--mb-color-danger);
   font-size: var(--mb-fs-0);
   line-height: var(--mb-lh-body);
 }
 
-/* 文字链（重试 / 备份导出）已并入 shared Button：variant=link + inline / boxed。 */
+/* 文字链统一用 shared Button：variant=link + inline。 */
 
-.mb-set-file {
-  padding: var(--mb-s-2);
-  cursor: pointer;
-}
-
-.mb-set-batch-list {
-  display: grid;
+/* 文件选择：原生 input 隐藏，触发器用共享 Button，文件名只作状态回显。 */
+.mb-set-file-field {
+  display: flex;
+  flex-direction: column;
   gap: var(--mb-s-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  min-width: 0;
 }
 
-.mb-set-batch {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: var(--mb-s-1) var(--mb-s-3);
+.mb-set-file-row {
+  display: flex;
   align-items: center;
-  padding: var(--mb-s-2) 0;
-  border-top: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border-strong);
+  gap: var(--mb-s-2);
+  min-width: 0;
 }
 
-.mb-set-batch-name {
-  overflow: hidden;
-  color: var(--mb-color-text-primary);
+.mb-set-file-name {
+  min-width: 0;
+  color: var(--mb-color-text-secondary);
   font-size: var(--mb-fs-0);
-  font-weight: 500;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.mb-set-batch-meta {
-  grid-column: 1;
-  color: var(--mb-color-text-tertiary);
-  font-size: var(--mb-fs-0);
-}
-
-.mb-set-batch .mb-shared-btn {
-  grid-column: 2;
-  grid-row: 1 / span 2;
-}
-
-.mb-set-batch-done {
-  grid-column: 2;
-  grid-row: 1 / span 2;
-  color: var(--mb-color-text-tertiary);
-  font-size: var(--mb-fs-0);
-  white-space: nowrap;
+  line-height: var(--mb-lh-body);
+  overflow-wrap: anywhere;
 }
 
 .mb-set-preview {
@@ -194,43 +256,31 @@
 .mb-set-danger-note {
   margin: 0;
   padding: var(--mb-s-3);
-  border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-expense);
+  border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-danger);
   border-radius: var(--mb-radius-sm);
-  background: var(--mb-color-expense-bg);
-  color: var(--mb-color-expense);
+  background: var(--mb-color-danger-bg);
+  color: var(--mb-color-danger);
   font-size: var(--mb-fs-0);
   line-height: var(--mb-lh-body);
 }
-
-.mb-set-backup-state {
-  display: grid;
-  gap: var(--mb-s-1);
-  justify-items: start;
-  padding: var(--mb-s-3);
-  border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border-strong);
-  border-radius: var(--mb-radius-sm);
-  font-size: var(--mb-fs-0);
-  line-height: var(--mb-lh-body);
-}
-
-.mb-set-backup-state.is-ready {
-  border-color: var(--mb-color-income);
-  background: var(--mb-color-income-bg);
-  color: var(--mb-color-income);
-  overflow-wrap: anywhere;
-}
-
-.mb-set-backup-state.is-blocked {
-  border-color: var(--mb-color-expense);
-  background: var(--mb-color-expense-bg);
-  color: var(--mb-color-expense);
-}
-
 
 .mb-settings-host[data-device='mobile'] .mb-set-sort {
   max-width: none;
 }
 
-.mb-settings-host[data-device='mobile'] .mb-set-data {
+/* 窄屏：每段内部不再并排，按钮与说明改为上下排列。 */
+.mb-settings-host[data-device='mobile'] .mb-set-exchange-grid,
+.mb-settings-host[data-device='mobile'] .mb-set-export-kinds,
+.mb-settings-host[data-device='mobile'] .mb-set-clear-item {
   grid-template-columns: minmax(0, 1fr);
+}
+
+.mb-settings-host[data-device='mobile'] .mb-set-range-band,
+.mb-settings-host[data-device='mobile'] .mb-set-file-row {
+  align-items: stretch;
+  flex-direction: column;
+}
+
+.mb-settings-host[data-device='mobile'] .mb-set-range-band .mb-dp {
+  max-width: none;
 }

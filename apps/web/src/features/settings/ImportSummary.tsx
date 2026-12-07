@@ -1,14 +1,9 @@
 /**
- * 导入向导抽屉 + 可复用的导入问题清单。
+ * 导入预览摘要 + 问题清单。
  *
- * 预览 / 导入的忙碌态与错误仍由页面持有；本文件只做展示与回调，
- * `ImportIssues` 同时供数据区「最近一次导入」复用。
+ * 导入不再单独开向导抽屉：文件、预览、确认都在「导入」卡内完成，
+ * 与导出卡同构。摘要同时供最近一次导入的结果复用。
  */
-import { Button } from '@/features/shared/Button'
-import { FieldLabel } from '@/features/shared/FieldLabel'
-import { SettingsSheetHead } from '@/features/shared/SettingsSheetHead'
-import { Sheet } from '@/features/shared/Sheet'
-import type { DeviceMode } from '@/features/shared/types'
 import type { ImportFileSummary, ImportPreview } from '@contracts/types'
 import { formatCurrency } from '@/utils/format'
 import { minor } from '@domain/index'
@@ -44,7 +39,7 @@ export function ImportIssues({ summary }: { summary: ImportFileSummary | undefin
   )
 }
 
-function ImportSummary({ value }: { value: ImportPreview }) {
+export function ImportPreviewSummary({ value }: { value: ImportPreview }) {
   const summary = value.result.summary
   return (
     <div className="mb-set-preview" data-testid="import-preview">
@@ -82,6 +77,12 @@ function ImportSummary({ value }: { value: ImportPreview }) {
         <span>将跳过</span>
         <b>{value.result.skipped.transactions} 笔</b>
       </div>
+      {(summary?.dateFilteredRows ?? 0) > 0 && (
+        <div className="mb-set-preview-row">
+          <span>按日期过滤</span>
+          <b>{summary!.dateFilteredRows} 笔（未导入）</b>
+        </div>
+      )}
       {summary && (
         <>
           <div className="mb-set-preview-note">
@@ -96,82 +97,5 @@ function ImportSummary({ value }: { value: ImportPreview }) {
         </>
       )}
     </div>
-  )
-}
-
-interface ImportSheetProps {
-  device: DeviceMode
-  opened: boolean
-  previewing: boolean
-  importing: boolean
-  preview: ImportPreview | null
-  error: string | null
-  onClose: () => void
-  onFileChange: (file: File | null) => void
-  onPreview: () => void
-  onConfirm: () => void
-}
-
-export function ImportSheet({
-  device,
-  opened,
-  previewing,
-  importing,
-  preview,
-  error,
-  onClose,
-  onFileChange,
-  onPreview,
-  onConfirm,
-}: ImportSheetProps) {
-  return (
-    <Sheet
-      variant="settings"
-      device={device}
-      opened={opened}
-      onClose={() => {
-        if (importing || previewing) return
-        onClose()
-      }}
-      size="md"
-      header={<SettingsSheetHead title="导入备份" onClose={onClose} />}
-      actions={
-        <>
-          <Button variant="secondary" disabled={importing} onClick={onClose}>
-            取消
-          </Button>
-          {preview ? (
-            <Button variant="primary" disabled={importing} onClick={onConfirm}>
-              {importing ? '导入中…' : '确认导入'}
-            </Button>
-          ) : (
-            <Button variant="primary" disabled={previewing} onClick={onPreview}>
-              {previewing ? '解析中…' : '解析并预览'}
-            </Button>
-          )}
-        </>
-      }
-    >
-      <div className="mb-set-sheet-body">
-        <label className="mb-set-field">
-          <FieldLabel>备份文件（.mbx / .zip / .csv / .json）</FieldLabel>
-          <input
-            className="mb-shared-input mb-set-file"
-            type="file"
-            accept=".mbx,.zip,.csv,.json"
-            disabled={previewing || importing}
-            onChange={(event) => onFileChange(event.target.files?.[0] ?? null)}
-          />
-        </label>
-
-        {error && (
-          <p className="mb-set-error" role="alert">
-            {error}
-          </p>
-        )}
-
-        {preview ? <ImportSummary value={preview} /> : null}
-      </div>
-    </Sheet>
   )
 }

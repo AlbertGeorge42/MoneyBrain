@@ -1,7 +1,7 @@
 /**
  * 共享开关。
  *
- * 轨道开关（预算启停、自动备份）与按压式 Toggle（报表设置、流水统计范围）
+ * 轨道开关（预算启停等）与按压式 Toggle（报表设置、流水统计范围）
  * 统一到一处。轨道开关沿用 role="switch" + aria-checked；配置 Toggle 原本是
  * aria-pressed 的按压按钮，不改成 switch，用 toggle 变体原样保留。
  */

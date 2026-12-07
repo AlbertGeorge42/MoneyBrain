@@ -91,16 +91,16 @@
   color: var(--mb-color-text-primary);
 }
 
-/* ---- danger / danger-solid ---- */
+/* ---- danger / danger-solid（危险语义色，不与 expense 金额方向色共用） ---- */
 .mb-shared-btn--danger {
   --btn-bg: transparent;
-  --btn-border: var(--mb-color-expense);
-  --btn-fg: var(--mb-color-expense);
+  --btn-border: var(--mb-color-danger);
+  --btn-fg: var(--mb-color-danger);
 }
 
 .mb-shared-btn--danger:hover,
 .mb-shared-btn--danger.is-armed {
-  background: var(--mb-color-expense-bg);
+  background: var(--mb-color-danger-bg);
 }
 
 .mb-shared-btn--danger.is-armed {
@@ -108,9 +108,9 @@
 }
 
 .mb-shared-btn--danger-solid {
-  --btn-bg: var(--mb-color-expense);
-  --btn-border: var(--mb-color-expense);
-  --btn-fg: var(--mb-color-surface-raised);
+  --btn-bg: var(--mb-color-danger-solid);
+  --btn-border: var(--mb-color-danger-solid);
+  --btn-fg: var(--mb-color-on-danger);
   --btn-weight: 600;
 }
 

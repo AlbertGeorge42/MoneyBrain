@@ -1,14 +1,13 @@
 import { Router, type Request } from 'express'
-import { asyncHandler, success, validateRequest, ValidationError } from '../common/index.js'
+import { asyncHandler, parseOptionalDataDateRange, success, validateRequest, ValidationError } from '../common/index.js'
 import { requireClearConfirm } from '../common/validators.js'
 import { CLEAR_CONFIRM, ROLLBACK_CONFIRM } from '../../../../packages/contracts/constants.js'
 import multer from 'multer'
 import { clearAllData, clearTransactionsOnly } from '../services/clear-data.service.js'
-import { exportFullBackup, exportCustomBackup } from '../services/export/index.js'
+import { exportCustomBackup } from '../services/export/index.js'
 import {
   ALL_DATA_TYPES,
   type DataType,
-  generateBackupFilename,
   detectFileType,
   detectFileIncludes,
 } from '../services/backup.service.js'
@@ -25,12 +24,8 @@ import {
   restoreSnapshot,
   deleteSnapshot,
 } from '../services/rollback.service.js'
-import {
-  countAutoBackups,
-  getAutoBackupConfig,
-  runExclusiveLongTask,
-  saveAutoBackupConfig,
-} from '../services/auto-backup.service.js'
+import { createPreClearBackup } from '../services/internal-backup.service.js'
+import { runExclusiveLongTask } from '../services/long-task.js'
 
 const router = Router()
 
@@ -78,18 +73,25 @@ function parseImportMode(req: Request): 'merge' | 'overwrite' {
 /**
  * 清空数据是不可逆操作：调用方必须带正确的确认值。
  * 浏览器弹窗只是第一道防线，服务端这一道才是保证。
+ * 清空前由软件内部先写一份加密容器，失败则中止清空。
  */
 router.delete('/all', validateRequest((req: Request) => {
   requireClearConfirm(req, CLEAR_CONFIRM.all)
 }), asyncHandler(async (_req, res) => {
-  await clearAllData()
+  await runExclusiveLongTask(async () => {
+    await createPreClearBackup()
+    await clearAllData()
+  })
   return success(res, { message: '所有数据已清空' })
 }))
 
 router.delete('/transactions', validateRequest((req: Request) => {
   requireClearConfirm(req, CLEAR_CONFIRM.transactions)
 }), asyncHandler(async (_req, res) => {
-  await clearTransactionsOnly()
+  await runExclusiveLongTask(async () => {
+    await createPreClearBackup()
+    await clearTransactionsOnly()
+  })
   return success(res, { message: '交易数据已清空' })
 }))
 
@@ -112,14 +114,6 @@ router.post('/detect-file', upload.single('file'), validateRequest(validateFileU
   return success(res, { includes, encrypted: input.encrypted })
 }))
 
-// 完整备份导出（加密容器；扩展名 .mbx）
-router.get('/export-full', asyncHandler(async (_req, res) => {
-  const buffer = await runExclusiveLongTask(() => exportFullBackup())
-  res.setHeader('Content-Type', 'application/octet-stream')
-  res.setHeader('Content-Disposition', `attachment; filename=${generateBackupFilename()}`)
-  res.send(buffer)
-}))
-
 // 自定义导出
 router.post('/export-custom', validateRequest((req: Request) => {
   if (!req.body.includes || !Array.isArray(req.body.includes)) {
@@ -131,7 +125,8 @@ router.post('/export-custom', validateRequest((req: Request) => {
   }
 }), asyncHandler(async (req, res) => {
   const includes = req.body.includes as DataType[]
-  const result = await runExclusiveLongTask(() => exportCustomBackup(includes))
+  const range = parseOptionalDataDateRange(req.body as Record<string, unknown>)
+  const result = await runExclusiveLongTask(() => exportCustomBackup(includes, range))
   res.setHeader('Content-Type', result.contentType)
   res.setHeader('Content-Disposition', `attachment; filename=${result.filename}`)
   res.send(result.buffer)
@@ -142,18 +137,19 @@ router.post('/import-backup', upload.single('file'), validateRequest(validateFil
   const mode = parseImportMode(req)
   const includes = parseImportIncludes(req.body.includes)
   const options = { recoveryCode: parseRecoveryCode(req.body.recoveryCode) }
+  const dateRange = parseOptionalDataDateRange(req.body as Record<string, unknown>)
 
   // 覆盖导入会先清空数据，先留回滚点再执行——出错还有退路。
-  // 长任务：导入进行中不让自动备份抢 IO
+  // 长任务：导入进行中不让内部备份抢 IO
   if (mode === 'overwrite') {
     const { result, rollbackPointId } = await runExclusiveLongTask(() =>
-      importBackupWithRollback(req.file!.buffer, req.file!.originalname, includes, options)
+      importBackupWithRollback(req.file!.buffer, req.file!.originalname, includes, options, dateRange)
     )
     return success(res, { ...result, rollbackPointId })
   }
 
   const result = await runExclusiveLongTask(() =>
-    importBackup(req.file!.buffer, req.file!.originalname, mode, includes, options)
+    importBackup(req.file!.buffer, req.file!.originalname, mode, includes, options, dateRange)
   )
   return success(res, result)
 }))
@@ -164,9 +160,10 @@ router.post('/import-preview', upload.single('file'), validateRequest(validateFi
   const mode = parseImportMode(req)
   const includes = parseImportIncludes(req.body.includes)
   const options = { recoveryCode: parseRecoveryCode(req.body.recoveryCode) }
+  const dateRange = parseOptionalDataDateRange(req.body as Record<string, unknown>)
 
   const result = await runExclusiveLongTask(() =>
-    previewImport(req.file!.buffer, req.file!.originalname, mode, includes, options)
+    previewImport(req.file!.buffer, req.file!.originalname, mode, includes, options, dateRange)
   )
   const willOverwrite = mode === 'overwrite'
     ? await resolveOverwriteScope(req.file!.buffer, req.file!.originalname, includes, options)
@@ -203,54 +200,6 @@ router.post('/import-batches/:id/rollback', validateRequest((req: Request) => {
   }
   const result = await runExclusiveLongTask(() => rollbackImportBatch(id))
   return success(res, result)
-}))
-
-// ─── 自动定时备份（B3）───
-// 备份执行时刻仍由内部策略决定（间隔 + 空闲窗口，见 service 头注释）；
-// 用户可设置开关、目录、备份间隔（小时）与保留份数。
-// F5 已落地：导出的是加密容器，云同步目录限制已放开。
-router.get('/auto-backup', asyncHandler(async (_req, res) => {
-  const config = await getAutoBackupConfig()
-  return success(res, {
-    enabled: config.enabled,
-    directory: config.directory,
-    defaultDirectory: config.defaultDirectory,
-    intervalHours: config.intervalHours,
-    keepCount: config.keepCount,
-    lastRunAt: config.lastRunAt,
-    lastRunError: config.lastRunError,
-    // 预计下次窗口 = 上次成功 + 配置的间隔；从未成功过则首次空闲窗口即可
-    nextWindowAt: config.lastRunAt
-      ? new Date(new Date(config.lastRunAt).getTime() + config.intervalHours * 60 * 60_000).toISOString()
-      : null,
-    backupCount: countAutoBackups(config.directory),
-  })
-}))
-
-router.put('/auto-backup', validateRequest((req: Request) => {
-  const { enabled, directory, intervalHours, keepCount } = req.body as Record<string, unknown>
-  if (enabled !== undefined && typeof enabled !== 'boolean') {
-    throw new ValidationError('enabled 必须是布尔值')
-  }
-  if (directory !== undefined && typeof directory !== 'string') {
-    throw new ValidationError('directory 必须是字符串')
-  }
-  // 范围校验在 service 统一做（直接调用 service 的测试也覆盖）；这里只挡类型错误。
-  if (intervalHours !== undefined && typeof intervalHours !== 'number') {
-    throw new ValidationError('intervalHours 必须是正整数小时')
-  }
-  if (keepCount !== undefined && typeof keepCount !== 'number') {
-    throw new ValidationError('keepCount 必须是正整数')
-  }
-}), asyncHandler(async (req, res) => {
-  const { enabled, directory, intervalHours, keepCount } = req.body as {
-    enabled?: boolean
-    directory?: string
-    intervalHours?: number
-    keepCount?: number
-  }
-  const config = await saveAutoBackupConfig({ enabled, directory, intervalHours, keepCount })
-  return success(res, config)
 }))
 
 // 回滚到指定回滚点：会用快照覆盖当前数据，不可逆，必须带确认值。

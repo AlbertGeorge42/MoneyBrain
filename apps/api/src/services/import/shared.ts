@@ -48,6 +48,8 @@ export interface ImportSummaryCollector {
   skippedRows: ImportSkippedRow[]
   /** 已安全自动修正的行数（金额浮点尾差等） */
   autoFixedRows: number
+  /** 因导入日期范围被排除的交易行数 */
+  dateFilteredRows: number
 }
 
 export function createImportSummaryCollector(): ImportSummaryCollector {
@@ -61,6 +63,7 @@ export function createImportSummaryCollector(): ImportSummaryCollector {
     duplicates: 0,
     skippedRows: [],
     autoFixedRows: 0,
+    dateFilteredRows: 0,
   }
 }
 
@@ -112,6 +115,7 @@ export function toImportFileSummary(summary: ImportSummaryCollector): ImportFile
     duplicates: summary.duplicates,
     skippedRows: [...summary.skippedRows],
     autoFixedRows: summary.autoFixedRows,
+    dateFilteredRows: summary.dateFilteredRows,
   }
 }
 

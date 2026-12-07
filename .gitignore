@@ -60,6 +60,9 @@ apps/api/prisma/*.db.*
 apps/api/prisma/rollback-points/
 # 本机同步身份（ledgerId / deviceId），每台设备独立
 apps/api/prisma/sync-identity.json
+# 内部自动备份：本机生成且含账目数据，绝不入库
+apps/api/prisma/auto-backups/
+apps/api/prisma/backup-state.json
 # 本账本恢复码（可解开本库所有加密备份），绝不入库
 apps/api/prisma/sync-recovery-code.json
 

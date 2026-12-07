@@ -1,7 +1,8 @@
 import * as transactionRepo from '../../db/repositories/transaction.repository.js'
 import { escapeCsvField } from '../../common/utils.js'
 import { formatAmount } from '../../../../../packages/domain/src/index.js'
-import { toMinor } from '../../common/index.js'
+import { dayEnd, dayStart, toMinor } from '../../common/index.js'
+import type { DataDateRange } from '../../../../../packages/contracts/types/index.js'
 import { TRANSACTION_CSV_HEADER } from '../import/shared.js'
 
 /** 固定本地时间格式，避免不同区域设置导出成无法回读的日期。 */
@@ -13,17 +14,20 @@ function formatDateTime(date: Date): string {
   ].join(' ')
 }
 
-export async function exportTransactionsCSV(startDate?: Date, endDate?: Date): Promise<string> {
+export async function exportTransactionsCSV(range: DataDateRange = {}): Promise<string> {
+  // 日期是本地日历日闭区间，落到库里是 [当天零点, 当天最后一毫秒]。
+  const where = range.startDate || range.endDate
+    ? {
+      date: {
+        ...(range.startDate ? { gte: dayStart(range.startDate) } : {}),
+        ...(range.endDate ? { lte: dayEnd(range.endDate) } : {}),
+      },
+    }
+    : {}
+
   // 导出的是当前事实源：只导出未删除交易（repository 统一过滤）
   const transactions = await transactionRepo.findActive(
-    {
-      ...(startDate || endDate ? {
-        date: {
-          ...(startDate ? { gte: startDate } : {}),
-          ...(endDate ? { lte: endDate } : {}),
-        },
-      } : {}),
-    },
+    where,
     {
       include: {
         account: true,

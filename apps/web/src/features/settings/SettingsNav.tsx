@@ -6,7 +6,6 @@
 import {
   ChevronRight,
   Database,
-  HardDriveDownload,
   Sun,
   Tag,
   Trash2,
@@ -36,8 +35,6 @@ function sectionIcon(id: SectionId): LucideIcon {
       return TrendingUp
     case 'appearance':
       return Sun
-    case 'backup':
-      return HardDriveDownload
     case 'display':
       return Tag
     case 'data':

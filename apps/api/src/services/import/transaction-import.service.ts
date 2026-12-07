@@ -22,6 +22,7 @@ import {
   TRANSACTION_CSV_HEADER,
 } from './shared.js'
 import * as transactionRepo from '../../db/repositories/transaction.repository.js'
+import type { DataDateRange } from '../../../../../packages/contracts/types/index.js'
 
 // ─── CSV Header 映射 ───
 
@@ -665,7 +666,8 @@ function parsedRowRaw(row: ParsedRow): Record<string, string> {
 
 function parseCsvFile(
   buffer: Buffer,
-  summary?: ImportSummaryCollector
+  summary?: ImportSummaryCollector,
+  dateRange: DataDateRange = {}
 ): { rows: ParsedRow[]; skipped: number } {
   const records = readCsvRecords<TransactionCsvField>(buffer, TRANSACTION_CSV_HEADER)
   const rows: ParsedRow[] = []
@@ -700,6 +702,22 @@ function parseCsvFile(
         excludeFromIncomeExpense: (record['账单标记'] || '').trim() === '不计收支',
       }
 
+      // 日期范围只筛交易行：范围外的行不建账户/分类，也不参与摘要合计；
+      // 行数单列统计，用户能在预览里看到被过滤了多少。
+      if (dateRange.startDate || dateRange.endDate) {
+        const parsed = new Date(row.time)
+        if (!isNaN(parsed.getTime())) {
+          const day = fromDate(parsed)
+          if (
+            (dateRange.startDate && day < dateRange.startDate) ||
+            (dateRange.endDate && day > dateRange.endDate)
+          ) {
+            if (summary) summary.dateFilteredRows++
+            return
+          }
+        }
+      }
+
       rows.push(row)
       if (autoFixed && summary) summary.autoFixedRows++
     } catch (error) {
@@ -723,6 +741,8 @@ export type AmountSignPolicy = 'normalize' | 'preserve'
 
 export interface TransactionImportOptions {
   amountSign?: AmountSignPolicy
+  /** 只导入该日历日闭区间内的交易；其他数据类型不受影响。 */
+  dateRange?: DataDateRange
 }
 
 async function importTransactionsFromRows(
@@ -962,7 +982,7 @@ export async function importTransactionsFromCsv(
   summary?: ImportSummaryCollector,
   options: TransactionImportOptions = {}
 ): Promise<{ imported: number; skipped: number }> {
-  const parsed = parseCsvFile(buffer, summary)
+  const parsed = parseCsvFile(buffer, summary, options.dateRange)
   const result = await importTransactionsFromRows(parsed.rows, tx, summary, options)
   // 解析阶段被跳过的行也要计入「将跳过」，不能只统计入库阶段的跳过。
   return { imported: result.imported, skipped: result.skipped + parsed.skipped }

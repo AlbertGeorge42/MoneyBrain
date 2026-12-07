@@ -240,17 +240,19 @@ grep -rn "symbolName" apps packages scripts --include="*.ts" --include="*.tsx"
 
 ### 7.4 路由
 
-`GET /api/resources`（列表）/ `GET /api/resources/:id` / `POST` / `PUT /:id` / `DELETE /:id`。路由只做参数解析、校验、调用 service，禁止算钱；错误由 `errorHandler` 统一映射，业务错误抛 `AppError` 子类。**破坏性接口必须带确认值**：请求体带 `packages/contracts/constants.ts` 的 `CLEAR_CONFIRM`。
+`GET /api/resources`（列表）/ `GET /api/resources/:id` / `POST` / `PUT /:id` / `DELETE /:id`。路由只做参数解析、校验、调用 service，禁止算钱；错误由 `errorHandler` 统一映射，业务错误抛 `AppError` 子类。**破坏性接口必须带确认值**：请求体带 `packages/contracts/constants.ts` 的 `CLEAR_CONFIRM`。`transactions` 只删交易行与失效的交易审计事件（账户 / 分类审计事件保留），`all` 清空全部业务表；两者不得互相代劳。
+
+**导入导出日期范围**：`startDate` / `endDate` 由 `parseOptionalDataDateRange` 一处校验（Domain `isLocalDate`，闭区间），契约是 `DataDateRange`；导出落到 `dayStart/dayEnd`，导入在 CSV 解析层按本地日历日筛行，预览与正式导入共用 `runImport`，不得各算一套。完整备份不接受范围；覆盖导入带范围直接拒绝。可读导出走 `/data/export-custom`（明文 CSV / JSON / `.zip`）；完整备份只有 `services/internal-backup.service.ts` 内部调用 `exportFullBackup()` 生成 `.mbx`，不提供用户端点，两条路径不得混用文件名或恢复语义。
 
 ## 8. 数据库
 
 - **访问只在 repository 层**：`apps/api/src/db/repositories/` 是各模型读写唯一入口，service / route 不得出现 `prisma.<model>.`，事务回调里的 `tx.<model>.` 同样禁止。repository 做纯委托，固定关联收成常量；「需要看已删除/全量」的方法名必须带 `IncludingDeleted`。
 - **事务边界统一**：service 不得直接调 `prisma.$transaction`，统一用 `db/transaction.ts` 的 `withTransaction(fn)`。例外白名单：`$queryRaw` 仅查迁移元数据、迁移/种子脚本、`common/db.ts`、rollback 的 ATTACH/PRAGMA 原始 SQL。
-- **连接初始化设 WAL 与 busy_timeout**：`prisma.ts` 启动执行 `PRAGMA journal_mode = WAL`（必须用 `$queryRawUnsafe`，该 PRAGMA 返回结果行）与 `busy_timeout = 5000`。写串行化只靠 `runExclusiveLongTask` 的串行队列（导入 / 导出 / 回滚恢复 / 自动备份严格串行），用户写入不进队列。验收见 `tests/integration/concurrent-write.test.ts`。
+- **连接初始化设 WAL 与 busy_timeout**：`prisma.ts` 启动执行 `PRAGMA journal_mode = WAL`（必须用 `$queryRawUnsafe`，该 PRAGMA 返回结果行）与 `busy_timeout = 5000`。写串行化只靠 `long-task.ts` 的 `runExclusiveLongTask` 串行队列（导入 / 导出 / 回滚恢复 / 内部备份严格串行），用户写入不进队列。验收见 `tests/integration/concurrent-write.test.ts`。
 - **连接串必须显式**：`schema.prisma` 用 `env("DATABASE_URL")`，npm 入口经 `scripts/with-database-url.mjs` 注入默认开发库绝对路径；绕过 npm 直接运行时缺变量直接报错退出。脚本写真实库需 `--allow-real`（先自动备份并打印 SHA256）。
 - **改 schema 一律走版本化迁移**：`npm run db:migrate`（SQL 提交进仓库），禁止只用 `prisma db push`。迁移名以时间戳开头 `YYYYMMDDHHMMSS_描述`；`db:status` 看差异、`db:deploy` 只应用已有迁移。测试库在系统临时目录按运行唯一创建，`tests/global-setup.ts` 用迁移重建模板、各文件复制独占副本。
 - **`db:drill` 恢复演练**：导出 → 导入临时库 → 用领域层重算两边余额并对比。库内按 id 聚合、跨库按稳定键（账户名、分类路径、交易内容指纹）；导入会重建 id，不做 id 字节相等判定。改动导出/导入/余额逻辑后必须跑。
-- **自动定时备份**：配置存数据库同级 `auto-backup-config.json`；输出加密容器 `moneybrain-backup-YYYY-MM-DD.mbx`。用户可配开关、目录、间隔（`intervalHours`，缺省 24）与保留份数（`keepCount`，缺省 7）；非法值返回 `VALIDATION_ERROR`。执行判定只有两条——距上次成功备份 ≥ 间隔、长任务锁空闲；两条都满足才跑（30 秒评估一次），失败后 10 分钟退避。与导入/导出/回滚共用同一把长任务锁。
+- **内部备份（不暴露给用户）**：固定写数据库同级 `auto-backups/`，每 24 小时一次、保留最近 7 份；`backup-state.json` 只记 `lastRunAt` / `lastAttemptAt` / `lastRunError`，不承载任何可配置策略，也没有 GET/PUT 配置端点或前端设置面板。判定顺序：未到期 / 长任务锁占用 / 失败后 10 分钟退避都等待，否则执行（30 秒评估一次）；与导入/导出/回滚共用同一把长任务锁。清空交易与清空账本在长任务锁内先写 `moneybrain-before-clear-*.mbx`，失败则中止清空。输出是加密容器，与同步共用 `packages/sync` 的容器实现。
 - **不持久化余额、预算百分比、收益率**；投资快照 `previous_snapshot_id` 是写入顺序产物、继续持久化，但不进同步记录，应用后按本地规则重算（§3.4）。重链统一走 `snapshot-chain.repository.ts` 的 `relinkSnapshots`，禁止读取时绕开快照链另算一套推导。
 - **软删除**：`deletedAt` 过滤只允许出现在 `transaction.repository.ts`；撤销与回收站恢复依据 `audit_events` 反向写入，不另建撤销表。存在退款的原交易禁止删除；导出与备份必须排除已删除交易。
 - **超退与跨账户退款合法**：退款无累计上限，不展示可退余额；`db:verify` 对超退只做信息性提示。

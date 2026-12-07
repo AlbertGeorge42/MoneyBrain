@@ -1,44 +1,44 @@
 /**
- * 清空账本抽屉。
+ * 清空交易 / 清空账本共用的确认抽屉。
  *
- * 必须先成功导出备份才允许确认；确认文字逐字校验，禁用原因紧贴确认按钮上方。
+ * 清空前的加密备份由软件内部完成，用户只需确认动作并逐字输入确认词。
  */
 import { Button } from '@/features/shared/Button'
 import { FieldLabel } from '@/features/shared/FieldLabel'
 import { SettingsSheetHead } from '@/features/shared/SettingsSheetHead'
 import { Sheet } from '@/features/shared/Sheet'
 import type { DeviceMode } from '@/features/shared/types'
-import { CLEAR_WORD } from './settingsData'
+import { CLEAR_WORD, type ClearMode } from './settingsData'
 
 interface ClearSheetProps {
   device: DeviceMode
+  mode: ClearMode
   opened: boolean
-  exporting: boolean
   clearing: boolean
-  backupReady: { filename: string; at: string } | null
-  exportError: string | null
   clearWord: string
   error: string | null
   onClose: () => void
-  onExport: () => void
   onWordChange: (word: string) => void
   onConfirm: () => void
 }
 
 export function ClearSheet({
   device,
+  mode,
   opened,
-  exporting,
   clearing,
-  backupReady,
-  exportError,
   clearWord,
   error,
   onClose,
-  onExport,
   onWordChange,
   onConfirm,
 }: ClearSheetProps) {
+  const clearWordExpected = CLEAR_WORD[mode]
+  const description =
+    mode === 'transactions'
+      ? '删除所有交易（含回收站），账户、分类、预算与快照保留。'
+      : '删除全部数据，含回收站与审计记录。'
+
   return (
     <Sheet
       variant="settings"
@@ -49,55 +49,28 @@ export function ClearSheet({
         onClose()
       }}
       size="md"
-      header={<SettingsSheetHead title="清空账本" onClose={onClose} />}
+      header={<SettingsSheetHead title={clearWordExpected} onClose={onClose} />}
       actions={
         <>
           <Button variant="secondary" disabled={clearing} onClick={onClose}>
             取消
           </Button>
-          <Button
-            variant="danger"
-            disabled={!backupReady || clearing}
-            aria-describedby={!backupReady ? 'mb-set-clear-reason' : undefined}
-            onClick={onConfirm}
-          >
+          <Button variant="danger" disabled={clearing} onClick={onConfirm}>
             {clearing ? '清空中…' : '确认清空'}
           </Button>
         </>
       }
     >
       <div className="mb-set-sheet-body">
-        <p className="mb-set-danger-note">
-          清空会删除所有账户、分类、流水、预算与投资快照，且不可恢复。回收站与审计记录会一并清空。
-        </p>
-
-        <div className={backupReady ? 'mb-set-backup-state is-ready' : 'mb-set-backup-state is-blocked'}>
-          <span>
-            {backupReady
-              ? `已备份：${backupReady.filename}（${new Date(backupReady.at).toLocaleTimeString('zh-CN', { hour12: false })}）`
-              : '备份文件 (.mbx)'}
-          </span>
-          <Button
-            variant="link"
-            boxed
-            disabled={exporting}
-            onClick={onExport}
-          >
-            {exporting ? '导出中…' : backupReady ? '重新导出' : '先导出备份 (.mbx)'}
-          </Button>
-        </div>
-        {exportError && (
-          <p className="mb-set-error" role="alert">
-            {exportError}
-          </p>
-        )}
+        <p className="mb-set-danger-note">{description}</p>
+        <p className="mb-set-hint">系统会在清空前自动留一份备份。</p>
 
         <label className="mb-set-field">
-          <FieldLabel>输入「{CLEAR_WORD}」确认</FieldLabel>
+          <FieldLabel>输入「{clearWordExpected}」确认</FieldLabel>
           <input
             className="mb-shared-input"
             value={clearWord}
-            placeholder={CLEAR_WORD}
+            placeholder={clearWordExpected}
             onChange={(event) => onWordChange(event.target.value)}
           />
         </label>
@@ -108,13 +81,6 @@ export function ClearSheet({
           </p>
         )}
       </div>
-
-      {/* 禁用原因紧贴确认按钮上方：不要把理由埋在表单中部。 */}
-      {!backupReady && (
-        <p className="mb-set-clear-gate" id="mb-set-clear-reason">
-          尚未导出备份：必须先导出备份才能继续
-        </p>
-      )}
     </Sheet>
   )
 }

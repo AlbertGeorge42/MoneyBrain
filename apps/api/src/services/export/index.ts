@@ -10,9 +10,10 @@ import {
   type DataType,
   ALL_DATA_TYPES,
   generateExportFilename,
-  generateBackupFilename,
+  generateReadableExportFilename,
 } from '../backup.service.js'
 import { rootLogger } from '../../common/index.js'
+import type { DataDateRange } from '../../../../../packages/contracts/types/index.js'
 import { sealBackupArchive } from '../sync/container.service.js'
 
 const logger = rootLogger.child({ module: 'export' })
@@ -49,10 +50,10 @@ const SINGLE_FILE_EXPORTS = {
 } as const
 
 /** 按 includes 构建 ZIP 内的各数据文件；完整备份与自定义多文件导出共用。 */
-async function buildBackupFiles(includes: DataType[]): Promise<BackupFiles> {
+async function buildBackupFiles(includes: DataType[], range: DataDateRange = {}): Promise<BackupFiles> {
   const files: BackupFiles = {}
   if (includes.includes('transactions')) {
-    files.transactions = Buffer.from(await exportTransactionsCSV(), 'utf-8')
+    files.transactions = Buffer.from(await exportTransactionsCSV(range), 'utf-8')
   }
   if (includes.includes('config')) {
     files.config = await exportConfig()
@@ -63,7 +64,7 @@ async function buildBackupFiles(includes: DataType[]): Promise<BackupFiles> {
   if (includes.includes('snapshots')) {
     files.snapshots = Buffer.from(await exportInvestmentSnapshotsCSV(), 'utf-8')
   }
-  files.manifest = await createManifest(includes)
+  files.manifest = await createManifest(includes, range)
   return files
 }
 
@@ -77,28 +78,31 @@ async function createFullBackupArchive(): Promise<Buffer> {
  * - 仅选择一种数据类型时，直接返回该格式的单个文件（不打包为 ZIP）
  * - 选择多种数据类型时，打包为 ZIP
  */
-export async function exportCustomBackup(includes: DataType[]): Promise<ExportResult> {
+export async function exportCustomBackup(includes: DataType[], range: DataDateRange = {}): Promise<ExportResult> {
   const start = Date.now()
   // 单文件导出场景
   if (includes.length === 1) {
     const type = includes[0]
     const spec = SINGLE_FILE_EXPORTS[type]
     if (spec) {
+      const content = type === 'transactions'
+        ? await exportTransactionsCSV(range)
+        : await spec.exportFn()
       return {
-        buffer: Buffer.from(await spec.exportFn(), 'utf-8'),
+        buffer: Buffer.from(content, 'utf-8'),
         filename: generateExportFilename(type, spec.ext),
         contentType: spec.contentType,
       }
     }
   }
 
-  // 多文件导出场景：打包为 ZIP
-  const files = await buildBackupFiles(includes)
+  // 多文件导出场景：明文 ZIP，不是备份容器（不能用来恢复账本）
+  const files = await buildBackupFiles(includes, range)
   const zipBuffer = await createBackupZip(files)
-  logger.info({ action: 'finish', includes, durationMs: Date.now() - start }, 'custom backup exported')
+  logger.info({ action: 'finish', includes, range, durationMs: Date.now() - start }, 'readable export finished')
   return {
     buffer: zipBuffer,
-    filename: generateBackupFilename(),
+    filename: generateReadableExportFilename(),
     contentType: 'application/zip'
   }
 }

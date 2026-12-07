@@ -42,11 +42,18 @@ import {
   stripBom,
   logger,
 } from './shared.js'
-import type { ImportBackupResult } from '../../../../../packages/contracts/types/index.js'
+import type { DataDateRange, ImportBackupResult } from '../../../../../packages/contracts/types/index.js'
 import { collectExistingIds, createImportBatch, diffCreatedIds } from '../import-batch.service.js'
 
 /** 导入模式：合并（保留现有数据）或覆盖（先清空所选范围） */
 export type ImportMode = 'merge' | 'overwrite'
+
+/** 覆盖 + 日期范围 = 清空全类数据却只写回一部分，属于静默数据丢失，直接拒绝。 */
+function assertDateRangeAllowed(mode: ImportMode, dateRange: DataDateRange): void {
+  if (mode === 'overwrite' && (dateRange.startDate || dateRange.endDate)) {
+    throw new ValidationError('覆盖导入不支持日期范围，请改用合并导入')
+  }
+}
 
 // ─── ZIP 备份导入 ───
 
@@ -56,7 +63,8 @@ async function importZipBackup(
   result: ImportFullResult,
   includes: DataType[] | undefined,
   tx: TransactionClient,
-  summary?: ImportSummaryCollector
+  summary?: ImportSummaryCollector,
+  dateRange: DataDateRange = {}
 ): Promise<ImportFullResult> {
   const files = await parseBackupZip(file)
   await assertBackupVersion(files.manifest)
@@ -82,6 +90,7 @@ async function importZipBackup(
     // ZIP 是系统备份：逐字段保真，金额符号不得归一，否则还原出的不是同一本账。
     const transactionResult = await importTransactionsFromCsv(files.transactions, tx, summary, {
       amountSign: 'preserve',
+      dateRange,
     })
     result.imported.transactions = transactionResult.imported
     result.skipped.transactions = transactionResult.skipped
@@ -111,7 +120,8 @@ async function importCsvBackup(
   result: ImportFullResult,
   includes: DataType[] | undefined,
   tx: TransactionClient,
-  summary?: ImportSummaryCollector
+  summary?: ImportSummaryCollector,
+  dateRange: DataDateRange = {}
 ): Promise<ImportFullResult> {
   const csvText = stripBom(file.toString('utf-8'))
   const firstLine = csvText.split(/\r?\n/)[0] || ''
@@ -132,7 +142,7 @@ async function importCsvBackup(
     const snapshotResult = await importSnapshotsFromCsv(file, mode, tx)
     mergeSnapshotsResult(result, snapshotResult)
   } else {
-    const transactionResult = await importTransactionsFromCsv(file, tx, summary)
+    const transactionResult = await importTransactionsFromCsv(file, tx, summary, { dateRange })
     result.imported.transactions = transactionResult.imported
     result.skipped.transactions = transactionResult.skipped
   }
@@ -207,17 +217,19 @@ export async function runImport(
   filename: string,
   mode: ImportMode,
   includes?: DataType[],
-  summary?: ImportSummaryCollector
+  summary?: ImportSummaryCollector,
+  dateRange: DataDateRange = {}
 ): Promise<ImportFullResult> {
+  assertDateRangeAllowed(mode, dateRange)
   const result = createEmptyImportFullResult()
   const fileType = detectFileType(filename)
 
   switch (fileType) {
     case 'zip':
-      await importZipBackup(file, mode, result, includes, tx, summary)
+      await importZipBackup(file, mode, result, includes, tx, summary, dateRange)
       break
     case 'csv':
-      await importCsvBackup(file, mode, result, includes, tx, summary)
+      await importCsvBackup(file, mode, result, includes, tx, summary, dateRange)
       break
     case 'json':
       await importJsonBackup(file, mode, result, includes, tx, summary)
@@ -240,17 +252,18 @@ export async function importBackup(
   filename: string,
   mode: ImportMode,
   includes?: DataType[],
-  options: EncryptedBackupOptions = {}
+  options: EncryptedBackupOptions = {},
+  dateRange: DataDateRange = {}
 ): Promise<ImportBackupResult> {
   const start = Date.now()
-  logger.info({ action: 'start', mode, includes }, 'import started')
+  logger.info({ action: 'start', mode, includes, dateRange }, 'import started')
   const input = await normalizeBackupInput(file, filename, options)
   const summary = createImportSummaryCollector()
 
   const { result, importId } = await withTransaction(async (tx) => {
     // 导入前记下各表现有 id，导入后求差即为本批新建的行
     const existing = await collectExistingIds(tx)
-    const imported = await runImport(tx, input.buffer, input.filename, mode, includes, summary)
+    const imported = await runImport(tx, input.buffer, input.filename, mode, includes, summary, dateRange)
     const created = await diffCreatedIds(existing, tx)
     const batch = await createImportBatch(tx, {
       filename: input.filename,
@@ -279,11 +292,13 @@ export async function importBackupWithRollback(
   file: Buffer,
   filename: string,
   includes?: DataType[],
-  options: EncryptedBackupOptions = {}
+  options: EncryptedBackupOptions = {},
+  dateRange: DataDateRange = {}
 ): Promise<{ result: ImportBackupResult; rollbackPointId: string }> {
+  assertDateRangeAllowed('overwrite', dateRange)
   const scope = await resolveOverwriteScope(file, filename, includes, options)
   const snapshot = await createSnapshot('覆盖导入前', scope)
-  const result = await importBackup(file, filename, 'overwrite', includes, options)
+  const result = await importBackup(file, filename, 'overwrite', includes, options, dateRange)
   return { result, rollbackPointId: snapshot.id }
 }
 
@@ -297,14 +312,16 @@ export async function previewImport(
   filename: string,
   mode: ImportMode,
   includes?: DataType[],
-  options: EncryptedBackupOptions = {}
+  options: EncryptedBackupOptions = {},
+  dateRange: DataDateRange = {}
 ): Promise<ImportFullResult> {
+  assertDateRangeAllowed(mode, dateRange)
   const input = await normalizeBackupInput(file, filename, options)
   const summary = createImportSummaryCollector()
   let captured: ImportFullResult | undefined
   try {
     await withTransaction(async (tx) => {
-      captured = await runImport(tx, input.buffer, input.filename, mode, includes, summary)
+      captured = await runImport(tx, input.buffer, input.filename, mode, includes, summary, dateRange)
       // 抛错触发回滚：预览不该留下任何数据改动
       throw new PreviewRollback()
     })

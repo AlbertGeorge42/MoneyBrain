@@ -99,10 +99,11 @@ export function EditorSheet({
   const defaultGroupId = editor?.kind === 'account' ? editor.groupId : undefined
   const initialGroupId = account?.categoryId ?? defaultGroupId ?? ''
 
-  // 有流水后期初余额冻结：按账户查 total，不再扫 Ledger 全量交易。
-  const accountHasTransactions = useAccountHasTransactions(
+  // 有流水且已设期初日期后期初冻结；导入新建的账户虽有流水但没锚点，仍在这里补录。
+  const hasTransactions = useAccountHasTransactions(
     editor?.kind === 'account' && editor.mode === 'edit' ? account?.id : null,
   )
+  const openingFrozen = hasTransactions && Boolean(account?.initialBalanceDate)
   const initialName = account?.name ?? category?.name ?? group?.name ?? ''
   const currentBalance = account ? account.balance / 100 : 0
   const openingBalance = account?.initialBalance !== undefined ? account.initialBalance / 100 : currentBalance
@@ -361,7 +362,7 @@ export function EditorSheet({
                 value={initialBalance}
                 onChange={(event) => setInitialBalance(event.target.value)}
                 placeholder="0.00"
-                disabled={accountHasTransactions}
+                disabled={openingFrozen}
               />
             </label>
             <label className="mb-set-field">
@@ -371,7 +372,7 @@ export function EditorSheet({
                 type="date"
                 value={initialBalanceDate}
                 onChange={(event) => setInitialBalanceDate(event.target.value)}
-                disabled={accountHasTransactions}
+                disabled={openingFrozen}
               />
             </label>
             {editor.mode === 'edit' && (
@@ -386,8 +387,8 @@ export function EditorSheet({
                 />
               </label>
             )}
-            {accountHasTransactions && (
-              <p className="mb-set-hint">已有流水，期初余额冻结；改当前余额会生成平账记录。</p>
+            {openingFrozen && (
+              <p className="mb-set-hint">已有流水且已设期初日期，期初余额冻结；改当前余额会生成平账记录。</p>
             )}
           </>
         )}

@@ -29,6 +29,7 @@ export {
   parseOptionalCashFlowType,
   validateBatchSort,
   validateDateRange,
+  parseOptionalDataDateRange,
   validateDateQuery,
   validateTypeQuery,
   parseAsOfQuery,

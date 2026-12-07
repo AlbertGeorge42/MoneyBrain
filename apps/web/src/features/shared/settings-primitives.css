@@ -9,7 +9,7 @@
 }
 
 .mb-set-hint--warning {
-  color: var(--mb-color-expense);
+  color: var(--mb-color-warning);
 }
 .mb-set-kind {
   min-height: var(--mb-btn-h-md);

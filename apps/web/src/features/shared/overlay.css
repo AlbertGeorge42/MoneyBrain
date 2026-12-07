@@ -148,5 +148,5 @@
 
 .mb-ov-error {
   font-size: var(--mb-fs-0);
-  color: var(--mb-color-expense);
+  color: var(--mb-color-danger);
 }

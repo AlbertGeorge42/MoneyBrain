@@ -1,7 +1,7 @@
 import { describe, it, expect, afterAll } from 'vitest'
 
 const { prisma } = await import('../../src/prisma.js')
-const { runExclusiveLongTask } = await import('../../src/services/auto-backup.service.js')
+const { runExclusiveLongTask } = await import('../../src/services/long-task.js')
 
 // D6 验收：两个标签页（多个写入方）同时写不报 "database is locked"。
 // 覆盖四层事实：

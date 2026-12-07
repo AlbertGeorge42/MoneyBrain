@@ -9,6 +9,7 @@ import * as investmentAssetClassRepo from '../db/repositories/investment-asset-c
 import * as accountRepo from '../db/repositories/account.repository.js'
 import * as accountCategoryRepo from '../db/repositories/account-category.repository.js'
 import * as transactionCategoryRepo from '../db/repositories/transaction-category.repository.js'
+import * as auditEventRepo from '../db/repositories/audit-event.repository.js'
 import type { DataType } from './backup.service.js'
 
 const logger = rootLogger.child({ module: 'clear-data' })
@@ -40,7 +41,7 @@ async function clearAllDataForImport(tx: TransactionClient): Promise<void> {
   await clearConfigDataForImport(tx)
   // 回收站条目指向已物理删除的行，留着只会变成无法恢复的幽灵；
   // 导入批次记录里的行 id 同样已失效——两者随清库一起清掉。
-  await tx.auditEvent.deleteMany()
+  await auditEventRepo.deleteManyWhere({}, tx)
   await tx.importBatch.deleteMany()
 }
 
@@ -78,24 +79,18 @@ export async function clearSelectedDataForImport(
   }
 }
 
-/**
- * 仅清空交易记录。预算和投资快照不属于交易范围，覆盖交易时不删除。
- */
+/** 清空交易动作本身只删交易；覆盖导入显式包含其它范围时由调用方另行清空。 */
 async function clearTransactionsForImport(tx: TransactionClient): Promise<void> {
   await transactionRepo.deleteManyWhere(undefined, tx)
 }
 
-/** 仅清空交易相关数据（公开 API，用于路由层）。 */
+/** 仅清空交易（公开 API，用于路由层）：账户 / 分类 / 预算 / 快照 / 导入批次保留。 */
 export async function clearTransactionsOnly(): Promise<void> {
   logger.warn({ action: 'clear-transactions' }, '清空交易数据')
   await withTransaction(async (tx) => {
-    await investmentAllocationItemRepo.deleteManyWhere(undefined, tx)
-    await investmentAllocationSnapshotRepo.deleteManyWhere(undefined, tx)
-    await budgetRepo.deleteManyWhere(undefined, tx)
     await clearTransactionsForImport(tx)
-    // 同 clearAllDataForImport：被清数据的回收站/批次记录一并清掉
-    await tx.auditEvent.deleteMany()
-    await tx.importBatch.deleteMany()
+    // 交易的审计事件已无对应行，留着会变成回收站幽灵；账户 / 分类事件保留以便继续恢复。
+    await auditEventRepo.deleteManyWhere({ entity: 'transaction' }, tx)
   })
 }
 

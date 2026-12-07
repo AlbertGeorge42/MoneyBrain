@@ -14,19 +14,13 @@ import { Button } from '@/features/shared/Button'
 import { EmptyState } from '@/features/shared/EmptyState'
 import { ChevronLeft, Plus, Wallet } from 'lucide-react'
 import type { ThemeMode } from '@/features/shared/types'
-import { fromMajor } from '@domain/index'
 import { downloadBlob, todayFilename } from '@/utils/download'
-import { accountApi, dataApi } from '@/services/api'
-import type {
-  AutoBackupConfig,
-  ImportBackupResult,
-  ImportBatch,
-  ImportPreview,
-} from '@contracts/types'
+import { dataApi } from '@/services/api'
+import type { DataDateRange, ImportBackupResult, ImportPreview } from '@contracts/types'
+import type { BackupDataType } from '@contracts/constants'
 import { getApiErrorMessage } from '@/services/apiError'
 import { unwrapApiData } from '@/services/apiResult'
 import { useLedger } from '@/features/overview/ledgerStore'
-import { todayLocal } from '@/features/overview/apiLedger'
 import type { TxType } from '@/features/overview/model'
 import { RecycleBinCountProbe, RecycleBinPanel } from './RecycleBinSection'
 import { ErrorPanel, LoadingSkeleton } from '@/features/shared/StateViews'
@@ -43,22 +37,11 @@ import { LedgerConfigSheets } from '@/features/ledger-config/LedgerConfigSheets'
 import { useLedgerConfigController } from '@/features/ledger-config/useLedgerConfigController'
 import { LedgerConfigSection } from '@/features/ledger-config/LedgerConfigSection'
 import { AppearanceSection } from './AppearanceSection'
-import { BackupSection } from './BackupSection'
 import { DisplaySection } from './DisplaySection'
 import { DataSection } from './DataSection'
 import { SettingsDesktopNav, SettingsMobileList } from './SettingsNav'
-import { ImportSheet } from './ImportSheet'
-import { OpeningSheet } from './OpeningSheet'
 import { ClearSheet } from './ClearSheet'
-import {
-  CLEAR_WORD,
-  fetchAccountSnapshots,
-  netSnapshotOf,
-  type DataBusy,
-  type OpeningResult,
-  type OpeningStep,
-  type OpeningValues,
-} from './settingsData'
+import { CLEAR_WORD, type ClearMode, type DataBusy } from './settingsData'
 import './settings.css'
 
 interface SettingsPageProps {
@@ -76,7 +59,6 @@ export function SettingsPage({ device, dataState, onRetry }: SettingsPageProps) 
   const [trashCount, setTrashCount] = useState(0)
   const [active, setActive] = useState<SectionId>('accounts')
   const [openSection, setOpenSection] = useState<SectionId | null>(null)
-  const [armed, setArmed] = useState<string | null>(null)
   const { notify: pushToast } = useToast()
   const notify = (message: string, options?: ToastOptions) => {
     pushToast(message, options)
@@ -89,141 +71,45 @@ export function SettingsPage({ device, dataState, onRetry }: SettingsPageProps) 
   const currentTheme = useComputedColorScheme('light')
   const themeMode: ThemeMode = colorScheme === 'auto' ? 'system' : colorScheme
 
-  /* ===== 自动备份：真实读写 GET/PUT /data/auto-backup ===== */
-  const [backupConfig, setBackupConfig] = useState<AutoBackupConfig | null>(null)
-  const [backupLoading, setBackupLoading] = useState(false)
-  const [backupError, setBackupError] = useState<string | null>(null)
-  const [backupEnabled, setBackupEnabled] = useState<boolean | null>(null)
-  const [backupDirectory, setBackupDirectory] = useState<string | null>(null)
-  const [backupIntervalHours, setBackupIntervalHours] = useState<string | null>(null)
-  const [backupKeepCount, setBackupKeepCount] = useState<string | null>(null)
-  const [backupSaving, setBackupSaving] = useState(false)
-  const [backupReloadKey, setBackupReloadKey] = useState(0)
-
-  /* ===== 数据：导入 / 导出 / 回滚 / 清空 ===== */
+  /* ===== 数据：导入 / 导出 / 清空（备份由后端内部管理） ===== */
   const [dataBusy, setDataBusy] = useState<DataBusy>(null)
-  const [backupReady, setBackupReady] = useState<{ filename: string; at: string } | null>(null)
+  // 导出与导入同构：配置 → 预览 → 确认，共用一份交易日期范围。
+  const [exportKinds, setExportKinds] = useState<BackupDataType[]>(['transactions'])
+  const [exportReviewed, setExportReviewed] = useState(false)
   const [exportError, setExportError] = useState<string | null>(null)
-  const [importOpen, setImportOpen] = useState(false)
+  const [exchangeRange, setExchangeRange] = useState<DataDateRange>({})
   const [importFile, setImportFile] = useState<File | null>(null)
   const [preview, setPreview] = useState<ImportPreview | null>(null)
-  const [previewError, setPreviewError] = useState<string | null>(null)
+  const [importError, setImportError] = useState<string | null>(null)
   const [lastImport, setLastImport] = useState<ImportBackupResult | null>(null)
-  /** 导入后创建的新账户：补录期初余额（可跳过，跳过即标注余额由流水推导）。 */
-  const [openingStep, setOpeningStep] = useState<OpeningStep | null>(null)
-  const [openingValues, setOpeningValues] = useState<OpeningValues>({})
-  const [openingResult, setOpeningResult] = useState<OpeningResult | null>(null)
-  const [openingError, setOpeningError] = useState<string | null>(null)
-  const [openingSaving, setOpeningSaving] = useState(false)
-  const [batches, setBatches] = useState<ImportBatch[]>([])
-  const [batchError, setBatchError] = useState<string | null>(null)
   const [clearOpen, setClearOpen] = useState(false)
+  const [clearMode, setClearMode] = useState<ClearMode>('ledger')
   const [clearWord, setClearWord] = useState('')
   const [clearError, setClearError] = useState<string | null>(null)
-
-  const refreshImportBatches = async () => {
-    try {
-      const response = await dataApi.listImportBatches()
-      setBatches(unwrapApiData(response))
-      setBatchError(null)
-    } catch (error) {
-      setBatchError(getApiErrorMessage(error, '读取导入记录失败，请重试'))
-    }
-  }
-
-  useEffect(() => {
-    if (active !== 'data' && openSection !== 'data') return
-    let cancelled = false
-    void (async () => {
-      try {
-        const response = await dataApi.listImportBatches()
-        if (!cancelled) {
-          setBatches(unwrapApiData(response))
-          setBatchError(null)
-        }
-      } catch (error) {
-        if (!cancelled) setBatchError(getApiErrorMessage(error, '读取导入记录失败，请重试'))
-      }
-    })()
-    return () => {
-      cancelled = true
-    }
-  }, [active, openSection, lastImport])
-
-  useEffect(() => {
-    if (active !== 'backup' && openSection !== 'backup') return
-    let cancelled = false
-    setBackupLoading(true)
-    void (async () => {
-      try {
-        const response = await dataApi.getAutoBackup()
-        if (cancelled) return
-        setBackupConfig(unwrapApiData(response))
-        setBackupError(null)
-      } catch (error) {
-        if (!cancelled) setBackupError(getApiErrorMessage(error, '读取自动备份配置失败，请重试'))
-      } finally {
-        if (!cancelled) setBackupLoading(false)
-      }
-    })()
-    return () => {
-      cancelled = true
-    }
-  }, [active, openSection, backupReloadKey])
-
-  const saveAutoBackup = async () => {
-    if (!backupConfig) return
-    const enabled = backupEnabled ?? backupConfig.enabled
-    const directory = (backupDirectory ?? backupConfig.directory).trim()
-    const intervalHours = Number(backupIntervalHours ?? backupConfig.intervalHours)
-    const keepCount = Number(backupKeepCount ?? backupConfig.keepCount)
-    setBackupSaving(true)
-    setBackupError(null)
-    try {
-      await dataApi.updateAutoBackup({ enabled, directory, intervalHours, keepCount })
-      // PUT 只回写配置本体；再读一次拿回 nextWindowAt / backupCount 等派生状态。
-      const response = await dataApi.getAutoBackup()
-      setBackupConfig(unwrapApiData(response))
-      setBackupEnabled(null)
-      setBackupDirectory(null)
-      setBackupIntervalHours(null)
-      setBackupKeepCount(null)
-      notify('自动备份设置已保存')
-    } catch (error) {
-      setBackupError(getApiErrorMessage(error, '保存自动备份设置失败'))
-    } finally {
-      setBackupSaving(false)
-    }
-  }
-  useEffect(() => {
-    if (!armed) return
-    const timer = window.setTimeout(() => setArmed(null), 3000)
-    return () => window.clearTimeout(timer)
-  }, [armed])
 
   const resetTransient = config.resetTransient
   useEffect(() => {
     resetTransient()
-    setArmed(null)
   }, [active, openSection, resetTransient])
 
   useEffect(() => {
     writeDisplaySettings(display)
   }, [display])
 
-  /** 后端导出加密容器 `.mbx`，成功后才允许清空。 */
-  const exportApiLedger = async () => {
-    if (dataBusy) return
-    setDataBusy('export')
+  /** 可读导出：明文 CSV / JSON / ZIP，日期只筛交易，不能替代备份。 */
+  const exportReadable = async (includes: BackupDataType[], range: DataDateRange) => {
+    if (dataBusy || includes.length === 0) return
+    setDataBusy('export-readable')
     setExportError(null)
     try {
-      const response = await dataApi.exportFull()
+      const response = await dataApi.exportCustom({ includes, ...range })
       const disposition = String(response.headers['content-disposition'] ?? '')
       const matched = /filename="?([^";]+)"?/i.exec(disposition)
-      const filename = matched?.[1] ?? todayFilename('moneybrain-backup', 'mbx')
+      const filename = matched?.[1] ?? todayFilename('moneybrain-export', 'zip')
       await downloadBlob(response.data, filename)
-      setBackupReady({ filename, at: new Date().toISOString() })
-      notify(`已导出备份 ${filename}`)
+      notify(`已导出 ${filename}`)
+      setExportReviewed(false)
+      setExchangeRange({})
     } catch (error) {
       setExportError(getApiErrorMessage(error, '导出失败，请重试'))
     } finally {
@@ -231,20 +117,33 @@ export function SettingsPage({ device, dataState, onRetry }: SettingsPageProps) 
     }
   }
 
+  const backExchange = () => {
+    setExportReviewed(false)
+    setPreview(null)
+    setImportError(null)
+    setExportError(null)
+  }
+
+  /** 日期是导出与导入共用的配置；一改就作废两侧预览，避免预览与实际执行条件不一致。 */
+  const changeRange = (range: DataDateRange) => {
+    setExchangeRange(range)
+    backExchange()
+  }
+
   const runImportPreview = async () => {
     if (!importFile) {
-      setPreviewError('请选择要导入的备份文件')
+      setImportError('请选择要导入的备份文件')
       return
     }
     if (dataBusy) return
     setDataBusy('preview')
-    setPreviewError(null)
+    setImportError(null)
     setPreview(null)
     try {
-      const response = await dataApi.previewImport(importFile, { mode: 'merge' })
+      const response = await dataApi.previewImport(importFile, { mode: 'merge', ...exchangeRange })
       setPreview(unwrapApiData(response))
     } catch (error) {
-      setPreviewError(getApiErrorMessage(error, '解析失败，请检查文件后重试'))
+      setImportError(getApiErrorMessage(error, '解析失败，请检查文件后重试'))
     } finally {
       setDataBusy(null)
     }
@@ -253,148 +152,54 @@ export function SettingsPage({ device, dataState, onRetry }: SettingsPageProps) 
   const confirmImport = async () => {
     if (!importFile || !preview || dataBusy) return
     setDataBusy('import')
-    setPreviewError(null)
+    setImportError(null)
     try {
-      const response = await dataApi.importBackup(importFile, { mode: 'merge' })
+      const response = await dataApi.importBackup(importFile, { mode: 'merge', ...exchangeRange })
       const result = unwrapApiData(response)
       setLastImport(result)
-      setImportOpen(false)
       setImportFile(null)
+      setExchangeRange({})
       setPreview(null)
-      notify(`这批导入了 ${result.imported.transactions} 笔`)
-      onRetry()
-      await refreshImportBatches()
-      // 新账户的期初不能由流水倒推：导入完成后立刻进入补录步骤（可跳过）。
       const created = result.summary?.unknownAccounts ?? []
-      if (created.length > 0) await openOpeningStep(created)
-    } catch (error) {
-      setPreviewError(getApiErrorMessage(error, '导入失败，数据没有写入，可重试'))
-    } finally {
-      setDataBusy(null)
-    }
-  }
-
-  /** 导入收尾：列出本批新建的账户，逐个填期初余额与日期。 */
-  const openOpeningStep = async (names: readonly string[]) => {
-    setOpeningResult(null)
-    setOpeningError(null)
-    try {
-      const rows = await fetchAccountSnapshots()
-      const targets = rows.filter((row) => names.includes(row.name))
-      if (targets.length === 0) {
-        notify('这批没有新建账户，无需补录期初')
-        return
-      }
-      setOpeningValues(
-        Object.fromEntries(
-          targets.map((row) => [
-            row.id,
-            {
-              // 未设期初的账户留空：留空 = 跳过，不会把 0 元写成「已设期初」。
-              amount: row.initialBalance !== 0 ? String(row.initialBalance / 100) : '',
-              date: row.initialBalanceDate ?? todayLocal(),
-            },
-          ]),
-        ),
+      notify(
+        created.length > 0
+          ? `这批导入了 ${result.imported.transactions} 笔；新建账户请到「账户分类」设置期初余额`
+          : `这批导入了 ${result.imported.transactions} 笔`,
       )
-      setOpeningStep({ accounts: targets, before: netSnapshotOf(rows) })
-    } catch (error) {
-      setOpeningError(getApiErrorMessage(error, '读取新账户失败，可稍后从「账户期初补录」重试'))
-      notify(getApiErrorMessage(error, '读取新账户失败'))
-    }
-  }
-
-  const saveOpeningStep = async () => {
-    if (!openingStep || openingSaving) return
-    setOpeningSaving(true)
-    setOpeningError(null)
-    try {
-      for (const account of openingStep.accounts) {
-        const value = openingValues[account.id]
-        // 留空表示跳过该账户，不写期初日期，页面继续标注「未设期初」。
-        if (!value || value.amount.trim() === '') continue
-        const amount = Number(value.amount)
-        if (!Number.isFinite(amount)) throw new Error(`「${account.name}」的期初余额格式不正确`)
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(value.date)) {
-          throw new Error(`「${account.name}」的期初余额日期格式不正确`)
-        }
-        await accountApi
-          .update(account.id, {
-            initialBalance: fromMajor(amount),
-            initialBalanceDate: value.date,
-          })
-          .then(unwrapApiData)
-      }
-      const rows = await fetchAccountSnapshots()
-      setOpeningResult({ before: openingStep.before, after: netSnapshotOf(rows) })
-      setOpeningStep({
-        accounts: rows.filter((row) => openingStep.accounts.some((item) => item.id === row.id)),
-        before: openingStep.before,
-      })
-      notify('期初余额已保存，资产负债与净资产已按新期初重算')
       onRetry()
     } catch (error) {
-      setOpeningError(getApiErrorMessage(error, '保存失败，请检查后重试'))
-    } finally {
-      setOpeningSaving(false)
-    }
-  }
-
-  const closeOpeningStep = () => {
-    setOpeningStep(null)
-    setOpeningResult(null)
-    setOpeningValues({})
-    setOpeningError(null)
-  }
-
-  const skipOpeningStep = () => {
-    closeOpeningStep()
-    notify('已跳过期初补录：这些账户的余额由流水推导，可能不准')
-  }
-
-  const rollbackImport = async (batch: ImportBatch) => {
-    if (dataBusy) return
-    setDataBusy(`rollback:${batch.id}`)
-    setBatchError(null)
-    try {
-      const response = await dataApi.rollbackImportBatch(batch.id)
-      const result = unwrapApiData(response)
-      notify(`已撤销 ${result.removedTransactions} 笔`)
-      await refreshImportBatches()
-      onRetry()
-    } catch (error) {
-      setBatchError(getApiErrorMessage(error, '撤销失败，请重试'))
+      setImportError(getApiErrorMessage(error, '导入失败，数据没有写入，可重试'))
     } finally {
       setDataBusy(null)
-      setArmed(null)
     }
   }
 
-  const openClearSheet = () => {
+  const openClearSheet = (mode: ClearMode) => {
+    setClearMode(mode)
     setClearOpen(true)
     setClearWord('')
     setClearError(null)
-    setArmed(null)
   }
 
-  const confirmClearLedger = async () => {
+  const confirmClear = async () => {
     if (dataBusy) return
-    if (!backupReady) {
-      setClearError('请先导出备份：备份成功后才会继续清空')
+    const expected = CLEAR_WORD[clearMode]
+    if (clearWord.trim() !== expected) {
+      setClearError(`请输入「${expected}」以确认`)
       return
     }
-    if (clearWord.trim() !== CLEAR_WORD) {
-      setClearError(`请输入「${CLEAR_WORD}」以确认`)
-      return
-    }
-    setDataBusy('clear')
+    setDataBusy(`clear:${clearMode}`)
     setClearError(null)
     try {
-      await dataApi.clearAll()
+      if (clearMode === 'transactions') {
+        await dataApi.clearTransactions()
+        notify('交易已清空')
+      } else {
+        await dataApi.clearAll()
+        notify('账本已清空')
+      }
       setClearOpen(false)
       setClearWord('')
-      setBackupReady(null)
-      notify('账本已清空，可用刚导出的备份恢复')
       onRetry()
     } catch (error) {
       setClearError(getApiErrorMessage(error, '清空失败，数据没有变化，可重试'))
@@ -419,25 +224,6 @@ export function SettingsPage({ device, dataState, onRetry }: SettingsPageProps) 
             onThemeChange={(mode) => setColorScheme(mode === 'system' ? 'auto' : mode)}
           />
         )
-      case 'backup':
-        return (
-          <BackupSection
-            config={backupConfig}
-            loading={backupLoading}
-            error={backupError}
-            enabled={backupEnabled}
-            directory={backupDirectory}
-            intervalHours={backupIntervalHours}
-            keepCount={backupKeepCount}
-            saving={backupSaving}
-            onEnabledChange={setBackupEnabled}
-            onDirectoryChange={setBackupDirectory}
-            onIntervalHoursChange={setBackupIntervalHours}
-            onKeepCountChange={setBackupKeepCount}
-            onSave={() => void saveAutoBackup()}
-            onReload={() => setBackupReloadKey((key) => key + 1)}
-          />
-        )
       case 'display':
         return (
           <DisplaySection
@@ -448,26 +234,30 @@ export function SettingsPage({ device, dataState, onRetry }: SettingsPageProps) 
       case 'data':
         return (
           <DataSection
-            ledger={ledger}
+            device={device}
             dataBusy={dataBusy}
-            backupReady={backupReady}
-            exportError={exportError}
             lastImport={lastImport}
-            batches={batches}
-            batchError={batchError}
-            armed={armed}
-            onArm={setArmed}
-            onExport={() => void exportApiLedger()}
-            onOpenImportWizard={() => {
-              setImportOpen(true)
-              setPreview(null)
-              setPreviewError(null)
+            exchange={{
+              kinds: exportKinds,
+              onKindsChange: setExportKinds,
+              range: exchangeRange,
+              onRangeChange: changeRange,
+              exportReviewed,
+              exportError,
+              onPreviewExport: () => setExportReviewed(true),
+              onExport: () => void exportReadable(exportKinds, exchangeRange),
+              onFileChange: (file) => {
+                setImportFile(file)
+                setPreview(null)
+                setImportError(null)
+              },
+              importFile,
+              preview,
+              importError,
+              onPreviewImport: () => void runImportPreview(),
+              onImport: () => void confirmImport(),
+              onBack: backExchange,
             }}
-            onRefreshBatches={() => void refreshImportBatches()}
-            onRollbackBatch={(batch) => void rollbackImport(batch)}
-            openingError={openingError}
-            openingStepOpen={Boolean(openingStep)}
-            onOpenOpening={(names) => void openOpeningStep(names)}
             onOpenClearSheet={openClearSheet}
           />
         )
@@ -485,9 +275,8 @@ export function SettingsPage({ device, dataState, onRetry }: SettingsPageProps) 
     categories: `收入 ${countByType(ledger.categories, 'income')} · 支出 ${countByType(ledger.categories, 'expense')}`,
     cashflow: '3 组标记 · 4 类活动',
     appearance: themeMode === 'system' ? '跟随系统' : themeMode === 'dark' ? '深色' : '浅色',
-    backup: backupConfig?.enabled ? '已开启' : '未开启',
     display: '列显隐 · 排序',
-    data: '导入 · 导出 · 回滚',
+    data: '导入 · 导出',
     trash: `${trashCount} 条可恢复`,
   }
 
@@ -530,7 +319,10 @@ export function SettingsPage({ device, dataState, onRetry }: SettingsPageProps) 
         onSelect={setActive}
         trashCount={trashCount}
       />
-      <section className="mb-set-panel" aria-labelledby="mb-set-panel-title">
+      <section
+        className={active === 'data' ? 'mb-set-panel mb-set-panel--data' : 'mb-set-panel'}
+        aria-labelledby="mb-set-panel-title"
+      >
         <div className="mb-set-panel-head">
           <h2 id="mb-set-panel-title" className="mb-shared-sec-title">
             {sectionMeta(active).label}
@@ -576,54 +368,20 @@ export function SettingsPage({ device, dataState, onRetry }: SettingsPageProps) 
         {body}
       </PageShell>
       <LedgerConfigSheets controller={config} device={device} ledger={ledger} />
-      <ImportSheet
-          device={device}
-          opened={importOpen}
-          previewing={dataBusy === 'preview'}
-          importing={dataBusy === 'import'}
-          preview={preview}
-          error={previewError}
-          onClose={() => setImportOpen(false)}
-          onFileChange={(file) => {
-            setImportFile(file)
-            setPreview(null)
-            setPreviewError(null)
-          }}
-          onPreview={() => void runImportPreview()}
-          onConfirm={() => void confirmImport()}
-        />
-      {openingStep && (
-        <OpeningSheet
-          device={device}
-          ledger={ledger}
-          step={openingStep}
-          values={openingValues}
-          result={openingResult}
-          error={openingError}
-          saving={openingSaving}
-          onValuesChange={setOpeningValues}
-          onSkip={skipOpeningStep}
-          onDone={closeOpeningStep}
-          onSave={() => void saveOpeningStep()}
-        />
-      )}
       <ClearSheet
-          device={device}
-          opened={clearOpen}
-          exporting={dataBusy === 'export'}
-          clearing={dataBusy === 'clear'}
-          backupReady={backupReady}
-          exportError={exportError}
-          clearWord={clearWord}
-          error={clearError}
-          onClose={() => setClearOpen(false)}
-          onExport={() => void exportApiLedger()}
-          onWordChange={(word) => {
-            setClearWord(word)
-            setClearError(null)
-          }}
-          onConfirm={() => void confirmClearLedger()}
-        />
+        device={device}
+        mode={clearMode}
+        opened={clearOpen}
+        clearing={dataBusy === `clear:${clearMode}`}
+        clearWord={clearWord}
+        error={clearError}
+        onClose={() => setClearOpen(false)}
+        onWordChange={(word) => {
+          setClearWord(word)
+          setClearError(null)
+        }}
+        onConfirm={() => void confirmClear()}
+      />
     </div>
   )
 }

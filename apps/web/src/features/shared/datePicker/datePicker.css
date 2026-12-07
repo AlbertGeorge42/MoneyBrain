@@ -164,10 +164,10 @@
 
 .mb-dp-field {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 2px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
   min-height: var(--mb-btn-h-lg);
   padding: var(--mb-s-1) var(--mb-s-2);
   border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border);
@@ -184,15 +184,20 @@
 }
 
 .mb-dp-field-label {
+  flex: none;
   font-family: var(--mb-font-ui);
   font-size: var(--mb-fs-0);
   color: var(--mb-color-text-tertiary);
 }
 
 .mb-dp-field-value {
+  min-width: 0;
+  overflow: hidden;
   font-family: var(--mb-font-num);
   font-size: var(--mb-fs-1);
   font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .mb-dp-field-value.is-empty {
@@ -336,7 +341,7 @@
 .mb-dp-error {
   margin: 0;
   font-size: var(--mb-fs-0);
-  color: var(--mb-color-expense);
+  color: var(--mb-color-danger);
 }
 
 .mb-dp-zone:focus-visible,

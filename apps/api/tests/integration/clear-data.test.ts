@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest'
 
 const { prisma } = await import('../../src/prisma.js')
-const { clearSelectedDataForImport } = await import('../../src/services/clear-data.service.js')
+const { clearSelectedDataForImport, clearTransactionsOnly } = await import('../../src/services/clear-data.service.js')
 
 // A0 验收：清库覆盖正常 / 边界 / 空数据三个场景。
 // 清库按外键依赖顺序删除（子表先于父表），范围之间严格隔离，范围外数据不得误删。
@@ -166,6 +166,42 @@ describe('清库（A0：正常 / 边界 / 空数据）', () => {
     const after = await countOfAll()
     expect(after.transactions).toBe(2)
     expect(after.accounts).toBe(1)
+  })
+
+  it('清空交易端点只删交易与失效的交易审计事件，账户 / 分类事件与导入批次保留', async () => {
+    await seedFullDataset()
+    await prisma.auditEvent.create({
+      data: { entity: 'transaction', entityId: 'a0-tx-income', action: 'deleted' },
+    })
+    await prisma.auditEvent.create({
+      data: { entity: 'account', entityId: 'a0-account', action: 'deleted' },
+    })
+    await prisma.importBatch.create({
+      data: {
+        id: 'a0-batch',
+        filename: 'a0.csv',
+        mode: 'merge',
+        includesJson: '[]',
+        importedJson: '{}',
+        createdJson: '{}',
+        transactionCount: 2,
+      },
+    })
+
+    await clearTransactionsOnly()
+
+    const after = await countOfAll()
+    expect(after.transactions).toBe(0)
+    expect(after.budgets).toBe(1)
+    expect(after.snapshots).toBe(1)
+    expect(after.items).toBe(1)
+    expect(after.assetClasses).toBe(1)
+    expect(after.accounts).toBe(1)
+    expect(after.accountCategories).toBe(2)
+    expect(after.transactionCategories).toBe(1)
+    expect(await prisma.auditEvent.findMany()).toHaveLength(1)
+    expect(await prisma.auditEvent.findFirst({ where: { entity: 'account' } })).not.toBeNull()
+    expect(await prisma.importBatch.count()).toBe(1)
   })
 
   it('空数据：空库清库不炸，可重复执行（幂等）', async () => {

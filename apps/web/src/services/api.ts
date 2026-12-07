@@ -12,7 +12,6 @@ import type {
   AssetProjectionResult,
   ApiResponse,
   AuditEventHistoryResult,
-  AutoBackupConfig,
   BalanceSheetReportData,
   Budget,
   BudgetPeriodPlanResult,
@@ -22,11 +21,9 @@ import type {
   CashFlowProjectionResult,
   CashFlowReportData,
   DashboardSummaryData,
-  DetectFileResult,
+  DataDateRange,
   EarliestTransactionDateResult,
   ImportBackupResult,
-  ImportBatch,
-  ImportBatchRollbackResult,
   ImportPreview,
   IncomeExpenseProjectionResult,
   IncomeExpenseReportData,
@@ -36,8 +33,6 @@ import type {
   PaginatedResponse,
   ProjectionGranularity,
   RecycleBinResult,
-  RollbackPoint,
-  RollbackResult,
   Transaction,
   TransactionCategory,
   TransactionCategoryDeleteResult,
@@ -47,7 +42,7 @@ import type {
   TransactionStats,
 } from '@contracts/types'
 import { normalizeApiError } from './apiError'
-import { CLEAR_CONFIRM, ROLLBACK_CONFIRM } from '@contracts/constants'
+import { CLEAR_CONFIRM } from '@contracts/constants'
 
 const api = axios.create({
   baseURL: '/api',
@@ -231,24 +226,23 @@ export const dataApi = {
   clearTransactions: () => api.delete<ApiResponse<MessageResult>>('/data/transactions', {
     data: { confirm: CLEAR_CONFIRM.transactions },
   }),
-  // 新的备份API
-  exportFull: () => {
-    return api.get<Blob>('/data/export-full', {
-      responseType: 'blob',
-    })
-  },
-  exportCustom: (params: { includes: string[] }) => {
+  exportCustom: (params: { includes: string[] } & DataDateRange) => {
     return api.post<Blob>('/data/export-custom', params, {
       responseType: 'blob',
     })
   },
-  importBackup: (file: File, params: { mode: 'merge' | 'overwrite'; includes?: string[] }) => {
+  importBackup: (
+    file: File,
+    params: { mode: 'merge' | 'overwrite'; includes?: string[] } & DataDateRange,
+  ) => {
     const formData = new FormData()
     formData.append('file', file)
     formData.append('mode', params.mode)
     if (params.includes) {
       formData.append('includes', JSON.stringify(params.includes))
     }
+    if (params.startDate) formData.append('startDate', params.startDate)
+    if (params.endDate) formData.append('endDate', params.endDate)
     return api.post<ApiResponse<ImportBackupResult>>(
       '/data/import-backup',
       formData,
@@ -261,50 +255,23 @@ export const dataApi = {
     )
   },
   // 导入预览：与正式导入同一套逻辑，只是跑完就回滚
-  previewImport: (file: File, params: { mode: 'merge' | 'overwrite'; includes?: string[] }) => {
+  previewImport: (
+    file: File,
+    params: { mode: 'merge' | 'overwrite'; includes?: string[] } & DataDateRange,
+  ) => {
     const formData = new FormData()
     formData.append('file', file)
     formData.append('mode', params.mode)
     if (params.includes) {
       formData.append('includes', JSON.stringify(params.includes))
     }
+    if (params.startDate) formData.append('startDate', params.startDate)
+    if (params.endDate) formData.append('endDate', params.endDate)
     return api.post<ApiResponse<ImportPreview>>('/data/import-preview', formData, {
       headers: {
         'Content-Type': 'multipart/form-data',
       },
       timeout: 120000,
-    })
-  },
-  listRollbackPoints: () => api.get<ApiResponse<RollbackPoint[]>>('/data/rollback-points'),
-  // 导入批次：设置页展示「这批导入了多少笔」，并可精确撤销
-  listImportBatches: (limit = 10) =>
-    api.get<ApiResponse<ImportBatch[]>>('/data/import-batches', { params: { limit } }),
-  rollbackImportBatch: (id: string) =>
-    api.post<ApiResponse<ImportBatchRollbackResult>>(`/data/import-batches/${id}/rollback`, {
-      confirm: ROLLBACK_CONFIRM.import,
-    }),
-  // ─── 自动定时备份（B3）───
-  getAutoBackup: () => api.get<ApiResponse<AutoBackupConfig>>('/data/auto-backup'),
-  // 云同步目录默认被后端拒绝；confirmCloudDirectory: true 表示用户已确认「将定时产生全量明文账本副本」
-  updateAutoBackup: (
-    data: Partial<Pick<AutoBackupConfig, 'enabled' | 'directory' | 'intervalHours' | 'keepCount'>> & {
-      confirmCloudDirectory?: boolean
-    },
-  ) => api.put<ApiResponse<AutoBackupConfig>>('/data/auto-backup', data),
-  // 回滚会用快照覆盖当前数据，不可逆：必须带确认值
-  restoreRollbackPoint: (id: string) =>
-    api.post<ApiResponse<RollbackResult>>(`/data/rollback-points/${id}/restore`, {
-      confirm: ROLLBACK_CONFIRM.restore,
-    }),
-  deleteRollbackPoint: (id: string) =>
-    api.delete<ApiResponse<MessageResult>>(`/data/rollback-points/${id}`),
-  detectFileIncludes: (file: File) => {
-    const formData = new FormData()
-    formData.append('file', file)
-    return api.post<ApiResponse<DetectFileResult>>('/data/detect-file', formData, {
-      headers: {
-        'Content-Type': 'multipart/form-data',
-      },
     })
   },
 }

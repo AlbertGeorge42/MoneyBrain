@@ -18,15 +18,10 @@ import { appTheme } from '@/styles/theme/theme-tokens'
 const mocks = vi.hoisted(() => ({
   getRecycleBin: vi.fn(),
   dataApi: {
-    listImportBatches: vi.fn().mockResolvedValue({ data: { success: true, data: { batches: [] } } }),
-    getAutoBackup: vi.fn().mockResolvedValue({ data: { success: true, data: {} } }),
-    updateAutoBackup: vi.fn().mockResolvedValue({ data: { success: true, data: {} } }),
-    exportFull: vi.fn().mockResolvedValue({ data: { success: true, data: { filename: 'x' } } }),
     previewImport: vi.fn().mockResolvedValue({
       data: { success: true, data: { created: 0, updated: 0, transactions: 0 } },
     }),
     importBackup: vi.fn().mockResolvedValue({ data: { success: true, data: {} } }),
-    rollbackImportBatch: vi.fn().mockResolvedValue({ data: { success: true, data: {} } }),
     clearAll: vi.fn().mockResolvedValue({ data: { success: true, data: {} } }),
   },
 }))

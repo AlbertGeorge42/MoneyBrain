@@ -371,20 +371,20 @@ export function DatePicker({
         <div className="mb-dp-fields">
           <Button
             className={active === 'from' ? 'mb-dp-field is-active' : 'mb-dp-field'}
+            aria-label={`起始日 ${draft.from ? formatByGran(draft.from, gran) : placeholderText}`}
             aria-pressed={active === 'from'}
             onClick={() => setActive('from')}
           >
-            <span className="mb-dp-field-label">起</span>
             <span className={draft.from ? 'mb-dp-field-value' : 'mb-dp-field-value is-empty'}>
               {draft.from ? formatByGran(draft.from, gran) : placeholderText}
             </span>
           </Button>
           <Button
             className={active === 'to' ? 'mb-dp-field is-active' : 'mb-dp-field'}
+            aria-label={`结束日 ${draft.to ? formatByGran(draft.to, gran) : placeholderText}`}
             aria-pressed={active === 'to'}
             onClick={() => setActive('to')}
           >
-            <span className="mb-dp-field-label">止</span>
             <span className={draft.to ? 'mb-dp-field-value' : 'mb-dp-field-value is-empty'}>
               {draft.to ? formatByGran(draft.to, gran) : placeholderText}
             </span>
@@ -548,7 +548,6 @@ export function DatePicker({
               onClick={(event) => onTrigger(event, 'from')}
               onKeyDown={onZoneKeyDown}
             >
-              <span className="mb-dp-zone-label">起</span>
               <span className={value.from ? 'mb-dp-zone-value' : 'mb-dp-zone-placeholder'}>
                 {zoneText(value.from)}
               </span>
@@ -560,11 +559,10 @@ export function DatePicker({
               className="mb-dp-zone"
               aria-haspopup="dialog"
               aria-expanded={open}
-            aria-label={`结束日期，当前 ${zoneText(value.to)}`}
-            onClick={(event) => onTrigger(event, 'to')}
+              aria-label={`结束日期，当前 ${zoneText(value.to)}`}
+              onClick={(event) => onTrigger(event, 'to')}
               onKeyDown={onZoneKeyDown}
             >
-              <span className="mb-dp-zone-label">止</span>
               <span className={value.to ? 'mb-dp-zone-value' : 'mb-dp-zone-placeholder'}>
                 {zoneText(value.to)}
               </span>

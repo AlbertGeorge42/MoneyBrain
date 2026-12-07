@@ -1,241 +1,237 @@
 /**
- * 设置 · 数据与备份分区（导出 / 导入 / 回滚 / 危险区 / 账户期初）。
+ * 设置 · 数据分区：导出 / 导入 / 危险操作。
  *
- * 数据区的状态机（预览 → 导入 → 期初补录 → 回滚 / 清空）仍由页面统一编排：
- * 这些操作共享同一份账本与忙碌态，拆成独立状态会引入跨组件同步问题。
+ * 备份由软件内部管理（定时加密容器 + 清空前自动留一份），这里不暴露备份配置。
+ * 导出与导入同构：配置 → 预览 → 确认，交易日期范围共用一份选择器。
  */
-import {
-  AlertTriangle,
-  Database,
-  Download,
-  FolderInput,
-  RotateCcw,
-  Wallet,
-} from 'lucide-react'
+import { useRef } from 'react'
+import { AlertTriangle, FileSpreadsheet, FolderInput } from 'lucide-react'
 import { Button } from '@/features/shared/Button'
-import { accountDisplayName } from '@/features/shared/accountIdentity'
-import type { Ledger } from '@/features/overview/model'
-import type { ImportBackupResult, ImportBatch } from '@contracts/types'
-import { ImportIssues } from './ImportSheet'
-import type { DataBusy } from './settingsData'
+import { FieldLabel } from '@/features/shared/FieldLabel'
+import type { BackupDataType } from '@contracts/constants'
+import type { DataDateRange, ImportBackupResult, ImportPreview } from '@contracts/types'
+import type { DeviceMode } from '@/features/shared/types'
+import { DateRangeFields } from './DateRangeFields'
+import { ImportIssues, ImportPreviewSummary } from './ImportSummary'
+import type { ClearMode, DataBusy } from './settingsData'
 import './settings-data.css'
 
-interface DataSectionProps {
-  ledger: Ledger
-  dataBusy: DataBusy
-  backupReady: { filename: string; at: string } | null
+const EXPORT_KINDS: ReadonlyArray<{ id: BackupDataType; label: string }> = [
+  { id: 'transactions', label: '交易流水（CSV）' },
+  { id: 'config', label: '账户与分类（JSON）' },
+  { id: 'budgets', label: '预算（JSON）' },
+  { id: 'snapshots', label: '投资快照（CSV）' },
+]
+
+/** 导出与导入共用的一组状态：配置 → 预览 → 确认，步骤一一对应。 */
+export interface ExchangeProps {
+  kinds: BackupDataType[]
+  onKindsChange: (kinds: BackupDataType[]) => void
+  range: DataDateRange
+  onRangeChange: (range: DataDateRange) => void
+  exportReviewed: boolean
   exportError: string | null
-  lastImport: ImportBackupResult | null
-  batches: ImportBatch[]
-  batchError: string | null
-  armed: string | null
-  onArm: (key: string | null) => void
+  onPreviewExport: () => void
   onExport: () => void
-  onOpenImportWizard: () => void
-  onRefreshBatches: () => void
-  onRollbackBatch: (batch: ImportBatch) => void
-  openingError: string | null
-  openingStepOpen: boolean
-  onOpenOpening: (names: readonly string[]) => void
-  onOpenClearSheet: () => void
+  importFile: File | null
+  onFileChange: (file: File | null) => void
+  preview: ImportPreview | null
+  importError: string | null
+  onPreviewImport: () => void
+  onImport: () => void
+  onBack: () => void
 }
 
-export function DataSection({
-  ledger,
-  dataBusy,
-  backupReady,
-  exportError,
-  lastImport,
-  batches,
-  batchError,
-  armed,
-  onArm,
-  onExport,
-  onOpenImportWizard,
-  onRefreshBatches,
-  onRollbackBatch,
-  openingError,
-  openingStepOpen,
-  onOpenOpening,
-  onOpenClearSheet,
-}: DataSectionProps) {
-  const unsetAccounts = ledger.accounts.filter((account) => !account.initialBalanceDate)
-  // 同名的历史账户按「名称 + 期初日期」去重，避免同一状态重复刷屏。
-  const setAccounts = [
-    ...new Map(
-      ledger.accounts
-        .filter((account) => account.initialBalanceDate)
-        .map((account) => [`${account.name}|${account.initialBalanceDate}`, account]),
-    ).values(),
-  ]
+interface DataSectionProps {
+  device: DeviceMode
+  dataBusy: DataBusy
+  lastImport: ImportBackupResult | null
+  exchange: ExchangeProps
+  onOpenClearSheet: (mode: ClearMode) => void
+}
 
-  const renderBatchList = () => {
-    if (batchError) {
-      return (
-        <p className="mb-set-error" role="alert">
-          {batchError}
-          <Button variant="link" inline onClick={onRefreshBatches}>
-            重试
-          </Button>
-        </p>
-      )
-    }
-    if (batches.length === 0) {
-      return <p>还没有导入记录。</p>
-    }
-    return (
-      <ul className="mb-set-batch-list">
-        {batches.map((batch) => {
-          const armedBatch = armed === `import-${batch.id}`
-          const busyBatch = dataBusy === `rollback:${batch.id}`
-          return (
-            <li className="mb-set-batch" key={batch.id}>
-              <span className="mb-set-batch-name">{batch.filename}</span>
-              <span className="mb-set-batch-meta">
-                {new Date(batch.createdAt).toLocaleString('zh-CN', { hour12: false })} · 这批{' '}
-                {batch.transactionCount} 笔
-              </span>
-              {batch.status === 'active' ? (
-                <Button
-                  variant="danger" armed={armedBatch}
-                  disabled={busyBatch}
-                  onClick={() => {
-                    if (busyBatch) return
-                    if (!armedBatch) {
-                      onArm(`import-${batch.id}`)
-                      return
-                    }
-                    onRollbackBatch(batch)
-                  }}
-                >
-                  {busyBatch ? '撤销中…' : armedBatch ? '确认撤销' : '撤销这批'}
-                </Button>
-              ) : (
-                <span className="mb-set-batch-done">
-                  已撤销 {batch.rolledBack?.transaction ?? 0} 笔
-                </span>
-              )}
-            </li>
-          )
-        })}
-      </ul>
+export function DataSection({ device, dataBusy, lastImport, exchange, onOpenClearSheet }: DataSectionProps) {
+  const fileInputRef = useRef<HTMLInputElement>(null)
+  const inPreview = exchange.exportReviewed || Boolean(exchange.preview)
+
+  const toggleKind = (id: BackupDataType) => {
+    exchange.onKindsChange(
+      exchange.kinds.includes(id)
+        ? exchange.kinds.filter((item) => item !== id)
+        : [...exchange.kinds, id],
     )
   }
 
+  const exportPreview = exchange.exportReviewed ? (
+    <div className="mb-set-preview" data-testid="export-preview">
+      <div className="mb-set-preview-row">
+        <span>导出内容</span>
+        <b>
+          {exchange.kinds.length
+            ? EXPORT_KINDS.filter((kind) => exchange.kinds.includes(kind.id))
+                .map((kind) => kind.label)
+                .join('、')
+            : '未选择'}
+        </b>
+      </div>
+      <p className="mb-set-hint">明文文件，不能用来恢复账本。</p>
+    </div>
+  ) : (
+    <div className="mb-set-export-kinds">
+      {EXPORT_KINDS.map((kind) => (
+        <label className="mb-set-check" key={kind.id}>
+          <input
+            type="checkbox"
+            checked={exchange.kinds.includes(kind.id)}
+            onChange={() => toggleKind(kind.id)}
+          />
+          {kind.label}
+        </label>
+      ))}
+    </div>
+  )
+
   return (
     <div className="mb-set-data">
-      <section className="mb-set-datacard">
-        <div className="mb-set-datacard-head">
-          <Database size={18} />
-          <h3>导出</h3>
-        </div>
-        <>
-          <Button
-            variant="secondary"
-            disabled={dataBusy === 'export'}
-            onClick={onExport}
-          >
-            <Download size={16} />
-            {dataBusy === 'export' ? '导出中…' : '导出账本 (.mbx)'}
-          </Button>
-          {backupReady && (
-            <p>
-              最近备份：{backupReady.filename}（
-              {new Date(backupReady.at).toLocaleTimeString('zh-CN', { hour12: false })}）
-            </p>
-          )}
-          {exportError && (
-            <p className="mb-set-error" role="alert">
-              {exportError}
-              <Button variant="link" inline onClick={onExport}>
-                重试
+      {/* 日期只筛交易流水，导出与导入共用同一份状态与同一个选择器。 */}
+      <div className="mb-set-range-band">
+        <DateRangeFields
+          device={device}
+          value={exchange.range}
+          onChange={exchange.onRangeChange}
+          readOnly={inPreview}
+        />
+      </div>
+
+      <div className="mb-set-exchange-grid">
+        <section className="mb-set-block" aria-labelledby="mb-data-export-title">
+          <header className="mb-set-block-head">
+            <div className="mb-set-block-title">
+              <FileSpreadsheet size={18} />
+              <h3 id="mb-data-export-title">导出</h3>
+            </div>
+          </header>
+          {exportPreview}
+          <div className="mb-set-exchange-actions">
+            {exchange.exportReviewed && (
+              <Button variant="ghost" onClick={exchange.onBack}>
+                上一步
               </Button>
+            )}
+            {exchange.exportReviewed ? (
+              <Button variant="primary" onClick={exchange.onExport}>
+                确认导出
+              </Button>
+            ) : (
+              <Button
+                variant="secondary"
+                disabled={exchange.kinds.length === 0 || Boolean(dataBusy)}
+                onClick={exchange.onPreviewExport}
+              >
+                预览导出
+              </Button>
+            )}
+          </div>
+          {exchange.exportError && (
+            <p className="mb-set-error" role="alert">
+              {exchange.exportError}
             </p>
           )}
-        </>
-      </section>
-      <section className="mb-set-datacard">
-        <div className="mb-set-datacard-head">
-          <FolderInput size={18} />
-          <h3>导入</h3>
-        </div>
-        <>
-          <Button variant="secondary" onClick={onOpenImportWizard}>
-            <FolderInput size={16} />
-            打开导入向导
-          </Button>
+        </section>
+
+        <section className="mb-set-block" aria-labelledby="mb-data-import-title">
+          <header className="mb-set-block-head">
+            <div className="mb-set-block-title">
+              <FolderInput size={18} />
+              <h3 id="mb-data-import-title">导入</h3>
+            </div>
+          </header>
+          {exchange.preview ? (
+            <ImportPreviewSummary value={exchange.preview} />
+          ) : (
+            <div className="mb-set-file-field">
+              <FieldLabel as="span">文件（.mbx / .zip / .csv / .json）</FieldLabel>
+              <div className="mb-set-file-row">
+                <input
+                  ref={fileInputRef}
+                  data-testid="import-file-input"
+                  type="file"
+                  accept=".mbx,.zip,.csv,.json"
+                  hidden
+                  disabled={Boolean(dataBusy)}
+                  onChange={(event) => exchange.onFileChange(event.target.files?.[0] ?? null)}
+                />
+                <Button
+                  variant="secondary"
+                  disabled={Boolean(dataBusy)}
+                  onClick={() => fileInputRef.current?.click()}
+                >
+                  <FolderInput size={16} />
+                  选择文件
+                </Button>
+                {exchange.importFile && (
+                  <span className="mb-set-file-name">{exchange.importFile.name}</span>
+                )}
+              </div>
+            </div>
+          )}
+          <div className="mb-set-exchange-actions">
+            {exchange.preview && (
+              <Button variant="ghost" onClick={exchange.onBack}>
+                上一步
+              </Button>
+            )}
+            {exchange.preview ? (
+              <Button variant="primary" onClick={exchange.onImport}>
+                确认导入
+              </Button>
+            ) : (
+              <Button variant="secondary" onClick={exchange.onPreviewImport}>
+                解析并预览
+              </Button>
+            )}
+          </div>
+          {exchange.importError && (
+            <p className="mb-set-error" role="alert">
+              {exchange.importError}
+            </p>
+          )}
           {lastImport && (
             <>
-              <p>
-                这批导入了 {lastImport.imported.transactions} 笔；批次 {lastImport.importId?.slice(0, 8)}
-                可在「回滚」撤销。
-              </p>
+              <p>这批导入了 {lastImport.imported.transactions} 笔</p>
               <ImportIssues summary={lastImport.summary} />
             </>
           )}
-        </>
-      </section>
-      <section className="mb-set-datacard">
-        <div className="mb-set-datacard-head">
-          <RotateCcw size={18} />
-          <h3>回滚</h3>
-        </div>
-        {renderBatchList()}
-      </section>
-      <section className="mb-set-datacard mb-set-datacard--danger">
-        <div className="mb-set-datacard-head">
-          <AlertTriangle size={18} />
-          <h3>危险区</h3>
-        </div>
-        <>
-          <p>
-            清空前必须导出备份；清空后所有账户、分类、流水、预算与投资快照都会删除，
-            回收站与审计记录一并清空。
-          </p>
-          <Button variant="danger" onClick={onOpenClearSheet}>
-            清空账本
-          </Button>
-          {!backupReady && <p className="mb-set-warn">尚未导出备份，清空会被拦住。</p>}
-        </>
-      </section>
-      <section className="mb-set-datacard">
-        <div className="mb-set-datacard-head">
-          <Wallet size={18} />
-          <h3>账户期初</h3>
-        </div>
-        <p>期初余额不能由流水倒推；导入新建的账户需要补录「期初余额 + 期初日期」。</p>
-        {openingError && !openingStepOpen && (
-          <p className="mb-set-error" role="alert">
-            {openingError}
-          </p>
-        )}
-        {unsetAccounts.length > 0 ? (
-          <>
-            <Button
-              variant="secondary"
-              onClick={() => onOpenOpening(unsetAccounts.map((account) => account.name))}
-            >
-              补录期初余额（{unsetAccounts.length} 个未设）
+        </section>
+      </div>
+
+      <section className="mb-set-block" aria-labelledby="mb-data-danger-title">
+        <header className="mb-set-block-head">
+          <div className="mb-set-block-title">
+            <AlertTriangle size={18} />
+            <h3 id="mb-data-danger-title">危险操作</h3>
+          </div>
+        </header>
+        <div className="mb-set-clear-list">
+          <div className="mb-set-clear-item">
+            <div>
+              <h4>清空交易</h4>
+              <p>保留账户、分类、预算与快照。</p>
+            </div>
+            <Button variant="danger" onClick={() => onOpenClearSheet('transactions')}>
+              清空交易
             </Button>
-            <p className="mb-set-warn">
-              未设期初（余额由流水推导，可能不准）：
-              {unsetAccounts.map((account) => accountDisplayName(account, ledger.accounts)).join('、')}
-            </p>
-          </>
-        ) : (
-          <p>{lastImport ? '本批导入的新账户都已设置期初。' : '所有账户都已设置期初。'}</p>
-        )}
-        {setAccounts.length > 0 && (
-          <p className="mb-set-hint">
-            已设期初：
-            {setAccounts
-              .map(
-                (account) =>
-                  `${accountDisplayName(account, ledger.accounts)}（${account.initialBalanceDate}）`,
-              )
-              .join('、')}
-          </p>
-        )}
+          </div>
+          <div className="mb-set-clear-item">
+            <div>
+              <h4>清空账本</h4>
+              <p>删除全部数据。</p>
+            </div>
+            <Button variant="danger-solid" onClick={() => onOpenClearSheet('ledger')}>
+              清空账本
+            </Button>
+          </div>
+        </div>
       </section>
     </div>
   )

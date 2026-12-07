@@ -307,17 +307,6 @@
 .mb-settings-host[data-device='mobile'] .mb-set-theme-grid {
   grid-template-columns: minmax(0, 1fr);
 }
-/* ===== 自动备份 ===== */
-
-.mb-set-backup-meta {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  font-size: var(--mb-fs-0);
-  line-height: var(--mb-lh-body);
-  color: var(--mb-color-text-secondary);
-}
-
 /* 设置页自身的移动端控件尺寸 */
 .mb-settings-host[data-device='mobile'] .mb-set-check {
   min-height: var(--mb-btn-h-lg);

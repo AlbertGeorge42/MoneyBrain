@@ -105,8 +105,8 @@ describe('DatePicker 交互', () => {
     await user.click(screen.getByRole('button', { name: '上月' }))
 
     expect(screen.getByText('预设「上月」：2026-10-01 ~ 2026-10-31')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /^起.*2026-10-01/ })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /^止.*2026-10-31/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^起始日.*2026-10-01/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^结束日.*2026-10-31/ })).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: '应用' }))
     expect(onChange).toHaveBeenCalledWith({ from: '2026-10-01', to: '2026-10-31' }, 'lastMonth')

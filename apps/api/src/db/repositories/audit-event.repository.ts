@@ -1,9 +1,19 @@
+import type { Prisma } from '@prisma/client'
 import { prisma, type TransactionClient } from '../../prisma.js'
 
 // 审计事件表数据访问入口：before / after 快照在此序列化（BigInt → string、Date → ISO），
 // 撤销（反向写入）按快照还原，不另建撤销表。
 
 const db = (tx?: TransactionClient) => tx ?? prisma
+
+/** 按条件批量删除审计事件（清空流程用：只删已失去实体的事件）。 */
+export async function deleteManyWhere(
+  where: Prisma.AuditEventWhereInput,
+  tx?: TransactionClient,
+): Promise<number> {
+  const result = await db(tx).auditEvent.deleteMany({ where })
+  return result.count
+}
 
 /** 行快照的 JSON 序列化：金额（BigInt 分）→ 字符串，Date → ISO 字符串。 */
 export function serializeRow(row: Record<string, unknown>): Record<string, unknown> {

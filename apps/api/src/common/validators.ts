@@ -12,7 +12,7 @@ import {
   type Minor,
 } from '../../../../packages/domain/src/index.js'
 import { isCategoryColorToken, isCategoryIconKey } from '../../../../packages/contracts/constants.js'
-import type { ProjectionGranularity } from '../../../../packages/contracts/types/index.js'
+import type { DataDateRange, ProjectionGranularity } from '../../../../packages/contracts/types/index.js'
 import { ValidationError } from './error.js'
 import { hasValue } from './utils.js'
 
@@ -124,6 +124,21 @@ export const validateDateRange = (req: Request): void => {
   if (startDateStr > endDateStr) {
     throw new ValidationError('开始日期必须早于或等于结束日期')
   }
+}
+
+/**
+ * 导入/导出的可选交易日期范围：两个日期要么都给、要么都不给。
+ * 这里只认 Domain 的 LocalDate 校验，不在 HTTP 层另写日期规则。
+ */
+export const parseOptionalDataDateRange = (source: Record<string, unknown> | undefined): DataDateRange => {
+  const start = source?.startDate
+  const end = source?.endDate
+  if (start === undefined && end === undefined) return {}
+
+  const startDate = requireFullDate(start, '开始日期')
+  const endDate = requireFullDate(end, '结束日期')
+  if (startDate > endDate) throw new ValidationError('开始日期必须早于或等于结束日期')
+  return { startDate, endDate }
 }
 
 export const validateDateQuery = (req: Request): void => {

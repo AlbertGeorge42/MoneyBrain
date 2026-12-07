@@ -4,7 +4,7 @@ import { ZipArchive } from 'archiver'
 import unzipper from 'unzipper'
 import Papa from 'papaparse'
 import { prisma } from '../prisma.js'
-import { formatDateLocal, ValidationError, rootLogger } from '../common/index.js'
+import { dayEnd, dayStart, formatDateLocal, ValidationError, rootLogger } from '../common/index.js'
 import * as accountRepo from '../db/repositories/account.repository.js'
 import * as accountCategoryRepo from '../db/repositories/account-category.repository.js'
 import * as budgetRepo from '../db/repositories/budget.repository.js'
@@ -12,6 +12,7 @@ import * as snapshotRepo from '../db/repositories/investment-allocation-snapshot
 import * as transactionCategoryRepo from '../db/repositories/transaction-category.repository.js'
 import * as transactionRepo from '../db/repositories/transaction.repository.js'
 import { BACKUP_DATA_TYPES, type BackupDataType } from '../../../../packages/contracts/constants.js'
+import type { DataDateRange } from '../../../../packages/contracts/types/index.js'
 
 // ─── 备份文件格式常量与类型 ───
 
@@ -32,6 +33,8 @@ export interface ManifestData {
   /** 导出时的 schema 版本（最新已应用的迁移名）；未知时为 'unknown' */
   schemaVersion: string
   includes: DataType[]
+  /** 可读导出可带交易日期区间；完整备份永远不带（必须是全量） */
+  range?: DataDateRange
   stats: {
     transactions?: number
     accounts?: number
@@ -49,12 +52,10 @@ export function generateExportFilename(type: DataType, ext: string): string {
   return `moneybrain-${type}-${date}.${ext}`
 }
 
-/**
- * 生成完整备份容器文件名（加密容器，扩展名 .mbx）
- */
-export function generateBackupFilename(): string {
+/** 可读导出（明文 ZIP / CSV / JSON）的文件名；与加密备份区分，避免 .mbx 里装 ZIP。 */
+export function generateReadableExportFilename(): string {
   const date = formatDateLocal(new Date())
-  return `moneybrain-backup-${date}.mbx`
+  return `moneybrain-export-${date}.zip`
 }
 
 // ─── ZIP打包服务 ───
@@ -115,12 +116,20 @@ export async function parseBackupZip(zipBuffer: Buffer): Promise<BackupFiles> {
 
 // ─── Manifest生成 ───
 
-export async function createManifest(includes: DataType[]): Promise<ManifestData> {
+export async function createManifest(includes: DataType[], range: DataDateRange = {}): Promise<ManifestData> {
   const stats: ManifestData['stats'] = {}
 
   if (includes.includes('transactions')) {
-    // 备份统计口径与导出内容一致：只数未删除交易
-    stats.transactions = await transactionRepo.countActive({})
+    // 备份统计口径与导出内容一致：只数未删除交易，并遵守同一日期区间
+    const where = range.startDate || range.endDate
+      ? {
+        date: {
+          ...(range.startDate ? { gte: dayStart(range.startDate) } : {}),
+          ...(range.endDate ? { lte: dayEnd(range.endDate) } : {}),
+        },
+      }
+      : {}
+    stats.transactions = await transactionRepo.countActive(where)
   }
   if (includes.includes('config')) {
     stats.accounts = await accountRepo.count()
@@ -137,6 +146,7 @@ export async function createManifest(includes: DataType[]): Promise<ManifestData
     exportedAt: new Date().toISOString(),
     schemaVersion: await getSchemaVersion(),
     includes,
+    ...(range.startDate || range.endDate ? { range } : {}),
     stats
   }
 }
