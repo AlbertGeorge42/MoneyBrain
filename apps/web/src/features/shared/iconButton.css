@@ -1,24 +1,9 @@
-/* 图标按钮：跨 feature 单一实现（原 rp/dp/set/shared-icon-btn 四套同构）。 */
+/* 图标按钮只定义命中区尺寸；颜色、hover、focus、disabled 全由 Mantine ActionIcon 负责。 */
 
 .mb-shared-iconbtn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   flex: none;
-  border: 0;
-  border-radius: var(--mb-radius-sm);
-  background: transparent;
-  color: var(--mb-color-text-secondary);
-  cursor: pointer;
-  transition: background var(--mb-dur-1) var(--mb-ease), color var(--mb-dur-1) var(--mb-ease);
 }
 
-.mb-shared-iconbtn:hover {
-  background: var(--mb-color-surface-hover);
-  color: var(--mb-color-text-primary);
-}
-
-/* sm=32px 常规；md=44px 触控（shell/移动端）。 */
 .mb-shared-iconbtn--sm {
   width: var(--mb-btn-h-sm);
   height: var(--mb-btn-h-sm);
@@ -29,17 +14,18 @@
   height: var(--mb-touch);
 }
 
-/* 移动端触控下限：sm 的命中区放大到 44，图标尺寸不变。 */
+/* 通用按压态：与 Button 的 pressed 视觉一致，状态色仍由 Mantine ActionIcon 派生。 */
+.mb-shared-iconbtn[data-pressed='true'] {
+  --ai-color: var(--mb-color-accent);
+  background: var(--mb-color-accent-soft);
+  box-shadow: inset 0 0 0 var(--mb-border-width) var(--mb-color-accent);
+}
+
 @media (max-width: 767px) {
   .mb-shared-iconbtn--sm {
     width: var(--mb-touch);
     height: var(--mb-touch);
   }
-}
-
-.mb-shared-iconbtn:focus-visible {
-  outline: calc(var(--mb-border-width) * 2) var(--mb-border-style) var(--mb-color-accent);
-  outline-offset: calc(var(--mb-border-width) * 2);
 }
 
 @media (prefers-reduced-motion: reduce) {

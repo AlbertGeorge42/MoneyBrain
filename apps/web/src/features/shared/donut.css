@@ -151,26 +151,6 @@
   min-height: 24px;
 }
 
-.mb-rp-donut-back {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  min-height: var(--mb-btn-h-xs);
-  padding: 0 var(--mb-s-1);
-  border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border);
-  border-radius: var(--mb-radius-sm);
-  background: var(--mb-color-surface-raised);
-  color: var(--mb-color-text-secondary);
-  font-family: var(--mb-font-ui);
-  font-size: var(--mb-fs-0);
-  cursor: pointer;
-}
-
-.mb-rp-donut-back:hover {
-  background: var(--mb-color-surface-hover);
-  color: var(--mb-color-text-primary);
-}
-
 .mb-rp-donut-crumb-name {
   min-width: 0;
   overflow: hidden;
@@ -178,11 +158,6 @@
   white-space: nowrap;
   color: var(--mb-color-text-tertiary);
   font-size: var(--mb-fs-0);
-}
-
-.mb-rp-donut.is-mobile .mb-rp-donut-back {
-  min-height: var(--mb-touch);
-  padding-inline: var(--mb-s-2);
 }
 
 .mb-rp-donut-chart {

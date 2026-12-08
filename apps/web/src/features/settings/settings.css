@@ -57,39 +57,14 @@
   color: var(--mb-color-text-tertiary);
 }
 
+/* 导航项：共享 Button + pressed 负责状态，这里只保留两端对齐布局。 */
 .mb-set-nav-item {
-  display: flex;
-  align-items: center;
+  width: 100%;
+}
+
+.mb-set-nav-item .mb-shared-btn-label {
+  width: 100%;
   justify-content: space-between;
-  gap: var(--mb-s-2);
-  min-height: var(--mb-btn-h-md);
-  padding: 0 var(--mb-s-3);
-  border: 0;
-  border-radius: var(--mb-radius-sm);
-  background: transparent;
-  color: var(--mb-color-text-secondary);
-  font-family: inherit;
-  font-size: var(--mb-fs-1);
-  text-align: left;
-  cursor: pointer;
-  transition: background var(--mb-dur-1) var(--mb-ease);
-}
-
-.mb-set-nav-item:hover {
-  background: var(--mb-color-surface-hover);
-  color: var(--mb-color-text-primary);
-}
-
-.mb-set-nav-item.is-active {
-  background: var(--mb-color-surface-raised);
-  color: var(--mb-color-text-primary);
-  font-weight: 600;
-  box-shadow: var(--mb-sh-1);
-}
-
-.mb-set-nav-item:focus-visible {
-  outline: calc(var(--mb-border-width) * 2) var(--mb-border-style) var(--mb-color-accent);
-  outline-offset: calc(var(--mb-border-width) * 2);
 }
 
 .mb-set-nav-count {
@@ -149,7 +124,6 @@
 }
 
 .mb-set-sort {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
   max-width: 480px;
 }
 
@@ -168,38 +142,18 @@
   gap: var(--mb-s-2);
 }
 
+/* 移动端设置入口：共享 Button 负责视觉，列表分隔线属于布局。 */
 .mb-set-entry {
-  display: flex;
-  align-items: center;
-  gap: var(--mb-s-3);
   width: 100%;
-  min-height: 56px;
-  padding: 0 var(--mb-s-3);
-  border: 0;
   border-bottom: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border);
-  background: transparent;
-  color: var(--mb-color-text-primary);
-  font-family: inherit;
-  font-size: var(--mb-fs-2);
-  text-align: left;
-  cursor: pointer;
 }
 
 .mb-set-entry:last-child {
   border-bottom: 0;
 }
 
-.mb-set-entry:active {
-  background: var(--mb-color-surface-hover);
-}
-
-.mb-set-entry:focus-visible {
-  outline: calc(var(--mb-border-width) * 2) var(--mb-border-style) var(--mb-color-accent);
-  outline-offset: calc(var(--mb-border-width) * -1);
-}
-
-.mb-set-entry .mb-set-name {
-  font-size: var(--mb-fs-2);
+.mb-set-entry .mb-shared-btn-label {
+  gap: var(--mb-s-3);
 }
 
 .mb-set-entry .mb-set-meta {
@@ -286,14 +240,10 @@
 }
 
 .mb-set-theme-grid {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
   max-width: 520px;
 }
 
-.mb-set-theme-option {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+.mb-set-theme-grid .mb-shared-seg-btn {
   gap: var(--mb-s-2);
 }
 

@@ -1,6 +1,8 @@
 import { Button } from '@/features/shared/Button'
 import { FieldLabel } from '@/features/shared/FieldLabel'
+import { Segmented } from '@/features/shared/Segmented'
 import { Sheet } from '@/features/shared/Sheet'
+import { Switch } from '@/features/shared/Switch'
 import type { DeviceMode } from '@/features/shared/types'
 import { SORT_OPTIONS, type DisplaySettings } from './displaySettings'
 
@@ -15,38 +17,26 @@ function Fields({
     <div className="mb-tx-display">
       <div className="mb-tx-display-block">
         <FieldLabel>显示列</FieldLabel>
-        <label className="mb-tx-switch">
-          <input
-            type="checkbox"
-            checked={value.showNote}
-            onChange={(event) => onChange({ ...value, showNote: event.target.checked })}
-          />
-          <span>备注</span>
-        </label>
-        <label className="mb-tx-switch">
-          <input
-            type="checkbox"
-            checked={value.showAccount}
-            onChange={(event) => onChange({ ...value, showAccount: event.target.checked })}
-          />
-          <span>账户</span>
-        </label>
+        <Switch
+          checked={value.showNote}
+          onChange={(showNote) => onChange({ ...value, showNote })}
+          text="备注"
+        />
+        <Switch
+          checked={value.showAccount}
+          onChange={(showAccount) => onChange({ ...value, showAccount })}
+          text="账户"
+        />
       </div>
 
       <div className="mb-tx-display-block">
         <FieldLabel>排序</FieldLabel>
-        <div className="mb-tx-sort-group" role="group" aria-label="排序方式">
-          {SORT_OPTIONS.map((option) => (
-            <Button
-              key={option.value}
-              className={option.value === value.sort ? 'mb-tx-type is-active' : 'mb-tx-type'}
-              aria-pressed={option.value === value.sort}
-              onClick={() => onChange({ ...value, sort: option.value })}
-            >
-              {option.label}
-            </Button>
-          ))}
-        </div>
+        <Segmented
+          label="排序方式"
+          value={value.sort}
+          options={SORT_OPTIONS.map((option) => ({ id: option.value, label: option.label }))}
+          onChange={(sort) => onChange({ ...value, sort })}
+        />
       </div>
     </div>
   )

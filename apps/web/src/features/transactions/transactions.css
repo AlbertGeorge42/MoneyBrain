@@ -29,41 +29,6 @@
   }
 }
 
-.mb-tx-type-group {
-  display: flex;
-  flex: 0 1 auto;
-  flex-wrap: wrap;
-  gap: var(--mb-s-1);
-}
-
-.mb-tx-type {
-  height: var(--mb-control-h);
-  padding: 0 var(--mb-s-3);
-  border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border);
-  border-radius: var(--mb-radius-sm);
-  background: var(--mb-color-surface-raised);
-  color: var(--mb-color-text-secondary);
-  font-family: var(--mb-font-ui);
-  font-size: var(--mb-fs-1);
-  cursor: pointer;
-  transition: background var(--mb-dur-1) var(--mb-ease),
-    border-color var(--mb-dur-1) var(--mb-ease);
-}
-
-.mb-tx-type:hover {
-  background: var(--mb-color-surface-hover);
-  color: var(--mb-color-text-primary);
-}
-
-/* 选中态：外 1px + 内 1px 的双线，视觉 2px，权重与未选拉开 */
-.mb-tx-type.is-active {
-  border-color: var(--mb-color-accent);
-  box-shadow: inset 0 0 0 var(--mb-border-width) var(--mb-color-accent);
-  background: var(--mb-color-surface-sunken);
-  color: var(--mb-color-text-primary);
-  font-weight: 600;
-}
-
 .mb-tx-actions {
   display: flex;
   gap: var(--mb-s-2);
@@ -93,41 +58,6 @@
   color: var(--mb-color-text-primary);
   font-size: var(--mb-fs-1);
   line-height: 1.5;
-}
-
-.mb-tx-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--mb-s-1);
-  min-height: var(--mb-btn-h-sm);
-  padding: 0 var(--mb-s-2);
-  border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border);
-  border-radius: var(--mb-radius-sm);
-  background: var(--mb-color-surface-raised);
-  color: var(--mb-color-text-secondary);
-  font-family: var(--mb-font-ui);
-  font-size: var(--mb-fs-1);
-  cursor: pointer;
-}
-
-.mb-tx-chip:hover {
-  border-color: var(--mb-color-border-strong);
-  color: var(--mb-color-text-primary);
-}
-
-.mb-tx-chip-clear {
-  min-height: var(--mb-btn-h-sm);
-  padding: 0 var(--mb-s-1);
-  border: 0;
-  background: transparent;
-  color: var(--mb-color-accent);
-  font-family: var(--mb-font-ui);
-  font-size: var(--mb-fs-1);
-  cursor: pointer;
-}
-
-.mb-tx-chip-clear:hover {
-  text-decoration: underline;
 }
 
 /* ===== 高级筛选 ===== */
@@ -170,25 +100,6 @@
   min-width: 0;
 }
 
-/* 编辑表单里的逐笔「不计收支」开关。 */
-.mb-tx-exclude-toggle {
-  display: flex;
-  align-items: center;
-  gap: var(--mb-s-2);
-  padding: var(--mb-s-2) var(--mb-s-3);
-  border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border);
-  border-radius: var(--mb-radius-sm);
-  font-size: var(--mb-fs-1);
-  color: var(--mb-color-text-primary);
-  cursor: pointer;
-}
-
-.mb-tx-exclude-hint {
-  margin-left: var(--mb-s-2);
-  color: var(--mb-color-text-tertiary);
-  font-size: var(--mb-fs-0);
-}
-
 .mb-tx-display {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -200,22 +111,6 @@
   flex-direction: column;
   gap: var(--mb-s-2);
   min-width: 0;
-}
-
-.mb-tx-switch {
-  display: flex;
-  align-items: center;
-  gap: var(--mb-s-2);
-  min-height: var(--mb-control-h);
-  font-size: var(--mb-fs-1);
-  color: var(--mb-color-text-primary);
-  cursor: pointer;
-}
-
-.mb-tx-switch input {
-  width: calc(var(--mb-fs-2) + var(--mb-s-1));
-  height: calc(var(--mb-fs-2) + var(--mb-s-1));
-  accent-color: var(--mantine-primary-color-filled);
 }
 
 .mb-tx-sort-group {
@@ -323,19 +218,6 @@
 }
 
 /* 批量勾选 */
-
-.mb-tx-check-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--mb-btn-h-xs);
-  height: var(--mb-btn-h-xs);
-  padding: 0;
-  border: 0;
-  border-radius: var(--mb-radius-sm);
-  background: transparent;
-  cursor: pointer;
-}
 
 .mb-tx-checkbox {
   display: inline-flex;
@@ -492,26 +374,27 @@
   width: 100%;
 }
 
-/* 三颗主按钮 44px：portal 后已脱离 .mb-shell-scroll，触控规则不能挂在滚动容器上。
-   混选时动作行多一颗「仅选支出」，四颗等分。 */
-.mb-tx-batchbar.is-mobile .mb-shared-btn {
+/* 混选时动作行多一颗「仅选支出」，四颗等分；尺寸与状态由 shared Button 负责。 */
+.mb-tx-batchbar.is-mobile .mb-tx-batch-actions .mb-shared-btn {
   flex: 1;
   min-width: 0;
-  height: var(--mb-touch);
-  min-height: var(--mb-touch);
-  padding: 0 var(--mb-s-2);
 }
 
-/* 删除是破坏性操作：两侧各留 24px 组间距（20 + 动作行 gap 4），并用细分隔线分组。 */
-.mb-tx-batch-actions .mb-shared-btn--danger {
+/* 删除是破坏性操作：外层容器负责分组间距与分隔线，不覆盖共享按钮本身。 */
+.mb-tx-batch-danger {
   position: relative;
+  display: inline-flex;
   margin-inline: calc(var(--mb-s-4) + var(--mb-s-1));
 }
 
-.mb-tx-batch-actions .mb-shared-btn--danger::before {
+.mb-tx-batchbar.is-mobile .mb-tx-batch-danger {
+  flex: 1;
+}
+
+.mb-tx-batch-danger::before {
   content: '';
   position: absolute;
-  left: calc(var(--mb-s-3) * -1);
+  left: calc(var(--mb-s-4) + var(--mb-s-1) - var(--mb-s-1));
   top: var(--mb-s-1);
   bottom: var(--mb-s-1);
   width: var(--mb-border-width);

@@ -91,7 +91,7 @@ export function BatchCategoryDialog({
         {categories.map((category) => (
           <Button
             key={category.id}
-            className="mb-tx-cat-option"
+            variant="secondary"
             disabled={Boolean(pending)}
             onClick={() => void pick(category.id)}
           >

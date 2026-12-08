@@ -1,100 +1,48 @@
 /**
- * 共享开关。
+ * 共享开关：Mantine Switch 的项目级封装。
  *
- * 轨道开关（预算启停等）与按压式 Toggle（报表设置、流水统计范围）
- * 统一到一处。轨道开关沿用 role="switch" + aria-checked；配置 Toggle 原本是
- * aria-pressed 的按压按钮，不改成 switch，用 toggle 变体原样保留。
+ * 只承载真正是「开关」的场景（预算启停）。配置筛选里的按压态属于动作按钮，
+ * 用 Button 的通用 pressed 状态，不再伪装成开关。
  */
+import { Switch as MantineSwitch } from '@mantine/core'
 import type { ReactNode } from 'react'
 import './switch.css'
 
-type SwitchVariant = 'budget' | 'settings' | 'toggle'
-
-const TRACK_CLASS: Record<
-  'budget',
-  { button: string; track: string; thumb: string; text: string }
-> = {
-  budget: {
-    button: 'mb-bg-switch',
-    track: 'mb-bg-switch-track',
-    thumb: 'mb-bg-switch-thumb',
-    text: 'mb-bg-switch-state',
-  },
-}
-
 export function Switch({
-  variant,
   checked,
   onChange,
   disabled,
   ariaLabel,
   text,
-  stateText,
-  reason,
+  description,
 }: {
-  variant: SwitchVariant
   checked: boolean
   onChange: (next: boolean) => void
   disabled?: boolean
   ariaLabel?: string
-  /** 轨道开关的可见文案；toggle 变体里是主标签。 */
   text?: ReactNode
-  /** 仅 toggle 变体：右侧状态文案（显示 / 隐藏）。 */
-  stateText?: ReactNode
-  /** 仅 toggle 变体：禁用原因。 */
-  reason?: string
+  description?: ReactNode
 }) {
-  if (variant === 'toggle') {
-    return (
-      <div className="mb-shared-toggle-wrap">
-        <button
-          type="button"
-          className={checked ? 'mb-shared-toggle is-on' : 'mb-shared-toggle'}
-          aria-pressed={checked}
-          disabled={disabled}
-          onClick={() => onChange(!checked)}
-        >
-          <span>{text}</span>
-          <span className="mb-shared-toggle-state">
-            {stateText ?? (checked ? '显示' : '隐藏')}
-          </span>
-        </button>
-        {disabled && reason && <p className="mb-rp-config-reason">{reason}</p>}
-      </div>
-    )
-  }
-
-  if (variant === 'settings') {
-    return (
-      <button
-        type="button"
-        role="switch"
-        aria-checked={checked}
-        aria-label={ariaLabel}
-        className={checked ? 'mb-set-switch is-on' : 'mb-set-switch'}
-        onClick={() => onChange(!checked)}
-        disabled={disabled}
-      >
-        <span className="mb-set-switch-thumb" aria-hidden="true" />
-      </button>
-    )
-  }
-
-  const classes = TRACK_CLASS[variant]
   return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={checked}
-      aria-label={ariaLabel}
-      className={checked ? `${classes.button} is-on` : classes.button}
-      onClick={() => onChange(!checked)}
+    <MantineSwitch
+      className="mb-shared-switch"
+      checked={checked}
+      onChange={(event) => onChange(event.currentTarget.checked)}
       disabled={disabled}
-    >
-      <span className={classes.track} aria-hidden="true">
-        <span className={classes.thumb} />
-      </span>
-      <span className={classes.text}>{text}</span>
-    </button>
+      aria-label={ariaLabel}
+      label={text}
+      description={description}
+      size="sm"
+      radius="xl"
+      color="brand"
+      vars={() => ({
+        root: {
+          '--switch-width': '34px',
+          '--switch-height': '20px',
+          '--switch-thumb-size': '14px',
+        },
+      })}
+      styles={{ label: { fontSize: 'var(--mb-fs-0)', color: checked ? 'var(--mb-color-accent)' : 'var(--mb-color-text-secondary)' } }}
+    />
   )
 }

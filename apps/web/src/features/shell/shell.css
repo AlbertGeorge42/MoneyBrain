@@ -67,35 +67,17 @@
   gap: var(--mb-s-1);
 }
 
+/* 侧栏导航项：共享 Button + pressed 负责状态，这里只保留布局与左侧指示条。 */
 .mb-shell-side-nav-item {
   position: relative;
-  display: flex;
-  align-items: center;
+}
+
+.mb-shell-side-nav-item .mb-shared-btn-label {
+  width: 100%;
   gap: var(--mb-s-3);
-  min-height: var(--mb-touch);
-  padding: var(--mb-s-2) var(--mb-s-3);
-  border: 0;
-  border-radius: var(--mb-radius-sm);
-  background: transparent;
-  color: var(--mb-color-text-secondary);
-  font-size: var(--mb-fs-2);
-  text-align: left;
-  cursor: pointer;
-  transition: background var(--mb-dur-1) var(--mb-ease), color var(--mb-dur-1) var(--mb-ease);
 }
 
-.mb-shell-side-nav-item:hover {
-  background: var(--mb-color-surface-hover);
-  color: var(--mb-color-text-primary);
-}
-
-.mb-shell-side-nav-item.is-active {
-  background: var(--mb-color-accent-soft);
-  color: var(--mb-color-accent);
-  font-weight: 600;
-}
-
-.mb-shell-side-nav-item.is-active::before {
+.mb-shell-side-nav-item[data-pressed='true']::before {
   content: '';
   position: absolute;
   left: 0;
@@ -349,27 +331,17 @@
   border-top: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border);
 }
 
+/* 底部导航：共享 Button 负责视觉与按压态，只保留两列布局与顶部指示条。 */
 .mb-shell-mobile-nav-item {
   position: relative;
-  display: flex;
+}
+
+.mb-shell-mobile-nav-item .mb-shared-btn-label {
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
   gap: var(--mb-s-1);
-  min-height: var(--mb-touch);
-  border: 0;
-  background: transparent;
-  color: var(--mb-color-text-secondary);
-  font-size: var(--mb-fs-0);
-  cursor: pointer;
 }
 
-.mb-shell-mobile-nav-item.is-active {
-  color: var(--mb-color-accent);
-  font-weight: 600;
-}
-
-.mb-shell-mobile-nav-item.is-active::before {
+.mb-shell-mobile-nav-item[data-pressed='true']::before {
   content: '';
   position: absolute;
   top: 0;
@@ -381,45 +353,11 @@
   transform: translateX(-50%);
 }
 
+/* FAB 只负责定位；视觉与状态由 shared Button primary 提供。 */
 .mb-shell-fab {
   position: absolute;
   left: 50%;
   bottom: calc(var(--mb-touch) + var(--mb-s-5) + env(safe-area-inset-bottom));
   z-index: var(--mb-z-fab);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: calc(var(--mb-touch) + var(--mb-s-3));
-  height: calc(var(--mb-touch) + var(--mb-s-3));
-  border: calc(var(--mb-border-width) * 3) var(--mb-border-style) var(--mb-color-surface);
-  border-radius: var(--mb-radius-pill);
-  background: var(--mantine-primary-color-filled);
-  color: var(--mb-color-on-accent-fill);
-  box-shadow: var(--mb-sh-2);
   transform: translateX(-50%);
-  cursor: pointer;
-  transition: background var(--mb-dur-1) var(--mb-ease), transform var(--mb-dur-1) var(--mb-ease);
-}
-
-.mb-shell-fab:hover {
-  background: color-mix(in srgb, var(--mantine-primary-color-filled) 90%, var(--mb-color-text-primary));
-}
-
-.mb-shell-fab:active {
-  background: color-mix(in srgb, var(--mantine-primary-color-filled) 85%, var(--mb-color-on-accent-fill));
-  transform: translateX(-50%) scale(0.96);
-}
-
-.mb-shell-side-nav-item:focus-visible,
-.mb-shell-mobile-nav-item:focus-visible,
-.mb-shell-fab:focus-visible {
-  outline: calc(var(--mb-border-width) * 2) var(--mb-border-style) var(--mb-color-accent);
-  outline-offset: calc(var(--mb-border-width) * 2);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .mb-shell-side-nav-item,
-  .mb-shell-fab {
-    transition: none;
-  }
 }

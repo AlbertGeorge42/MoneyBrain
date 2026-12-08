@@ -153,22 +153,39 @@ describe('前端命名规范守卫（§4 / §10 / §11 / §13）', () => {
     expect(theme.match(/'--mb-color-danger-bg':/g)).toHaveLength(2)
     expect(theme).not.toContain('#F21616')
     const button = sourceOf('features/shared/Button.tsx')
-    // danger 直接用 Mantine Button，档位全由 resolver 给，业务 CSS 不再写状态色。
-    expect(button).toContain('MantineButton')
-    expect(button).toContain('color="danger"')
-    expect(button).toContain('autoContrast={false}')
+    // 全部变体走 Mantine Button；danger 档位由 resolver 给，业务 CSS 不写状态色。
+    expect(button).toContain("import { Button as MantineButton } from '@mantine/core'")
+    for (const mapping of [
+      "primary: { mantineVariant: 'filled', color: 'brand'",
+      "secondary: { mantineVariant: 'default'",
+      "ghost: { mantineVariant: 'subtle'",
+      "danger: { mantineVariant: 'outline', color: 'danger'",
+      "'danger-solid': { mantineVariant: 'filled', color: 'danger'",
+      "link: { mantineVariant: 'subtle', color: 'brand'",
+      "text: { mantineVariant: 'subtle'",
+      "nav: { mantineVariant: 'subtle'",
+    ]) {
+      expect(button).toContain(mapping)
+    }
+    expect(button).not.toContain("'toggle'")
+    expect(button).not.toContain("'clear'")
     expect(button).toContain('radius="sm"')
-    expect(button).toContain("'--button-height':")
-    expect(button).toContain("'--button-padding-x':")
-    expect(button).toContain("'--button-fz': 'var(--mb-fs-1)'")
-    expect(button).toContain('fw={solid ? 600 : 500}')
-    expect(button).not.toContain('color="red"')
+    expect(button).toContain('loading={loading}')
+    expect(button).toContain('aria-pressed={pressed ?? ariaPressed}')
+    expect(button).toContain("classNames={{ label: 'mb-shared-btn-label' }}")
+    expect(button).toContain("vars={() => ({ root: variantVars(variant) })}")
     const buttonCss = sourceOf('features/shared/button.css')
-    expect(buttonCss).not.toContain('mb-shared-btn-inner')
-    for (const removed of ['.mb-shared-btn--danger {', '.mb-shared-btn--danger-solid {', '.mb-shared-btn--danger-solid:hover']) {
+    for (const removed of [
+      '.mb-shared-btn--danger {',
+      '.mb-shared-btn--danger-solid {',
+      '.mb-shared-btn--toggle',
+      '.mb-shared-link-btn',
+      '.mb-shared-text-btn',
+      '--btn-bg',
+    ]) {
       expect(buttonCss).not.toContain(removed)
     }
-    expect(buttonCss).toContain('var(--mantine-primary-color-filled)')
+    expect(buttonCss).toContain('gap: var(--mb-s-1)')
     expect(sourceOf('features/shared/input.css')).toContain('var(--mantine-color-error)')
 
     // Mantine 在 :root 注入 --mantine-*，值写的是 var(--mb-*)；这些 token 必须同在 :root，
@@ -183,7 +200,7 @@ describe('前端命名规范守卫（§4 / §10 / §11 / §13）', () => {
     }
   })
 
-  it('共享 Button 必须输出基类 mb-shared-btn——否则 variant 缺 flex，图标与文字基线错位', () => {
+  it('共享 Button 输出基类与统一几何，图标间距由 Mantine label 承载', () => {
     const rel = (file: string) => relative(WEB_ROOT, file).split('\\').join('/')
     const button = files.find((entry) => rel(entry.file).endsWith('features/shared/Button.tsx'))
     expect(button, '未找到 features/shared/Button.tsx').toBeDefined()
@@ -193,9 +210,11 @@ describe('前端命名规范守卫（§4 / §10 / §11 / §13）', () => {
 
     const css = files.find((entry) => rel(entry.file).endsWith('features/shared/button.css'))
     expect(css, '未找到 features/shared/button.css').toBeDefined()
-    const base = css!.source.slice(css!.source.indexOf('.mb-shared-btn {'), css!.source.indexOf('.mb-shared-btn:hover'))
-    expect(base).toMatch(/display:\s*inline-flex/)
-    expect(base).toMatch(/align-items:\s*center/)
+    const base = css!.source.slice(css!.source.indexOf('.mb-shared-btn {'), css!.source.indexOf('.mb-shared-btn--sm'))
+    expect(base).toMatch(/height:\s*var\(--mb-control-h\)/)
+    expect(base).toMatch(/padding-inline:\s*var\(--mb-s-3\)/)
+    const label = css!.source.slice(css!.source.indexOf('.mb-shared-btn-label'), css!.source.indexOf('/* link'))
+    expect(label).toMatch(/gap:\s*var\(--mb-s-1\)/)
   })
 
   it('交易 ⇄ 退款跳转必须共用 TxLink，且不用 accent 色表示可点', () => {
@@ -291,16 +310,17 @@ describe('前端命名规范守卫（§4 / §10 / §11 / §13）', () => {
     expect(quick).toContain('actions={actions}')
   })
 
-  it('设置行折叠按钮必须清掉 shared Button 的 padding/min-height，且占位与按钮同宽', () => {
+  it('设置行折叠按钮统一使用 shared IconButton，且占位与按钮同宽', () => {
     const rel = (file: string) => relative(WEB_ROOT, file).split('\\').join('/')
-    // 配置行样式已收敛到 ledger-config；settings.css 只保留设置页外壳。
     const css = files.find((entry) => rel(entry.file).endsWith('features/ledger-config/ledger-config-list.css'))?.source ?? ''
     const fold = css.match(/\.mb-set-fold\s*\{[^}]*\}/)?.[0] ?? ''
-    // shared Button 基类 padding s-3 + min-height 38 会把 28px 方块里的 SVG 挤成一条线。
-    expect(fold).toMatch(/padding:\s*0/)
-    expect(fold).toMatch(/min-height:\s*0/)
+    expect(fold).not.toMatch(/padding|min-height|background|border|color|font-size/)
     const space = css.match(/\.mb-set-child-space\s*\{[^}]*\}/)?.[0] ?? ''
-    expect(space).toContain('var(--mb-btn-h-xs)')
+    expect(space).toContain('var(--mb-btn-h-sm)')
+    for (const name of ['AccountsSection.tsx', 'CategoriesSection.tsx', 'CashflowSection.tsx']) {
+      const section = files.find((entry) => rel(entry.file).endsWith(`ledger-config/${name}`))?.source ?? ''
+      expect(section, `${name} 折叠按钮应走 shared IconButton`).toContain('<IconButton')
+    }
   })
 
   it('拖拽排序走 dnd-kit 官方模式：本地 arrayMove + transition 原样透传', () => {
@@ -421,10 +441,10 @@ describe('前端命名规范守卫（§4 / §10 / §11 / §13）', () => {
       .join('\n')
     expect(reports).not.toMatch(/\.mb-rp-page\[data-device='mobile'\] \.mb-shared-btn:not\(/)
     expect(reports).not.toMatch(/\.mb-rp-page\[data-device='mobile'\] \.mb-shared-btn\s*\{/)
-    // 触控高度由 shared Button 唯一实现；折叠按钮靠双类名特异性保持 28px。
+    // 触控高度由 shared Button 唯一实现；行内文字按钮不占控件高度。
     const sharedButton = files.find((entry) => rel(entry.file).endsWith('features/shared/button.css'))?.source ?? ''
     expect(sharedButton).toMatch(
-      /@media \(max-width: 767px\)\s*\{[^}]*\.mb-shared-btn:not\(\.mb-shared-text-btn\)\s*\{[^}]*min-height:\s*var\(--mb-touch\)/,
+      /@media \(max-width: 767px\)\s*\{[^}]*\.mb-shared-btn:not\(\.mb-shared-btn--text\)\s*\{[^}]*min-height:\s*var\(--mb-touch\)/,
     )
     // 流水页的全局触控规则不得用 .mb-shell-scroll .mb-shared-btn 误伤报表折叠按钮。
     const tx = files.find((entry) => rel(entry.file).endsWith('features/transactions/transactions.css'))?.source ?? ''
@@ -448,7 +468,7 @@ describe('前端命名规范守卫（§4 / §10 / §11 / §13）', () => {
     const mobileSpace = css.match(/\.mb-settings-host\[data-device='mobile'\] \.mb-set-child-space\s*\{[^}]*\}/)?.[0] ?? ''
     const mobileFold = css.match(/\.mb-settings-host\[data-device='mobile'\] \.mb-set-fold\s*\{[^}]*\}/)?.[0] ?? ''
     expect(mobileSpace).toContain('var(--mb-btn-h-lg)')
-    expect(mobileFold).toContain('var(--mb-btn-h-lg)')
+    expect(mobileFold).not.toMatch(/width|height|padding|min-height/)
     const childName = css.match(/\.mb-set-row\.is-child \.mb-set-name\s*\{[^}]*\}/)?.[0] ?? ''
     expect(childName).toContain('font-weight: 400')
     expect(childName).not.toContain('color:')
@@ -457,10 +477,10 @@ describe('前端命名规范守卫（§4 / §10 / §11 / §13）', () => {
     const childRow = accounts.slice(accounts.indexOf('mb-set-row is-child'))
     expect(childRow.slice(0, 600)).toContain('mb-set-icon')
 
-    // ⋯ 按钮必须清掉 shared Button 的内距 / min-height，否则 18px 图标被挤成竖线。
-    const more = css.match(/(?:^|\n)\.mb-set-more\s*\{[^}]*\}/)?.[0] ?? ''
-    expect(more).toMatch(/padding:\s*0/)
-    expect(more).toMatch(/min-height:\s*0/)
+    // ⋯ 按钮统一走 shared IconButton，feature CSS 不再维护方块按钮几何。
+    expect(css).not.toMatch(/(?:^|\n)\.mb-set-more\s*\{/)
+    const rowMenu = files.find((entry) => rel(entry.file).endsWith('ledger-config/RowMenu.tsx'))?.source ?? ''
+    expect(rowMenu).toContain('<IconButton')
     expect(css).not.toContain('mb-set-menu-hint')
 
     for (const name of ['CategoriesSection.tsx', 'AccountsSection.tsx', 'CashflowSection.tsx']) {
@@ -491,5 +511,40 @@ describe('前端命名规范守卫（§4 / §10 / §11 / §13）', () => {
       expect(buildMbColorVarNames(false), `${id} 缺少固定色 token`).toContain(`--mb-color-asset-${id}`)
     }
     expect(cashflow).not.toContain('asset:${id}')
+  })
+
+  it('Segmented 与 Tabs 严格分家：互斥参数走 Segmented，导航页签走 Mantine default Tabs', () => {
+    const rel = (file: string) => relative(WEB_ROOT, file).split('\\').join('/')
+    const src = (name: string) => files.find((entry) => rel(entry.file).endsWith(name))?.source ?? ''
+
+    const segmented = src('features/shared/Segmented.tsx')
+    expect(segmented).toContain("import { SegmentedControl } from '@mantine/core'")
+    expect(segmented).toContain('radius="var(--mb-radius-pill)"')
+    const segmentedCss = src('features/shared/segmented.css')
+    expect(segmentedCss).toContain('border-radius: var(--mb-radius-pill)')
+
+    const tabs = src('features/shared/Tabs.tsx')
+    expect(tabs).toContain("import { Tabs as MantineTabs } from '@mantine/core'")
+    expect(tabs).toContain('variant="default"')
+    expect(tabs).toContain('Tabs.Panel')
+    expect(tabs).not.toContain('mb-shared-seg')
+    expect(tabs).not.toContain('variant="pills"')
+    const tabsCss = src('features/shared/tabs.css')
+    expect(tabsCss).not.toContain('background')
+    expect(tabsCss).not.toContain('border-radius')
+    expect(tabsCss).not.toContain('transition')
+
+    // 配置分区是同一上下文的互斥选择，必须走 Segmented（radio 语义）。
+    for (const name of ['CategoriesSection.tsx', 'AccountsSection.tsx', 'CashflowSection.tsx']) {
+      const section = src(`ledger-config/${name}`)
+      expect(section, `${name} 不应使用 Tabs`).not.toContain("from '@/features/shared/Tabs'")
+      expect(section, `${name} 应使用 Segmented`).toContain("from '@/features/shared/Segmented'")
+      expect(section).toContain('<Segmented')
+    }
+
+    // 报表视图是有独立内容区的导航，保留 Tabs（tablist 语义）。
+    const chrome = src('reports/ReportPageChrome.tsx')
+    expect(chrome).toContain("from '@/features/shared/Tabs'")
+    expect(chrome).not.toContain('<Segmented')
   })
 })

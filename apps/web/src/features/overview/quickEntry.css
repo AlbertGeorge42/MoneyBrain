@@ -25,15 +25,6 @@
 
 /* 记账 / 预算类型分段已统一到 shared/segmented.css（Segmented tone="solid" fill）。 */
 
-.mb-ov-account:focus-visible,
-.mb-ov-all:focus-visible,
-.mb-ov-cat:focus-visible,
-.mb-ov-key:focus-visible,
-.mb-ov-more-toggle:focus-visible {
-  outline: var(--mb-border-width) solid var(--mb-color-accent);
-  outline-offset: 2px;
-}
-
 .mb-ov-amount-row {
   display: flex;
   align-items: baseline;
@@ -118,30 +109,9 @@
   outline: none;
 }
 
+/* 分类网格按钮的视觉与状态来自 shared Button，只保留角标定位。 */
 .mb-ov-cat {
   position: relative;
-  min-height: var(--mb-btn-h-lg);
-  padding: var(--mb-s-1) var(--mb-s-2);
-  border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border);
-  border-radius: var(--mb-radius-sm);
-  background: var(--mb-color-surface-raised);
-  color: var(--mb-color-text-secondary);
-  font-size: var(--mb-fs-1);
-  font-family: inherit;
-  cursor: pointer;
-  transition: background var(--mb-dur-1) var(--mb-ease), color var(--mb-dur-1) var(--mb-ease);
-}
-
-.mb-ov-cat:hover {
-  background: var(--mb-color-surface-hover);
-  color: var(--mb-color-text-primary);
-}
-
-.mb-ov-cat.is-active {
-  border-color: var(--mantine-primary-color-filled);
-  background: var(--mb-color-accent-soft);
-  color: var(--mb-color-accent);
-  font-weight: 600;
 }
 
 .mb-ov-cat-hint {
@@ -176,61 +146,16 @@
   display: none;
 }
 
-.mb-ov-account {
-  flex: none;
-  min-height: var(--mb-btn-h-sm);
-  padding: 0 var(--mb-s-3);
-  border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border);
-  border-radius: var(--mb-radius-pill);
-  background: var(--mb-color-surface-sunken);
-  color: var(--mb-color-text-secondary);
-  font-size: var(--mb-fs-1);
-  font-family: inherit;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.mb-ov-account[aria-pressed='true'] {
-  border-color: var(--mantine-primary-color-filled);
-  background: var(--mantine-primary-color-filled);
-  color: var(--mb-color-on-accent-fill);
-  font-weight: 600;
-}
-
-.mb-ov-account:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
+/* 账户选择与「全部账户」的视觉来自 shared Button，只保留横向排布。 */
+.mb-ov-account,
 .mb-ov-all {
   flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  min-height: var(--mb-btn-h-sm);
-  padding: 0 var(--mb-s-2);
-  border: 0;
-  background: transparent;
-  color: var(--mb-color-accent);
-  font-size: var(--mb-fs-0);
-  font-family: inherit;
-  white-space: nowrap;
-  cursor: pointer;
 }
 
-.mb-ov-more-toggle {
-  display: flex;
-  align-items: center;
+/* 更多项展开：共享 Button 负责视觉，只保留两端对齐和箭头翻转。 */
+.mb-ov-more-toggle .mb-shared-btn-label {
+  width: 100%;
   justify-content: space-between;
-  gap: var(--mb-s-2);
-  min-height: var(--mb-btn-h-sm);
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--mb-color-text-tertiary);
-  font-size: var(--mb-fs-0);
-  font-family: inherit;
-  cursor: pointer;
 }
 
 .mb-ov-more-toggle svg {
@@ -242,38 +167,6 @@
 }
 
 /* 记账表单的逐笔「不计收支」：默认可见，不藏进「更多」。 */
-.mb-ov-excluded {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--mb-s-2);
-  padding: var(--mb-s-2) var(--mb-s-3);
-  border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border);
-  border-radius: var(--mb-radius-sm);
-  cursor: pointer;
-}
-
-.mb-ov-excluded-input {
-  margin: 2px 0 0;
-  accent-color: var(--mb-color-accent);
-}
-
-.mb-ov-excluded-copy {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.mb-ov-excluded-title {
-  font-size: var(--mb-fs-1);
-  color: var(--mb-color-text-primary);
-}
-
-.mb-ov-excluded-hint {
-  font-size: var(--mb-fs-0);
-  color: var(--mb-color-text-tertiary);
-}
-
 .mb-ov-more {
   display: grid;
   gap: var(--mb-s-3);
@@ -306,19 +199,10 @@
   gap: var(--mb-s-2);
 }
 
-.mb-ov-key {
-  min-height: var(--mb-btn-h-lg);
-  border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border);
-  border-radius: var(--mb-radius-sm);
-  background: var(--mb-color-surface-raised);
-  color: var(--mb-color-text-primary);
+/* 数字键盘只覆盖字形：功能语义是数字输入，不是新的按钮视觉体系。 */
+.mb-ov-key .mb-shared-btn-label {
   font-family: var(--mb-font-num);
   font-size: var(--mb-fs-4);
-  cursor: pointer;
-}
-
-.mb-ov-key:active {
-  background: var(--mb-color-surface-hover);
 }
 
 /* 记账键盘 Footer：定位 / 内距 / 分隔线 / safe-area 全由 .mb-overlay-footer 负责，
@@ -385,26 +269,16 @@
   color: var(--mb-color-text-tertiary);
 }
 
+/* 账户选择列表：共享 Button 负责视觉，只保留列表分隔线与两列布局。 */
 .mb-ov-picker-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--mb-s-3);
-  min-height: var(--mb-btn-h-lg);
-  padding: 0 var(--mb-s-2);
-  border: 0;
+  width: 100%;
   border-bottom: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border);
-  background: transparent;
-  color: var(--mb-color-text-primary);
-  font-family: inherit;
-  font-size: var(--mb-fs-1);
-  text-align: left;
-  cursor: pointer;
 }
 
-.mb-ov-picker-item[aria-pressed='true'] {
-  color: var(--mb-color-accent);
-  font-weight: 600;
+.mb-ov-picker-item .mb-shared-btn-label {
+  width: 100%;
+  justify-content: space-between;
+  gap: var(--mb-s-3);
 }
 
 .mb-ov-picker-name {
@@ -466,15 +340,3 @@
   color: var(--mb-color-text-secondary);
 }
 
-.mb-ov-missing-account-action {
-  min-height: var(--mb-touch);
-  padding: 0 var(--mb-s-3);
-  border: 0;
-  border-radius: var(--mb-radius-sm);
-  background: var(--mantine-primary-color-filled);
-  color: var(--mb-color-on-accent-fill);
-  font-family: var(--mb-font-ui);
-  font-size: var(--mb-fs-1);
-  font-weight: 600;
-  cursor: pointer;
-}

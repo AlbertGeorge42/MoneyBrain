@@ -19,9 +19,9 @@ import {
   Wallet,
   type LucideIcon,
 } from 'lucide-react'
-import { Button } from '@/features/shared/Button'
+import { IconButton } from '@/features/shared/IconButton'
 import { Collapse } from '@/features/shared/Collapse'
-import { Tabs } from '@/features/shared/Tabs'
+import { Segmented } from '@/features/shared/Segmented'
 import { isKeyExpanded, type ExpandedKeys } from '@/features/shared/foldState'
 import type { Ledger } from '@/features/overview/model'
 import { RowMenu } from './RowMenu'
@@ -94,7 +94,7 @@ function FixedGroupRow({
   return (
     <div className="mb-set-group">
       <div className="mb-set-row">
-        <Button
+        <IconButton
           className="mb-set-fold"
           aria-label={empty ? '本组无分类' : open ? '收起分类' : '展开分类'}
           aria-expanded={open}
@@ -102,7 +102,7 @@ function FixedGroupRow({
           onClick={onToggle}
         >
           {open ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
-        </Button>
+        </IconButton>
         <span className={`mb-set-icon${tone ? ` mb-tone-${tone}` : ''}`}>
           <Icon size={16} />
         </span>
@@ -161,10 +161,10 @@ export function CashflowSection({
     return (
       <>
         <div className="mb-set-toolbar">
-          <Tabs
+          <Segmented
             label="现金流分类"
             value={tab}
-            items={CASHFLOW_TABS}
+            options={CASHFLOW_TABS}
             onChange={onTabChange}
           />
         </div>
@@ -233,10 +233,10 @@ export function CashflowSection({
   return (
     <>
       <div className="mb-set-toolbar">
-        <Tabs
+        <Segmented
           label="现金流分类"
           value={tab}
-          items={CASHFLOW_TABS}
+          options={CASHFLOW_TABS}
           onChange={onTabChange}
         />
       </div>

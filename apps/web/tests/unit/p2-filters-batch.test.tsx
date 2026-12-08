@@ -189,7 +189,14 @@ describe('#17 批量混选列出异类', () => {
     )
     expect(transactions).toMatch(/\.mb-tx-batchbar\.is-mobile\s*\{[^}]*flex-direction:\s*column/)
     expect(transactions).toMatch(
-      /\.mb-tx-batchbar\.is-mobile \.mb-shared-btn\s*\{[^}]*min-height:\s*var\(--mb-touch\)/,
+      /\.mb-tx-batchbar\.is-mobile \.mb-tx-batch-actions \.mb-shared-btn\s*\{[^}]*flex:\s*1/,
+    )
+    const sharedButton = readFileSync(
+      resolve(WEB_ROOT, 'src/features/shared/button.css'),
+      'utf8',
+    )
+    expect(sharedButton).toMatch(
+      /@media \(max-width: 767px\)\s*\{[^}]*\.mb-shared-btn:not\(\.mb-shared-btn--text\)\s*\{[^}]*min-height:\s*var\(--mb-touch\)/,
     )
     expect(transactions).not.toMatch(
       /\.mb-tx-batchbar\.is-mobile \.mb-tx-batch-summary\s*\{[^}]*display:\s*none/,

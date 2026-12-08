@@ -378,5 +378,8 @@
 /* Footer 布局由 overlay.css 统一；日期选择只要求按钮吃满触控高度。 */
 .mb-dp-actions .mb-shared-btn {
   flex: 1;
-  min-height: var(--mb-touch);
+}
+
+.mb-dp-clear {
+  margin-right: auto;
 }

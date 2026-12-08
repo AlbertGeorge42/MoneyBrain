@@ -1,17 +1,12 @@
-/* 分段控件 / 页签：跨 feature 单一基础实现。
-   Segmented 与 Tabs 共用本文件，差异只走显式 props：
-   - size：xs(28) / sm(32，默认) / lg(44)；移动端统一抬到 44 触控目标。
-   - tone：raised（默认，白底主文字+阴影）/ accent（白底强调文字+阴影）/ solid（强调实心）。
-   - fill：选项等宽铺满（记账/预算类型、报表移动端分段）。
-   - bordered：容器描边（报表凹槽分段）。
-   圆角 / 边框 / 阴影 / 交互态只此一份，feature CSS 不再各自写 is-active 基础实现。 */
+/* 分段切换：SegmentedControl 专属。胶囊轨道 + 项目级滑动选中背景由 Mantine 提供，
+   这里只统一几何、尺寸与移动端命中区；Tabs 样式在 tabs.css，禁止混用。 */
 
 .mb-shared-seg {
   display: inline-flex;
   align-items: center;
   gap: var(--mb-s-1);
   padding: var(--mb-s-1);
-  border-radius: var(--mb-radius-sm);
+  border-radius: var(--mb-radius-pill);
   background: var(--mb-color-surface-sunken);
 }
 
@@ -24,83 +19,58 @@
   min-width: 0;
 }
 
-
 .mb-shared-seg-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-height: var(--mb-btn-h-sm);
-  padding: 0 var(--mb-s-3);
-  border: 0;
-  border-radius: var(--mb-radius-sm);
-  background: transparent;
+  padding: var(--sc-padding, var(--mb-s-1) var(--mb-s-3));
+  border-radius: var(--mb-radius-pill);
   color: var(--mb-color-text-secondary);
   font-family: var(--mb-font-ui);
-  font-size: var(--mb-fs-1);
+  font-size: var(--sc-font-size, var(--mb-fs-1));
   white-space: nowrap;
-  cursor: pointer;
-  transition: background var(--mb-dur-1) var(--mb-ease), color var(--mb-dur-1) var(--mb-ease);
+  overflow: visible;
 }
 
-.mb-shared-seg-btn--xs {
+.mb-shared-seg--xs .mb-shared-seg-btn {
   min-height: var(--mb-btn-h-xs);
 }
 
-.mb-shared-seg-btn--lg {
+.mb-shared-seg--lg .mb-shared-seg-btn {
   min-height: var(--mb-btn-h-lg);
 }
 
-.mb-shared-seg-btn:hover {
+.mb-shared-seg-btn:not([data-active]):hover {
   color: var(--mb-color-text-primary);
 }
 
-.mb-shared-seg-btn.is-active {
-  background: var(--mb-color-surface-raised);
-  color: var(--mb-color-text-primary);
+.mb-shared-seg-btn[data-active] {
+  color: var(--sc-label-color, var(--mb-color-text-primary));
   font-weight: 600;
-  box-shadow: var(--mb-sh-1);
 }
 
-.mb-shared-seg-btn--accent.is-active {
-  color: var(--mb-color-accent);
-}
-
-.mb-shared-seg-btn--solid.is-active {
-  background: var(--mantine-primary-color-filled);
-  color: var(--mb-color-on-accent-fill);
-  box-shadow: none;
-}
-
-.mb-shared-seg-btn:focus-visible {
-  outline: calc(var(--mb-border-width) * 2) var(--mb-border-style) var(--mb-color-accent);
-  outline-offset: var(--mb-border-width);
-}
-
-/* 响应式尺寸由 Segmented 自身按视口决定：视觉尺寸与命中区分离。
-   sm/lg 直接抬到 44；xs 保持 28 视觉高度，用伪元素把命中区扩到 44。 */
+/* 移动端：视觉尺寸不变，命中区抬到 44；xs 用伪元素扩展点击范围。 */
 @media (max-width: 767px) {
   .mb-shared-seg--fill-mobile .mb-shared-seg-btn {
     flex: 1 1 0;
     min-width: 0;
   }
 
-  .mb-shared-seg-btn:not(.mb-shared-seg-btn--xs) {
+  .mb-shared-seg:not(.mb-shared-seg--xs) .mb-shared-seg-btn {
     min-height: var(--mb-touch);
   }
 
-  .mb-shared-seg-btn--xs {
+  .mb-shared-seg--xs .mb-shared-seg-btn {
     position: relative;
   }
 
-  .mb-shared-seg-btn--xs::after {
+  .mb-shared-seg--xs .mb-shared-seg-btn::after {
     content: '';
     position: absolute;
     inset: calc((var(--mb-btn-h-xs) - var(--mb-touch)) / 2) 0;
   }
-}
 
-/* 可横向滚动的分段容器（移动端页签等宽场景）；行为归属组件自身。 */
-@media (max-width: 767px) {
   .mb-shared-seg--scrollable {
     width: 100%;
     overflow-x: auto;
@@ -109,11 +79,5 @@
 
   .mb-shared-seg--scrollable::-webkit-scrollbar {
     display: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .mb-shared-seg-btn {
-    transition: none;
   }
 }

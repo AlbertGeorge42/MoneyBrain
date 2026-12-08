@@ -1,7 +1,6 @@
 import { Button } from '@/features/shared/Button'
 import { FieldLabel } from '@/features/shared/FieldLabel'
 import { Sheet } from '@/features/shared/Sheet'
-import { Switch } from '@/features/shared/Switch'
 import { RotateCcw } from 'lucide-react'
 import { getCategoryName, type Ledger } from '@/features/overview/model'
 import { accountDisplayName } from '@/features/shared/accountIdentity'
@@ -162,13 +161,15 @@ function FilterFields({
       {/* 统计范围只改合计口径，不参与筛选条件、URL 与「重置条件」。 */}
       <div className="mb-tx-filter-scope">
         <span className="mb-tx-filter-group-title">统计范围</span>
-        <Switch
-          variant="toggle"
-          text="含不计收支交易"
-          stateText={includeExcluded ? '已含' : '不含'}
-          checked={includeExcluded}
-          onChange={onIncludeExcludedChange}
-        />
+        <Button
+          variant="secondary"
+          pressed={includeExcluded}
+          className="mb-shared-btn--spread"
+          onClick={() => onIncludeExcludedChange(!includeExcluded)}
+        >
+          <span>含不计收支交易</span>
+          <span className="mb-shared-btn-state">{includeExcluded ? '已含' : '不含'}</span>
+        </Button>
         <p className="mb-tx-filter-hint">
           {excludedCount > 0
             ? `当前筛选结果含 ${excludedCount} 笔标记为「不计收支」的流水；${

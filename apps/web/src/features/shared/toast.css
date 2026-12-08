@@ -5,6 +5,15 @@
  * reports 跟随手机框、抽屉打开时抬到抽屉之上，stack 留在流水页底部槽位。
  */
 
+/* 三族 toast 共用的文字操作：无下划线，靠字重与继承色表达层级。 */
+.mb-shared-toast-action {
+  flex: none;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+}
+
 /* ===== shell：预览壳 / 设置页，挂 body 级宿主 ===== */
 
 .mb-shell-toast-stack {
@@ -33,17 +42,6 @@
   white-space: nowrap;
 }
 
-.mb-shell-toast-action {
-  flex: none;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  font-weight: 600;
-  text-decoration: underline;
-  cursor: pointer;
-}
 
 /* ===== reports：留在报表页内，跟随手机框 / 抽屉层级 ===== */
 
@@ -105,21 +103,6 @@
   pointer-events: auto;
 }
 
-.mb-tx-toast-action {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--mantine-primary-color-filled);
-  font-family: var(--mb-font-ui);
-  font-size: var(--mb-fs-1);
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.mb-tx-toast-action:focus-visible {
-  outline: calc(var(--mb-border-width) * 2) var(--mb-border-style) var(--mb-color-accent);
-  outline-offset: calc(var(--mb-border-width) * 2);
-}
 
 /* 移动端避让底部触控区与安全区。 */
 .mb-shell-scroll .mb-tx-toast-stack {

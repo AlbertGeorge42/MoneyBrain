@@ -235,7 +235,7 @@ function WatchGroup({
             <p className="mb-bg-watch-empty">没有超支条目</p>
           ) : (
             data.over.map((row) => (
-              <Button key={row.id} className="mb-bg-watch-row" onClick={() => onOpen(row)}>
+              <Button key={row.id} variant="secondary" className="mb-bg-watch-row" onClick={() => onOpen(row)}>
                 <span className="mb-bg-watch-name">{row.name}</span>
                 <span className="mb-bg-watch-status">{row.status}</span>
               </Button>
@@ -248,7 +248,7 @@ function WatchGroup({
             <p className="mb-bg-watch-empty">没有接近上限条目</p>
           ) : (
             data.near.map((row) => (
-              <Button key={row.id} className="mb-bg-watch-row" onClick={() => onOpen(row)}>
+              <Button key={row.id} variant="secondary" className="mb-bg-watch-row" onClick={() => onOpen(row)}>
                 <span className="mb-bg-watch-name">{row.name}</span>
                 <span className="mb-bg-watch-status">{row.status}</span>
               </Button>
@@ -290,6 +290,7 @@ function GroupSection({
               {group.rows.map((row) => (
                 <Button
                   key={row.id}
+                  variant="ghost"
                   className="mb-bg-row"
                   data-active={row.isActive ? undefined : 'false'}
                   onClick={() => onOpen(row)}
@@ -813,9 +814,9 @@ export function BudgetPage({
         }
       >
         <div className="mb-bg-future-entry">
-          <button type="button" className="mb-bg-future-link" onClick={onViewFutureReports}>
+          <Button variant="link" size="sm" className="mb-bg-future-link" onClick={onViewFutureReports}>
             查看未来报表 →
-          </button>
+          </Button>
         </div>
 
         <Hero data={data} device={device} />
@@ -894,7 +895,6 @@ export function BudgetPage({
                   </span>
                 </div>
                 <Switch
-                  variant="budget"
                   checked={detail.isActive}
                   onChange={toggleActive}
                   disabled={saving}
@@ -948,7 +948,7 @@ export function BudgetPage({
 
             {detailNote && <p className="mb-bg-detail-note">{detailNote}</p>}
 
-            <Button className="mb-bg-danger-link" onClick={deleteBudget} disabled={saving}>
+            <Button variant="danger" size="sm" className="mb-bg-danger-link" onClick={deleteBudget} disabled={saving}>
               {confirmDelete ? '再次点击确认删除' : '删除预算条目'}
             </Button>
           </>
@@ -1111,7 +1111,6 @@ function BudgetEditor({
           tone="solid"
           fill
           label="预算类型"
-          ariaPressed={false}
           value={state.type}
           options={kindOptions.map((kind) => ({ id: kind, label: BUDGET_KIND_LABEL[kind] }))}
           onChange={(type) => onChange({ ...state, type, categoryId: '', toAccountId: '' })}
@@ -1144,8 +1143,7 @@ function BudgetEditor({
             tone="accent"
             fill
             label="预算周期"
-            ariaPressed={false}
-            value={state.period}
+              value={state.period}
             options={periodOptions.map((period) => ({ id: period, label: BUDGET_PERIOD_LABEL[period] }))}
             onChange={(period) => onChange({ ...state, period, transactionTime: '' })}
           />

@@ -2,9 +2,6 @@
    这些选择器作用于 shared 组件，仅因报表场景需要，集中在此便于归还。 */
 
 
-.mb-rp-settings-btn:focus-visible,
-.mb-rp-fold:focus-visible,
-.mb-rp-donut-back:focus-visible,
 .mb-rp-table tr.is-interactive:focus-visible {
   outline: calc(var(--mb-border-width) * 2) var(--mb-border-style) var(--mb-color-accent);
   outline-offset: var(--mb-border-width);

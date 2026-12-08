@@ -2,23 +2,6 @@
    Shared Button 的 44px 命中区由 shared/button.css 自己负责，这里不再覆盖。 */
 
 @media (max-width: 767px) {
-  /* 批量勾选方块：视觉由业务类定义，命中区扩到 44。 */
-  .mb-tx-check-btn {
-    width: var(--mb-touch);
-    height: var(--mb-touch);
-  }
-
-  /* 类型筛选在窄屏横向滚动，按钮不被压缩。 */
-  .mb-tx-type-group {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    padding-bottom: var(--mb-s-1);
-  }
-
-  .mb-tx-type {
-    flex: none;
-  }
-
   .mb-tx-actions {
     margin-left: 0;
   }

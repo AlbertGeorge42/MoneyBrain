@@ -189,25 +189,15 @@
   color: var(--mb-color-warning);
 }
 
+/* 监控条目：只定义两列布局，视觉与状态由 shared Button 负责。 */
 .mb-bg-watch-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--mb-s-3);
-  min-height: var(--mb-btn-h-md);
-  padding: 0 var(--mb-s-3);
-  border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border);
-  border-radius: var(--mb-radius-sm);
-  background: var(--mb-color-surface-raised);
-  color: var(--mb-color-text-primary);
-  font-family: inherit;
-  font-size: var(--mb-fs-1);
-  text-align: left;
-  cursor: pointer;
+  width: 100%;
 }
 
-.mb-bg-watch-row:hover {
-  background: var(--mb-color-surface-hover);
+.mb-bg-watch-row .mb-shared-btn-label {
+  width: 100%;
+  justify-content: space-between;
+  gap: var(--mb-s-3);
 }
 
 .mb-bg-watch-name {
@@ -254,27 +244,22 @@
   flex-direction: column;
 }
 
+/* 预算列表行：只保留行布局与分隔线，按钮视觉由 shared Button 负责。 */
 .mb-bg-row {
-  display: flex;
-  flex-direction: column;
-  gap: var(--mb-s-2);
   width: 100%;
-  padding: var(--mb-s-3) 0;
-  border: 0;
+  padding-block: var(--mb-s-3);
   border-top: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border);
-  background: transparent;
-  color: var(--mb-color-text-primary);
-  font-family: inherit;
   text-align: left;
-  cursor: pointer;
+}
+
+.mb-bg-row .mb-shared-btn-label {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--mb-s-2);
 }
 
 .mb-bg-rows .mb-bg-row:first-child {
   border-top: 0;
-}
-
-.mb-bg-row:hover .mb-bg-name {
-  color: var(--mb-color-accent);
 }
 
 .mb-bg-row-top {

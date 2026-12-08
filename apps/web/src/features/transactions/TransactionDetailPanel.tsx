@@ -19,6 +19,7 @@ import {
 } from '@/features/overview/model'
 import { toLedgerTransaction } from '@/features/overview/apiLedger'
 import { Button } from '@/features/shared/Button'
+import { Switch } from '@/features/shared/Switch'
 import { TxLink } from '@/features/shared/TxLink'
 import { FieldLabel } from '@/features/shared/FieldLabel'
 import { RefundSummarySection } from '@/features/shared/RefundSummarySection'
@@ -201,7 +202,7 @@ function RefundLinkForm({
 
   if (!expanded) {
     return (
-      <Button variant="text" className="mb-tx-refund-link-open" onClick={() => setExpanded(true)}>
+      <Button variant="link" size="sm" className="mb-tx-refund-link-open" onClick={() => setExpanded(true)}>
         关联原交易
       </Button>
     )
@@ -539,17 +540,12 @@ function EditForm({
       </label>
 
       {(nextType === 'income' || nextType === 'expense' || nextType === 'refund') && (
-        <label className="mb-tx-exclude-toggle">
-          <input
-            type="checkbox"
-            checked={excluded}
-            onChange={(event) => setExcluded(event.currentTarget.checked)}
-          />
-          <span>
-            不计收支
-            <span className="mb-tx-exclude-hint">仍影响余额，不进收支统计与预算</span>
-          </span>
-        </label>
+        <Switch
+          checked={excluded}
+          onChange={setExcluded}
+          text="不计收支"
+          description="仍影响余额，不进收支统计与预算"
+        />
       )}
 
       {errorText && (

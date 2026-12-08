@@ -18,8 +18,9 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable'
 import { Button } from '@/features/shared/Button'
+import { IconButton } from '@/features/shared/IconButton'
 import { Collapse, type CollapseTiming } from '@/features/shared/Collapse'
-import { Tabs } from '@/features/shared/Tabs'
+import { Segmented } from '@/features/shared/Segmented'
 import { accountDisplayName } from '@/features/shared/accountIdentity'
 import { isKeyExpanded, type ExpandedKeys } from '@/features/shared/foldState'
 import { CategoryIcon } from '@/features/overview/category'
@@ -236,7 +237,7 @@ function SortableGroupRow({
         className="mb-set-row"
       >
         {hasAccounts ? (
-          <Button
+          <IconButton
             className="mb-set-fold"
             aria-label={open ? '收起账户' : '展开账户'}
             aria-expanded={open}
@@ -244,7 +245,7 @@ function SortableGroupRow({
             onClick={() => onToggle()}
           >
             {open ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
-          </Button>
+          </IconButton>
         ) : (
           <span className="mb-set-child-space" aria-hidden="true" />
         )}
@@ -444,10 +445,10 @@ export function AccountsSection({
   return (
     <>
       <div className="mb-set-toolbar">
-        <Tabs
+        <Segmented
           label="账户分组"
           value={tab}
-          items={[
+          options={[
             { id: 'asset', label: '资产分组' },
             { id: 'liability', label: '负债分组' },
           ]}

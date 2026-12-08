@@ -70,7 +70,7 @@ describe('K6 预算月份锚点', () => {
 
     const next = screen.getByRole('button', { name: '下一个月' })
     expect(next).toBeEnabled()
-    expect(next.getAttribute('aria-disabled')).toBe('false')
+    expect(next).not.toHaveAttribute('aria-disabled')
     expect(container.querySelector('.mb-shared-bar-note')).toBeNull()
 
     fireEvent.click(next)

@@ -8,7 +8,7 @@
 import type { ReactNode } from 'react'
 import { ChevronDown, ChevronRight } from 'lucide-react'
 import { Card } from '@/features/shared/Card'
-import { Button } from '@/features/shared/Button'
+import { IconButton } from '@/features/shared/IconButton'
 import type { DeviceMode } from '@/features/shared/types'
 import { PredictionBadge, ReportRowHint } from './prediction'
 import type { ReportMetric } from './reportsModel'
@@ -170,7 +170,7 @@ export function ReportTable({
                         {index === 0 && foldable ? (
                           <span className="mb-rp-row-first">
                             {row.fold ? (
-                              <Button
+                              <IconButton
                                 className="mb-rp-fold"
                                 aria-expanded={row.fold.expanded}
                                 aria-label={row.fold.expanded ? '收起子项' : '展开子项'}
@@ -180,7 +180,7 @@ export function ReportTable({
                                 }}
                               >
                                 {row.fold.expanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
-                              </Button>
+                              </IconButton>
                             ) : row.level ? null : (
                               // 子级行的 padding-left 已含折叠槽，再放占位会把缩进叠成 40px。
                               <span className="mb-rp-fold-space" aria-hidden="true" />

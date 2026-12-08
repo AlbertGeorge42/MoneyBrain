@@ -9,6 +9,7 @@ import { Check } from 'lucide-react'
 import { TxRow } from '@/features/shared/TxRow'
 import { Card } from '@/features/shared/Card'
 import { Button } from '@/features/shared/Button'
+import { IconButton } from '@/features/shared/IconButton'
 import type { DisplaySettings } from './displaySettings'
 import { signedMinorText, type GroupedTransactions } from './filters'
 import type { Ledger, LedgerTransaction } from '@/features/overview/model'
@@ -137,18 +138,17 @@ export function TransactionsList({
         onOpenRelated={onOpenRelated}
         leading={
           batchMode ? (
-            <Button
+            <IconButton
               role="checkbox"
               aria-checked={isSelected}
               aria-label={`选择 ${transaction.note}`}
-              className="mb-tx-check-btn"
               onClick={(event) => {
                 event.stopPropagation()
                 onToggle(transaction.id)
               }}
             >
               <CheckBox checked={isSelected} />
-            </Button>
+            </IconButton>
           ) : undefined
         }
       />

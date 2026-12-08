@@ -7,7 +7,7 @@
  */
 import { useState } from 'react'
 import { Search, Tag } from 'lucide-react'
-import { Button } from '@/features/shared/Button'
+import { IconButton } from '@/features/shared/IconButton'
 import { FieldLabel } from '@/features/shared/FieldLabel'
 import { SearchInput } from '@/features/shared/SearchInput'
 import { SettingsSheetHead } from '@/features/shared/SettingsSheetHead'
@@ -55,10 +55,11 @@ export function IconPickerSheet({
     const Icon = option.icon
     const active = value === option.key
     return (
-      <Button
+      <IconButton
         key={option.key}
-        className={active ? 'mb-set-kind mb-set-icon-choice is-active' : 'mb-set-kind mb-set-icon-choice'}
-        aria-pressed={active}
+        size="md"
+        pressed={active}
+        className="mb-set-icon-choice"
         aria-label={option.label}
         title={option.label}
         onClick={() => {
@@ -67,7 +68,7 @@ export function IconPickerSheet({
         }}
       >
         <Icon size={18} strokeWidth={1.8} />
-      </Button>
+      </IconButton>
     )
   }
 
@@ -94,11 +95,10 @@ export function IconPickerSheet({
 
         <div className="mb-set-icon-sections">
           <div className="mb-set-icon-grid">
-            <Button
-              className={
-                value === '' ? 'mb-set-kind mb-set-icon-choice is-active' : 'mb-set-kind mb-set-icon-choice'
-              }
-              aria-pressed={value === ''}
+            <IconButton
+              size="md"
+              pressed={value === ''}
+              className="mb-set-icon-choice"
               aria-label="自动（按分类名称）"
               title="自动（按分类名称）"
               onClick={() => {
@@ -107,7 +107,7 @@ export function IconPickerSheet({
               }}
             >
               <Tag size={18} strokeWidth={1.8} />
-            </Button>
+            </IconButton>
           </div>
           {groups.map((group) => (
             <section className="mb-set-icon-section" key={group.id} aria-label={group.label}>

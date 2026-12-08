@@ -1,4 +1,4 @@
-/* 设置族跨 feature 原语：说明文字(hint)、分档按钮(kind)、开关(settings variant)、双列骨架。 */
+/* 设置族跨 feature 原语：说明文字(hint)与双列骨架。 */
 
 
 .mb-set-hint {
@@ -10,30 +10,6 @@
 
 .mb-set-hint--warning {
   color: var(--mb-color-warning);
-}
-.mb-set-kind {
-  min-height: var(--mb-btn-h-md);
-  padding: 0 var(--mb-s-3);
-  border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border);
-  border-radius: var(--mb-radius-sm);
-  background: var(--mb-color-surface-raised);
-  color: var(--mb-color-text-secondary);
-  font-family: inherit;
-  font-size: var(--mb-fs-1);
-  cursor: pointer;
-  transition: background var(--mb-dur-1) var(--mb-ease);
-}
-
-.mb-set-kind.is-active {
-  border-color: var(--mb-color-accent);
-  background: var(--mb-color-accent-soft);
-  color: var(--mb-color-accent);
-  font-weight: 600;
-}
-
-.mb-set-kind:focus-visible {
-  outline: calc(var(--mb-border-width) * 2) var(--mb-border-style) var(--mb-color-accent);
-  outline-offset: calc(var(--mb-border-width));
 }
 /* ===== 骨架屏 ===== */
 
@@ -55,55 +31,4 @@
   .mb-shared-settings-list {
     height: 420px;
   }
-}
-.mb-set-switch {
-  position: relative;
-  flex: none;
-  width: 48px;
-  height: 28px;
-  padding: 0;
-  border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border-strong);
-  border-radius: var(--mb-radius-pill);
-  background: var(--mb-color-surface-sunken);
-  cursor: pointer;
-  transition: background var(--mb-dur-1) var(--mb-ease);
-}
-
-.mb-set-switch.is-on {
-  border-color: var(--mantine-primary-color-filled);
-  background: var(--mantine-primary-color-filled);
-}
-
-.mb-set-switch:focus-visible {
-  outline: calc(var(--mb-border-width) * 2) var(--mb-border-style) var(--mb-color-accent);
-  outline-offset: calc(var(--mb-border-width) * 2);
-}
-
-.mb-set-switch-thumb {
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: var(--mb-color-text-primary);
-  transition: transform var(--mb-dur-1) var(--mb-ease), background var(--mb-dur-1) var(--mb-ease);
-}
-
-.mb-set-switch.is-on .mb-set-switch-thumb {
-  transform: translateX(20px);
-  background: var(--mb-color-on-accent-fill);
-}
-.mb-settings-host[data-device='mobile'] .mb-set-switch {
-  width: 56px;
-  height: 32px;
-}
-
-.mb-settings-host[data-device='mobile'] .mb-set-switch-thumb {
-  width: 24px;
-  height: 24px;
-}
-
-.mb-settings-host[data-device='mobile'] .mb-set-switch.is-on .mb-set-switch-thumb {
-  transform: translateX(24px);
 }

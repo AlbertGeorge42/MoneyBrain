@@ -73,10 +73,12 @@ export function BatchBar({
           <Tag size={15} />
           改分类
         </Button>
-        <Button variant="danger" disabled={count === 0} onClick={onDelete}>
-          <Trash2 size={15} />
-          删除
-        </Button>
+        <span className="mb-tx-batch-danger">
+          <Button variant="danger" disabled={count === 0} onClick={onDelete}>
+            <Trash2 size={15} />
+            删除
+          </Button>
+        </span>
         <Button variant="ghost" onClick={onExit}>
           <X size={15} />
           退出

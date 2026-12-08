@@ -24,6 +24,7 @@ import {
   type ToastVariant,
 } from './toastContext'
 import { getPortalHost } from './portalHost'
+import { ToastAction } from './ToastAction'
 import './toast.css'
 
 const DEFAULT_MS = 2400
@@ -115,9 +116,7 @@ export function ToastViewport({ variant, className }: { variant: ToastVariant; c
           <div key={item.id} className="mb-tx-toast" role="status">
             <span>{item.message}</span>
             {item.action && (
-              <button type="button" className="mb-tx-toast-action" onClick={() => runAction(item)}>
-                {item.action.label}
-              </button>
+              <ToastAction onClick={() => runAction(item)}>{item.action.label}</ToastAction>
             )}
           </div>
         ))}
@@ -132,9 +131,7 @@ export function ToastViewport({ variant, className }: { variant: ToastVariant; c
           <div key={item.id} className="mb-shell-toast" role="status">
             <span>{item.message}</span>
             {item.action && (
-              <button type="button" className="mb-shell-toast-action" onClick={() => runAction(item)}>
-                {item.action.label}
-              </button>
+              <ToastAction onClick={() => runAction(item)}>{item.action.label}</ToastAction>
             )}
           </div>
         ))}

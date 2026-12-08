@@ -20,8 +20,9 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable'
 import { Button } from '@/features/shared/Button'
+import { IconButton } from '@/features/shared/IconButton'
 import { Collapse, type CollapseTiming } from '@/features/shared/Collapse'
-import { Tabs } from '@/features/shared/Tabs'
+import { Segmented } from '@/features/shared/Segmented'
 import { isKeyExpanded, type ExpandedKeys } from '@/features/shared/foldState'
 import { CategoryIcon } from '@/features/overview/category'
 import { categoryToneOf, getCategoryIconKey, type Ledger, type TxType } from '@/features/overview/model'
@@ -128,7 +129,7 @@ function CategoryRowItem({
         className={meta.level > 0 ? 'mb-set-row is-child' : 'mb-set-row'}
       >
         {row.childCount > 0 ? (
-          <Button
+          <IconButton
             className="mb-set-fold"
             aria-label={open ? '收起子分类' : '展开子分类'}
             aria-expanded={open}
@@ -136,7 +137,7 @@ function CategoryRowItem({
             onClick={() => onToggleExpanded(`cat-${row.id}`)}
           >
             {open ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
-          </Button>
+          </IconButton>
         ) : (
           <span className="mb-set-child-space" aria-hidden="true" />
         )}
@@ -314,10 +315,10 @@ export function CategoriesSection({
   return (
     <>
       <div className="mb-set-toolbar">
-        <Tabs
+        <Segmented
           label="收支分类"
           value={tab}
-          items={CATEGORY_TABS.map((item) => ({ id: item.type, label: item.label }))}
+          options={CATEGORY_TABS.map((item) => ({ id: item.type, label: item.label }))}
           onChange={onTabChange}
         />
         <Button

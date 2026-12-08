@@ -175,12 +175,12 @@ describe('总览最近交易与流水共用行组件', () => {
     expect(secondary).not.toContain('午餐·公司食堂')
     const link = container.querySelector('.mb-tx-refund-tag--link')
     expect(link?.textContent).toBe('原交易')
-    expect(link?.className).toContain('mb-shared-text-btn')
+    expect(link?.className).toContain('mb-shared-btn--text')
 
     const css = await readFile(resolve(__dirname, '../../src/features/shared/button.css'), 'utf8')
-    const textBlock = css.match(/\.mb-shared-text-btn\s*\{[^}]*\}/)?.[0] ?? ''
-    expect(textBlock).toContain('min-height: 0')
-    expect(textBlock).toContain('padding: 0')
+    const textBlock = css.match(/\.mb-shared-btn--text\s*\{[^}]*\}/)?.[0] ?? ''
+    expect(textBlock).toContain('height: auto')
+    expect(textBlock).toContain('padding-inline: 0')
   })
 
   it('已全额退款的原交易行带 --full 高亮类', () => {

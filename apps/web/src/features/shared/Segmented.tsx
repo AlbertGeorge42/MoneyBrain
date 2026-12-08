@@ -1,13 +1,11 @@
 /**
- * 共享分段切换：跨 feature 单一实现。
+ * 共享分段切换：Mantine SegmentedControl 的项目级封装。
  *
- * Segmented（role=group）与 Tabs（role=tablist）共用本组件，只靠 props 表达差异：
- * - size：xs(28) / sm(32，默认) / lg(44)
- * - tone：raised（默认）/ accent（选中用强调文字）/ solid（选中用实心强调）
- * - fill：选项等宽铺满；bordered：容器描边
- * - ariaPressed：是否输出 aria-pressed（预算编辑器原本无此属性）
- * 基础视觉只在 segmented.css 定义一次，feature 不再维护自己的 is-active 实现。
+ * 只用于同一上下文内的互斥选项 / 模式 / 参数切换：胶囊轨道 + 滑动选中背景，
+ * 语义是单选组（radio），不输出 aria-pressed。tone 只决定选中块的颜色，
+ * 尺寸、填充与移动端命中区在 segmented.css 一处维护；不与 Tabs 混用。
  */
+import { SegmentedControl } from '@mantine/core'
 import type { ReactNode } from 'react'
 import './segmented.css'
 
@@ -31,10 +29,31 @@ export interface SegmentedProps<T extends string> {
   /** 容器可横向滚动（移动端页签）；行为归属 Segmented 自身。 */
   scrollable?: boolean
   bordered?: boolean
-  ariaPressed?: boolean
-  role?: 'group' | 'tablist'
-  itemRole?: 'tab'
   className?: string
+}
+
+const TONE_VARS: Record<SegmentedTone, Record<string, string>> = {
+  raised: {
+    '--sc-color': 'var(--mb-color-surface-raised)',
+    '--sc-label-color': 'var(--mb-color-text-primary)',
+    '--sc-shadow': 'var(--mb-sh-1)',
+  },
+  accent: {
+    '--sc-color': 'var(--mb-color-surface-raised)',
+    '--sc-label-color': 'var(--mb-color-accent)',
+    '--sc-shadow': 'var(--mb-sh-1)',
+  },
+  solid: {
+    '--sc-color': 'var(--mantine-primary-color-filled)',
+    '--sc-label-color': 'var(--mb-color-on-accent-fill)',
+    '--sc-shadow': 'none',
+  },
+}
+
+const SIZE_VARS: Record<NonNullable<SegmentedProps<string>['size']>, Record<string, string>> = {
+  xs: { '--sc-padding': '0 6px', '--sc-font-size': 'var(--mb-fs-0)' },
+  sm: { '--sc-padding': '0 10px', '--sc-font-size': 'var(--mb-fs-1)' },
+  lg: { '--sc-padding': '0 14px', '--sc-font-size': 'var(--mb-fs-1)' },
 }
 
 export function Segmented<T extends string>({
@@ -48,13 +67,11 @@ export function Segmented<T extends string>({
   fillMobile = false,
   scrollable = false,
   bordered = false,
-  ariaPressed = true,
-  role = 'group',
-  itemRole,
   className,
 }: SegmentedProps<T>) {
-  const containerClass = [
+  const classes = [
     'mb-shared-seg',
+    `mb-shared-seg--${size}`,
     bordered ? 'mb-shared-seg--bordered' : '',
     fill ? 'mb-shared-seg--fill' : '',
     fillMobile ? 'mb-shared-seg--fill-mobile' : '',
@@ -65,33 +82,24 @@ export function Segmented<T extends string>({
     .join(' ')
 
   return (
-    <div className={containerClass} role={role} aria-label={label}>
-      {options.map((option) => {
-        const active = option.id === value
-        const itemClass = [
-          'mb-shared-seg-btn',
-          size === 'xs' ? 'mb-shared-seg-btn--xs' : '',
-          size === 'lg' ? 'mb-shared-seg-btn--lg' : '',
-          tone === 'accent' ? 'mb-shared-seg-btn--accent' : '',
-          tone === 'solid' ? 'mb-shared-seg-btn--solid' : '',
-          active ? 'is-active' : '',
-        ]
-          .filter(Boolean)
-          .join(' ')
-        return (
-          <button
-            key={option.id}
-            type="button"
-            className={itemClass}
-            role={itemRole}
-            aria-pressed={itemRole === 'tab' ? undefined : ariaPressed ? active : undefined}
-            aria-selected={itemRole === 'tab' ? active : undefined}
-            onClick={() => onChange(option.id)}
-          >
-            {option.label}
-          </button>
-        )
+    <SegmentedControl
+      className={classes}
+      classNames={{ label: 'mb-shared-seg-btn' }}
+      data={options.map((option) => ({ value: option.id, label: option.label }))}
+      value={value}
+      onChange={(next) => onChange(next as T)}
+      aria-label={label}
+      size="sm"
+      radius="var(--mb-radius-pill)"
+      withItemsBorders={false}
+      vars={() => ({
+        root: {
+          ...SIZE_VARS[size],
+          ...TONE_VARS[tone],
+          '--sc-transition-duration': 'var(--mb-dur-1)',
+          '--sc-transition-timing-function': 'var(--mb-ease)',
+        },
       })}
-    </div>
+    />
   )
 }

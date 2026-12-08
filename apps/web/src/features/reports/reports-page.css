@@ -62,34 +62,6 @@
 
 /* 时间条外壳与预算月份条同源，见 shared/periodBar.css（44px 高、10px 圆角）。 */
 
-.mb-rp-settings-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: var(--mb-btn-h-sm);
-  padding: 0 12px;
-  border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border);
-  border-radius: var(--mb-radius-sm);
-  background: var(--mb-color-surface-raised);
-  color: var(--mb-color-text-secondary);
-  font-family: var(--mb-font-ui);
-  font-size: var(--mb-fs-1);
-  cursor: pointer;
-}
-
-.mb-rp-settings-btn:hover {
-  background: var(--mb-color-surface-hover);
-  color: var(--mb-color-text-primary);
-}
-
-/* 移动端页头只放图标：触控目标够大，视觉不与页签抢注意力。 */
-.mb-rp-settings-btn--icon {
-  flex: none;
-  width: var(--mb-touch);
-  height: var(--mb-touch);
-  padding: 0;
-  justify-content: center;
-}
 .mb-rp-page[data-device='mobile'] {
   gap: var(--mb-s-4);
 }

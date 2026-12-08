@@ -563,16 +563,16 @@ describe('未来时间轴：三态与上限', () => {
         ]}
       />,
     )
-    expect(screen.getByRole('group', { name: '资产负债走势系列' })).toBeTruthy()
+    expect(screen.getByRole('radiogroup', { name: '资产负债走势系列' })).toBeTruthy()
     const ids = () => [...container.querySelectorAll('[data-testid^="line.point."]')]
       .map((el) => el.getAttribute('data-testid')!.split('.')[2])
     expect(new Set(ids())).toEqual(new Set(['总资产', '总负债', '净资产']))
-    fireEvent.click(screen.getByRole('button', { name: '资产' }))
+    fireEvent.click(screen.getByRole('radio', { name: '资产' }))
     expect(new Set(ids())).toEqual(new Set(['总资产']))
     expect(screen.queryByText('总负债')).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: '负债' }))
+    fireEvent.click(screen.getByRole('radio', { name: '负债' }))
     expect(new Set(ids())).toEqual(new Set(['总负债']))
-    fireEvent.click(screen.getByRole('button', { name: '全部' }))
+    fireEvent.click(screen.getByRole('radio', { name: '全部' }))
     expect(new Set(ids())).toEqual(new Set(['总资产', '总负债', '净资产']))
   })
 
@@ -598,11 +598,11 @@ describe('未来时间轴：三态与上限', () => {
     const areaFill = () => [...container.querySelectorAll('svg path')]
       .map((p) => p.getAttribute('fill') || p.style.fill)
       .find((fill) => fill && fill.startsWith('var(--mb-color-'))
-    fireEvent.click(screen.getByRole('button', { name: '全部' }))
+    fireEvent.click(screen.getByRole('radio', { name: '全部' }))
     expect(areaFill()).toBeUndefined()
-    fireEvent.click(screen.getByRole('button', { name: '负债' }))
+    fireEvent.click(screen.getByRole('radio', { name: '负债' }))
     expect(areaFill()).toBe('var(--mb-color-expense)')
-    fireEvent.click(screen.getByRole('button', { name: '资产' }))
+    fireEvent.click(screen.getByRole('radio', { name: '资产' }))
     expect(areaFill()).toBe('var(--mb-color-income)')
   })
 
@@ -619,7 +619,7 @@ describe('未来时间轴：三态与上限', () => {
         ]}
       />,
     )
-    expect(screen.getByRole('group', { name: '收支走势系列' })).toBeTruthy()
+    expect(screen.getByRole('radiogroup', { name: '收支走势系列' })).toBeTruthy()
     const bars = (key: string) => container.querySelectorAll(`[data-testid^="bar.item.${key}."]`)
     expect(bars('income')).toHaveLength(2)
     expect(bars('expense')).toHaveLength(2)
@@ -629,13 +629,13 @@ describe('未来时间轴：三态与上限', () => {
     expect(tip()).toContain('收入')
     expect(tip()).toContain('支出')
 
-    fireEvent.click(screen.getByRole('button', { name: '支出' }))
+    fireEvent.click(screen.getByRole('radio', { name: '支出' }))
     expect(bars('income')).toHaveLength(0)
     expect(bars('expense')).toHaveLength(2)
     fireEvent.mouseEnter(bars('expense')[1])
     const tip2 = () => [...document.querySelectorAll('div')].find((el) => el.textContent?.includes('¥0.50') && el.textContent?.includes('支出'))?.textContent ?? ''
     expect(tip2()).toContain('支出')
-    fireEvent.click(screen.getByRole('button', { name: '全部' }))
+    fireEvent.click(screen.getByRole('radio', { name: '全部' }))
     expect(bars('income')).toHaveLength(2)
   })
 

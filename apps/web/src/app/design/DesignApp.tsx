@@ -21,6 +21,7 @@ import { useDetailActions } from '@/features/transactions/useDetailActions'
 import { TransactionsPage } from '@/features/transactions/TransactionsPage'
 import { ReportsPage } from '@/features/reports/ReportsPage'
 import { HeadAction } from '@/features/shared/HeadAction'
+import { Segmented } from '@/features/shared/Segmented'
 import { SettingsPage } from '@/features/settings/SettingsPage'
 import { BudgetPage } from '@/features/budgets/BudgetPage'
 import type { LedgerTransaction } from '@/features/overview/model'
@@ -85,22 +86,13 @@ function ChoiceGroup<T extends string>({
   return (
     <div className="mb-shell-toolbar-group">
       <span className="mb-shell-toolbar-label">{label}</span>
-      <div className="mb-shell-switch" role="group" aria-label={label}>
-        {options.map((option) => {
-          const active = option === value
-          return (
-            <button
-              key={option}
-              type="button"
-              className={active ? 'mb-shell-choice is-active' : 'mb-shell-choice'}
-              aria-pressed={active}
-              onClick={() => onChange(option)}
-            >
-              {labels[option]}
-            </button>
-          )
-        })}
-      </div>
+      <Segmented
+        label={label}
+        size="xs"
+        value={value}
+        options={options.map((option) => ({ id: option, label: labels[option] }))}
+        onChange={onChange}
+      />
     </div>
   )
 }

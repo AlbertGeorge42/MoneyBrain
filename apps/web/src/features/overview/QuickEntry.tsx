@@ -6,6 +6,7 @@ import { Button } from '@/features/shared/Button'
 import { FieldLabel } from '@/features/shared/FieldLabel'
 import { Segmented } from '@/features/shared/Segmented'
 import { Sheet } from '@/features/shared/Sheet'
+import { Switch } from '@/features/shared/Switch'
 import { Modal } from '@/features/shared/Modal'
 import { SearchInput } from '@/features/shared/SearchInput'
 import type { DeviceMode } from '@/features/shared/types'
@@ -123,8 +124,9 @@ function AccountPicker({
                 .map((account) => (
                   <Button
                     key={account.id}
+                    variant="ghost"
+                    pressed={account.id === selectedId}
                     className="mb-ov-picker-item"
-                    aria-pressed={account.id === selectedId}
                     onClick={() => onSelect(account.id)}
                   >
                     <span className="mb-ov-picker-name">{accountDisplayName(account, accounts)}</span>
@@ -146,6 +148,8 @@ function Keypad({ onKey, allowNegative }: { onKey: (key: string) => void; allowN
       {keys.map((key) => (
         <Button
           key={key}
+          variant="secondary"
+          size="lg"
           className="mb-ov-key"
           aria-label={key === '⌫' ? '退格' : key === '-' ? '负号' : key}
           onClick={() => onKey(key)}
@@ -154,7 +158,7 @@ function Keypad({ onKey, allowNegative }: { onKey: (key: string) => void; allowN
         </Button>
       ))}
       {allowNegative && (
-        <Button className="mb-ov-key" aria-label="负号" onClick={() => onKey('-')}>
+        <Button variant="secondary" size="lg" className="mb-ov-key" aria-label="负号" onClick={() => onKey('-')}>
           −
         </Button>
       )}
@@ -388,7 +392,7 @@ function EntryForm({
       {missingAccount && (
         <div className="mb-ov-missing-account" role="status">
           <p>还没有账户，记账前需要先添加一个账户。</p>
-          <Button className="mb-ov-missing-account-action" onClick={onCreateAccount}>
+          <Button variant="primary" onClick={onCreateAccount}>
             去设置添加账户
           </Button>
         </div>
@@ -446,8 +450,10 @@ function EntryForm({
             {categories.map((category, index) => (
               <Button
                 key={category.id}
-                className={category.id === categoryId ? 'mb-ov-cat is-active' : 'mb-ov-cat'}
-                aria-pressed={category.id === categoryId}
+                variant="secondary"
+                size="lg"
+                pressed={category.id === categoryId}
+                className="mb-ov-cat"
                 onClick={() => setCategoryId(category.id)}
               >
                 <span>{category.name}</span>
@@ -467,15 +473,17 @@ function EntryForm({
                 {chips.map((account) => (
                   <Button
                     key={account.id}
+                    variant="secondary"
+                    size="sm"
+                    pressed={account.id === accountId}
                     className="mb-ov-account"
-                    aria-pressed={account.id === accountId}
                     onClick={() => rememberAccount(account.id, 'from')}
                   >
                     {accountDisplayName(account, ledger.accounts)}
                   </Button>
                 ))}
               </div>
-              <Button className="mb-ov-all" onClick={() => setPicker('from')}>
+              <Button variant="link" size="sm" className="mb-ov-all" onClick={() => setPicker('from')}>
                 全部账户 <ChevronRight size={14} />
               </Button>
             </div>
@@ -487,8 +495,10 @@ function EntryForm({
                 {toChips.map((account) => (
                   <Button
                     key={account.id}
-                    className={account.id === toAccountId ? 'mb-ov-account is-active' : 'mb-ov-account'}
-                    aria-pressed={account.id === toAccountId}
+                    variant="secondary"
+                    size="sm"
+                    pressed={account.id === toAccountId}
+                    className="mb-ov-account"
                     disabled={account.id === accountId}
                     onClick={() => rememberAccount(account.id, 'to')}
                   >
@@ -496,7 +506,7 @@ function EntryForm({
                   </Button>
                 ))}
               </div>
-              <Button className="mb-ov-all" onClick={() => setPicker('to')}>
+              <Button variant="link" size="sm" className="mb-ov-all" onClick={() => setPicker('to')}>
                 全部账户 <ChevronRight size={14} />
               </Button>
             </div>
@@ -510,15 +520,17 @@ function EntryForm({
               {chips.map((account) => (
                 <Button
                   key={account.id}
+                  variant="secondary"
+                  size="sm"
+                  pressed={account.id === accountId}
                   className="mb-ov-account"
-                  aria-pressed={account.id === accountId}
                   onClick={() => rememberAccount(account.id, 'from')}
                 >
                   {account.name}
                 </Button>
               ))}
             </div>
-            <Button className="mb-ov-all" onClick={() => setPicker('from')}>
+            <Button variant="link" size="sm" className="mb-ov-all" onClick={() => setPicker('from')}>
               全部账户 <ChevronRight size={14} />
             </Button>
           </div>
@@ -526,23 +538,18 @@ function EntryForm({
       )}
 
       {!missingAccount && type !== 'transfer' && type !== 'adjustment' && (
-        <label className="mb-ov-excluded">
-          <input
-            type="checkbox"
-            className="mb-ov-excluded-input"
-            checked={excluded}
-            onChange={(event) => setExcluded(event.currentTarget.checked)}
-          />
-          <span className="mb-ov-excluded-copy">
-            <span className="mb-ov-excluded-title">不计收支</span>
-            <span className="mb-ov-excluded-hint">
-              仍影响账户余额，但不进收入/支出统计与预算用量
-            </span>
-          </span>
-        </label>
+        <Switch
+          checked={excluded}
+          onChange={setExcluded}
+          text="不计收支"
+          description="仍影响账户余额，但不进收入/支出统计与预算用量"
+        />
       )}
 
       <Button
+        variant="ghost"
+        size="sm"
+        pressed={moreOpen}
         className="mb-ov-more-toggle"
         aria-expanded={moreOpen}
         onClick={() => setMoreOpen((current) => !current)}

@@ -10,6 +10,7 @@ import { EMPTY_LEDGER } from '@/features/overview/apiLedger'
 import { ColdStartGuide, ErrorPanel, LoadingSkeleton } from '@/features/shared/StateViews'
 import { Card } from '@/features/shared/Card'
 import { Button } from '@/features/shared/Button'
+import { Segmented } from '@/features/shared/Segmented'
 import { SearchInput } from '@/features/shared/SearchInput'
 import { ControlRow } from '@/features/shared/skeleton/ControlRow'
 import { PageShell } from '@/features/shared/skeleton/PageShell'
@@ -118,22 +119,16 @@ function Toolbar({
           autoComplete="off"
         />
 
-        <div className="mb-tx-type-group" role="group" aria-label="类型筛选">
-          {TYPE_OPTIONS.map((option) => (
-            <Button
-              key={option.value}
-              className={option.value === type ? 'mb-tx-type is-active' : 'mb-tx-type'}
-              aria-pressed={option.value === type}
-              onClick={() => onType(option.value)}
-            >
-              {option.label}
-            </Button>
-          ))}
-        </div>
+        <Segmented
+          label="类型筛选"
+          value={type}
+          options={TYPE_OPTIONS.map((option) => ({ id: option.value, label: option.label }))}
+          onChange={onType}
+        />
 
         <div className="mb-tx-actions">
           <Button
-            variant="toggle" pressed={advancedOpen}
+            variant="ghost" pressed={advancedOpen}
             aria-expanded={advancedOpen}
             aria-controls="mb-tx-filter-panel"
             onClick={onAdvancedToggle}
@@ -142,15 +137,14 @@ function Toolbar({
             {advancedOpen ? '收起筛选' : '高级筛选'}
           </Button>
           <Button
-            variant="toggle" pressed={batchMode}
-            aria-pressed={batchMode}
+            variant="ghost" pressed={batchMode}
             onClick={onBatchToggle}
           >
             {batchMode ? '退出批量' : '批量'}
           </Button>
           {showDisplay && (
             <Button
-              variant="toggle" pressed={displayOpen}
+              variant="ghost" pressed={displayOpen}
               aria-expanded={displayOpen}
               aria-controls="mb-tx-display-panel"
               onClick={onDisplayToggle}
@@ -175,15 +169,12 @@ function FilterChips({
   return (
     <div className="mb-tx-chips" aria-label="当前生效条件">
       {chips.map((chip) => (
-        <Button key={chip.key} className="mb-tx-chip" onClick={() => onClear(chip.key)}>
+        <Button key={chip.key} variant="secondary" size="sm" onClick={() => onClear(chip.key)}>
           {chip.label}
           <X size={12} />
         </Button>
       ))}
-      <Button
-        className="mb-tx-chip-clear"
-        onClick={() => onClear('all')}
-      >
+      <Button variant="link" size="sm" onClick={() => onClear('all')}>
         清除条件
       </Button>
     </div>

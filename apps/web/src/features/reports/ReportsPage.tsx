@@ -22,7 +22,6 @@ import { markReportsVisited } from '@/features/shared/onboardingState'
 import type { DataState, DeviceMode } from '@/features/shared/types'
 import { LedgerConfigManager, type LedgerConfigTab } from '@/features/ledger-config/LedgerConfigManager'
 import { useLedgerConfigController } from '@/features/ledger-config/useLedgerConfigController'
-import { Switch } from '@/features/shared/Switch'
 import {
   useApiAssetProjection,
   useApiBalanceReport,
@@ -570,13 +569,15 @@ export function ReportsPage({
           tab === 'flow' ? (
             <>
               <FieldLabel>数据范围</FieldLabel>
-              <Switch
-                variant="toggle"
-                text="含不计收支交易"
-                stateText={includeExcluded ? '已含' : '不含'}
-                checked={includeExcluded}
-                onChange={setIncludeExcluded}
-              />
+              <Button
+                variant="secondary"
+                pressed={includeExcluded}
+                className="mb-shared-btn--spread"
+                onClick={() => setIncludeExcluded(!includeExcluded)}
+              >
+                <span>含不计收支交易</span>
+                <span className="mb-shared-btn-state">{includeExcluded ? '已含' : '不含'}</span>
+              </Button>
               <p className="mb-set-hint">
                 开启后收支明细、指标与分类合计并入标记为「不计收支」的流水；不影响其他报表。
               </p>

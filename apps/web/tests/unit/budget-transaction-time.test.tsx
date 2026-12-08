@@ -126,7 +126,7 @@ describe('预算编辑器：daily 与 transactionTime', () => {
   it('选每日：请求体 period=daily 且不携带 transactionTime', async () => {
     renderPage()
     fireEvent.click(screen.getByRole('button', { name: '新增' }))
-    fireEvent.click(await screen.findByRole('button', { name: '每日' }))
+    fireEvent.click(await screen.findByRole('radio', { name: '每日' }))
     expect(screen.queryByLabelText(/发生日/)).toBeNull()
     expect(screen.getByText('每日预算按日历日展开，无需设置发生日。')).toBeInTheDocument()
 
@@ -153,7 +153,7 @@ describe('预算编辑器：daily 与 transactionTime', () => {
   it('选每周周一：请求体 transactionTime=0（0 不能被当作空值丢掉）', async () => {
     renderPage()
     fireEvent.click(screen.getByRole('button', { name: '新增' }))
-    fireEvent.click(await screen.findByRole('button', { name: '每周' }))
+    fireEvent.click(await screen.findByRole('radio', { name: '每周' }))
     fireEvent.change(screen.getByLabelText('发生日（周几）'), { target: { value: '0' } })
 
     await fillRequired()
@@ -166,7 +166,7 @@ describe('预算编辑器：daily 与 transactionTime', () => {
   it('年度天偏移越界：提交前报错且不发请求', async () => {
     renderPage()
     fireEvent.click(screen.getByRole('button', { name: '新增' }))
-    fireEvent.click(await screen.findByRole('button', { name: '每年' }))
+    fireEvent.click(await screen.findByRole('radio', { name: '每年' }))
     fireEvent.change(screen.getByLabelText('发生日（年度内第几天）'), { target: { value: '366' } })
 
     await fillRequired()

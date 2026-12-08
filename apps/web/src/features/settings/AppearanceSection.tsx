@@ -4,8 +4,8 @@
  * 主题唯一来源仍是 Mantine 的 colorScheme；本组件只负责三档单选与「当前生效」文案。
  */
 import { Monitor, Moon, Sun, type LucideIcon } from 'lucide-react'
-import { Button } from '@/features/shared/Button'
 import { FieldLabel } from '@/features/shared/FieldLabel'
+import { Segmented } from '@/features/shared/Segmented'
 import type { ThemeMode } from '@/features/shared/types'
 
 const THEME_OPTIONS: readonly { value: ThemeMode; label: string; icon: LucideIcon }[] = [
@@ -37,32 +37,25 @@ export function AppearanceSection({
         <FieldLabel id="mb-set-theme-label">
           外观主题
         </FieldLabel>
-        <div
-          className="mb-set-sort mb-set-theme-grid"
-          role="radiogroup"
-          aria-labelledby="mb-set-theme-label"
-        >
-          {THEME_OPTIONS.map((option) => {
-            const active = themeMode === option.value
+        <Segmented
+          label="外观主题"
+          className="mb-set-theme-grid"
+          fill
+          value={themeMode}
+          options={THEME_OPTIONS.map((option) => {
             const Icon = option.icon
-            return (
-              <Button
-                key={option.value}
-                role="radio"
-                aria-checked={active}
-                className={
-                  active
-                    ? 'mb-set-kind mb-set-theme-option is-active'
-                    : 'mb-set-kind mb-set-theme-option'
-                }
-                onClick={() => onThemeChange(option.value)}
-              >
-                <Icon size={16} aria-hidden="true" />
-                <span>{option.label}</span>
-              </Button>
-            )
+            return {
+              id: option.value,
+              label: (
+                <>
+                  <Icon size={16} aria-hidden="true" />
+                  <span>{option.label}</span>
+                </>
+              ),
+            }
           })}
-        </div>
+          onChange={onThemeChange}
+        />
       </div>
       <p className="mb-set-theme-status" role="status">
         当前生效：{effectiveLabel}

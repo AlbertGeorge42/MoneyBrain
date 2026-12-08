@@ -92,14 +92,6 @@
 
 .mb-bg-danger-link {
   align-self: flex-start;
-  min-height: var(--mb-control-h);
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--mantine-color-error);
-  font-family: inherit;
-  font-size: var(--mb-fs-1);
-  cursor: pointer;
 }
 
 .mb-bg-form {
@@ -213,89 +205,9 @@
   line-height: 1.4;
 }
 
-.mb-bg-switch {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  gap: var(--mb-s-2);
-  min-height: var(--mb-touch);
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--mb-color-text-secondary);
-  font-family: var(--mb-font-ui);
-  font-size: var(--mb-fs-0);
-  cursor: pointer;
-}
-
-.mb-bg-switch:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.mb-bg-switch-track {
-  position: relative;
-  display: inline-block;
-  flex: none;
-  width: 34px;
-  height: 20px;
-  border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border-strong);
-  border-radius: var(--mb-radius-pill);
-  background: var(--mb-color-surface-sunken);
-  transition: background-color var(--mb-dur-1) var(--mb-ease), border-color var(--mb-dur-1) var(--mb-ease);
-}
-
-.mb-bg-switch-thumb {
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: var(--mb-color-text-tertiary);
-  transition: transform var(--mb-dur-1) var(--mb-ease), background-color var(--mb-dur-1) var(--mb-ease);
-}
-
-.mb-bg-switch.is-on {
-  color: var(--mb-color-accent);
-}
-
-.mb-bg-switch.is-on .mb-bg-switch-track {
-  border-color: var(--mb-color-accent);
-  background: var(--mb-color-accent-soft);
-}
-
-.mb-bg-switch.is-on .mb-bg-switch-thumb {
-  transform: translateX(14px);
-  background: var(--mb-color-accent);
-}
-
-.mb-bg-switch-state {
-  white-space: nowrap;
-}
-
 /* 预算页纯文字入口：查看未来报表（P5）。间距由内容段统一 16，不再用负 margin 顶贴。 */
 .mb-bg-future-entry {
   display: flex;
   justify-content: flex-end;
 }
 
-.mb-bg-future-link {
-  padding: 4px 0;
-  border: 0;
-  background: transparent;
-  color: var(--mb-color-text-secondary);
-  font-family: var(--mb-font-ui);
-  font-size: var(--mb-fs-1);
-  cursor: pointer;
-}
-
-.mb-bg-future-link:hover {
-  color: var(--mb-color-accent);
-  text-decoration: underline;
-}
-
-.mb-bg-future-link:focus-visible {
-  outline: 2px solid var(--mb-color-accent);
-  outline-offset: 2px;
-}

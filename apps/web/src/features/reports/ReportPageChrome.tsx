@@ -6,6 +6,7 @@
 import { FolderInput, ScanLine, Settings } from 'lucide-react'
 import { EmptyState } from '@/features/shared/EmptyState'
 import { Button } from '@/features/shared/Button'
+import { IconButton } from '@/features/shared/IconButton'
 import { Tabs } from '@/features/shared/Tabs'
 import type { DeviceMode } from '@/features/shared/types'
 import type { ReportTab } from './reportsTime'
@@ -27,7 +28,6 @@ export function PageHead({
       <div className="mb-rp-mobile-head">
         <div className="mb-rp-mobile-head-row">
           <Tabs
-            bordered
             scrollable
             label="报表视图"
             value={tab}
@@ -35,13 +35,9 @@ export function PageHead({
             onChange={onTab}
           />
           {/* 报表页自己带设置入口：应用级设置在底部导航里，不在页头重复。 */}
-          <Button
-            className="mb-rp-settings-btn mb-rp-settings-btn--icon"
-            aria-label="报表设置"
-            onClick={onOpenSettings}
-          >
+          <IconButton size="md" aria-label="报表设置" onClick={onOpenSettings}>
             <Settings size={16} />
-          </Button>
+          </IconButton>
         </div>
       </div>
     )
@@ -52,13 +48,12 @@ export function PageHead({
       <h1 className="mb-rp-page-title">报表</h1>
       <div className="mb-rp-head-actions">
         <Tabs
-          bordered
           label="报表视图"
           value={tab}
           items={REPORT_TABS}
           onChange={onTab}
         />
-        <Button className="mb-rp-settings-btn" onClick={onOpenSettings}>
+        <Button variant="secondary" size="sm" onClick={onOpenSettings}>
           <Settings size={15} />
           设置
         </Button>

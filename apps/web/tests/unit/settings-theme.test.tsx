@@ -83,8 +83,8 @@ describe('外观主题', () => {
     expect(screen.getByTestId('theme-probe').textContent).toBe('system:light')
 
     fireEvent.click(dark)
-    expect(dark).toHaveAttribute('aria-checked', 'true')
-    expect(within(group).getByRole('radio', { name: '浅色' })).toHaveAttribute('aria-checked', 'false')
+    expect(dark).toBeChecked()
+    expect(within(group).getByRole('radio', { name: '浅色' })).not.toBeChecked()
     expect(document.documentElement).toHaveAttribute('data-mantine-color-scheme', 'dark')
     expect(window.localStorage.getItem('moneybrain-theme-mode')).toBe('dark')
     expect(screen.getByTestId('theme-probe').textContent).toBe('dark:dark')
@@ -94,7 +94,7 @@ describe('外观主题', () => {
     expect(dark).toHaveFocus()
 
     fireEvent.click(system)
-    expect(system).toHaveAttribute('aria-checked', 'true')
+    expect(system).toBeChecked()
     expect(document.documentElement).toHaveAttribute('data-mantine-color-scheme', 'light')
     expect(window.localStorage.getItem('moneybrain-theme-mode')).toBe('auto')
     expect(screen.getByTestId('theme-probe').textContent).toBe('system:light')

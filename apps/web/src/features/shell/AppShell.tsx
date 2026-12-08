@@ -79,7 +79,9 @@ function DesktopShell({
             return (
               <Button
                 key={item.id}
-                className={active ? 'mb-shell-side-nav-item is-active' : 'mb-shell-side-nav-item'}
+                variant="ghost"
+                pressed={active}
+                className="mb-shell-side-nav-item"
                 aria-current={active ? 'page' : undefined}
                 onClick={() => onNavigate(item.id)}
               >
@@ -163,7 +165,9 @@ function MobileShell({
           return (
             <Button
               key={item.id}
-              className={active ? 'mb-shell-mobile-nav-item is-active' : 'mb-shell-mobile-nav-item'}
+              variant="ghost"
+              pressed={active}
+              className="mb-shell-mobile-nav-item"
               aria-current={active ? 'page' : undefined}
               onClick={() => onNavigate(item.id)}
             >
@@ -175,6 +179,8 @@ function MobileShell({
       </nav>
       {!hideFab && (
         <Button
+          variant="primary"
+          size="lg"
           className="mb-shell-fab"
           aria-label="记一笔"
           onClick={onOpenEntry}

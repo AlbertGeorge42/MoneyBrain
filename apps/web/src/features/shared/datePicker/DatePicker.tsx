@@ -496,7 +496,7 @@ export function DatePicker({
   const actions = (
     <>
       {optional && (
-        <Button variant="clear" onClick={clear}>
+        <Button variant="ghost" size="sm" className="mb-dp-clear" onClick={clear}>
           清空（不限）
         </Button>
       )}

@@ -63,7 +63,9 @@ export function SettingsDesktopNav({
           {group.items.map((item) => (
             <Button
               key={item.id}
-              className={active === item.id ? 'mb-set-nav-item is-active' : 'mb-set-nav-item'}
+              variant="ghost"
+              pressed={active === item.id}
+              className="mb-set-nav-item"
               aria-current={active === item.id ? 'page' : undefined}
               onClick={() => onSelect(item.id)}
             >
@@ -94,7 +96,7 @@ export function SettingsMobileList({ onOpen, summaries }: SettingsMobileListProp
             {group.items.map((item) => {
               const Icon = sectionIcon(item.id)
               return (
-                <Button key={item.id} className="mb-set-entry" onClick={() => onOpen(item.id)}>
+                <Button key={item.id} variant="ghost" className="mb-set-entry" onClick={() => onOpen(item.id)}>
                   <span className="mb-set-icon">
                     <Icon size={17} />
                   </span>

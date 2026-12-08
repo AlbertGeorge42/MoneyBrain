@@ -4,8 +4,8 @@
  * 列显隐与排序写回与流水页共用的 displaySettings；金额与分类列固定显示。
  */
 import { GripVertical } from 'lucide-react'
-import { Button } from '@/features/shared/Button'
 import { FieldLabel } from '@/features/shared/FieldLabel'
+import { Segmented } from '@/features/shared/Segmented'
 import {
   SORT_OPTIONS,
   type DisplaySettings,
@@ -52,19 +52,14 @@ export function DisplaySection({ display, onChange }: DisplaySectionProps) {
       </div>
       <div className="mb-set-subblock">
         <FieldLabel>排序方式</FieldLabel>
-        <div className="mb-set-sort" role="radiogroup" aria-label="排序方式">
-          {SORT_OPTIONS.map((option) => (
-            <Button
-              key={option.value}
-              role="radio"
-              aria-checked={display.sort === option.value}
-              className={display.sort === option.value ? 'mb-set-kind is-active' : 'mb-set-kind'}
-              onClick={() => onChange({ sort: option.value })}
-            >
-              {option.label}
-            </Button>
-          ))}
-        </div>
+        <Segmented
+          label="排序方式"
+          className="mb-set-sort"
+          fill
+          value={display.sort}
+          options={SORT_OPTIONS.map((option) => ({ id: option.value, label: option.label }))}
+          onChange={(sort) => onChange({ sort })}
+        />
       </div>
     </>
   )

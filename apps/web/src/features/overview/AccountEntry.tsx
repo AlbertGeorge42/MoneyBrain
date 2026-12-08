@@ -16,6 +16,7 @@ export function AccountEntry({
   const visibleAccounts = ledger.accounts.slice(0, 3)
   return (
     <Button
+      variant="secondary"
       className="mb-ov-entry"
       aria-label="账户与余额"
       onClick={onOpen}

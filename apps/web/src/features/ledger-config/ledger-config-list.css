@@ -65,37 +65,15 @@
   font-weight: 400;
 }
 
+/* 折叠与占位同宽；视觉、状态由 shared IconButton 负责。 */
 .mb-set-fold {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  /* padding 必须清零：shared Button 基类带左右内距，固定宽度下会把 SVG 挤成一条线（显示为点）。 */
-  padding: 0;
-  width: var(--mb-btn-h-xs);
-  height: var(--mb-btn-h-xs);
-  min-height: 0;
   margin-left: calc(var(--mb-s-2) * -1);
-  border: 0;
-  border-radius: var(--mb-radius-sm);
-  background: transparent;
-  color: var(--mb-color-text-tertiary);
-  cursor: pointer;
-}
-
-.mb-set-fold:hover {
-  color: var(--mb-color-text-primary);
-}
-
-.mb-set-fold:focus-visible {
-  outline: calc(var(--mb-border-width) * 2) var(--mb-border-style) var(--mb-color-accent);
-  outline-offset: calc(var(--mb-border-width));
 }
 
 /* 占位与折叠按钮同宽，保证有 / 无子类别的行图标严格对齐。 */
 .mb-set-child-space {
   flex: none;
-  width: var(--mb-btn-h-xs);
+  width: var(--mb-btn-h-sm);
   margin-left: calc(var(--mb-s-2) * -1);
 }
 
@@ -202,33 +180,6 @@
   margin-left: auto;
 }
 
-.mb-set-more {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  width: var(--mb-btn-h-sm);
-  height: var(--mb-btn-h-sm);
-  /* shared Button 基类自带左右内距与 min-height，会把 32px 方块里的 SVG 挤成竖线。 */
-  padding: 0;
-  min-height: 0;
-  border: 0;
-  border-radius: var(--mb-radius-sm);
-  background: transparent;
-  color: var(--mb-color-text-tertiary);
-  cursor: pointer;
-}
-
-.mb-set-more:hover {
-  background: var(--mb-color-surface-hover);
-  color: var(--mb-color-text-primary);
-}
-
-.mb-set-more:focus-visible {
-  outline: calc(var(--mb-border-width) * 2) var(--mb-border-style) var(--mb-color-accent);
-  outline-offset: calc(var(--mb-border-width));
-}
-
 .mb-set-menu {
   position: absolute;
   top: calc(100% - var(--mb-s-1));
@@ -245,44 +196,16 @@
   box-shadow: var(--mb-sh-2);
 }
 
+/* 菜单项：共享 Button 负责视觉与状态，这里只保留左对齐的多行布局。 */
 .mb-set-menu-item {
-  display: flex;
+  width: 100%;
+}
+
+.mb-set-menu-item .mb-shared-btn-label {
   flex-direction: column;
   align-items: flex-start;
-  justify-content: center;
   gap: 2px;
-  min-height: var(--mb-btn-h-md);
-  padding: var(--mb-s-1) var(--mb-s-3);
-  border: 0;
-  border-radius: var(--mb-radius-sm);
-  background: transparent;
-  color: var(--mb-color-text-primary);
-  font-family: inherit;
-  font-size: var(--mb-fs-1);
   text-align: left;
-  cursor: pointer;
-}
-
-.mb-set-menu-item:hover:not(:disabled) {
-  background: var(--mb-color-surface-hover);
-}
-
-.mb-set-menu-item--danger {
-  color: var(--mb-color-expense);
-}
-
-.mb-set-menu-item--danger:hover:not(:disabled) {
-  background: var(--mb-color-expense-bg);
-}
-
-.mb-set-menu-item:disabled {
-  color: var(--mb-color-text-tertiary);
-  cursor: not-allowed;
-}
-
-.mb-set-menu-item:focus-visible {
-  outline: calc(var(--mb-border-width) * 2) var(--mb-border-style) var(--mb-color-accent);
-  outline-offset: calc(var(--mb-border-width) * -1);
 }
 
 /* ===== 空列表 =====
@@ -329,8 +252,6 @@
 }
 
 .mb-settings-host[data-device='mobile'] .mb-set-fold {
-  width: var(--mb-btn-h-lg);
-  height: var(--mb-btn-h-lg);
   margin-left: calc(var(--mb-s-3) * -1);
 }
 
@@ -340,17 +261,7 @@
   margin-left: calc(var(--mb-s-3) * -1);
 }
 
-.mb-settings-host[data-device='mobile'] .mb-set-more {
-  width: var(--mb-btn-h-lg);
-  height: var(--mb-btn-h-lg);
-}
-
 .mb-settings-host[data-device='mobile'] .mb-set-menu-item {
-  min-height: var(--mb-btn-h-lg);
-}
-
-/* 图标格子是独立触控目标，保留 44 命中区。 */
-.mb-settings-host[data-device='mobile'] .mb-set-kind {
   min-height: var(--mb-btn-h-lg);
 }
 

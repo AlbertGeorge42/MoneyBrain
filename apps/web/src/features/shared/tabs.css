@@ -1,0 +1,49 @@
+/* 页签：Mantine Tabs default 标准样式（文字选中态 + 底部指示线）。
+   只统一项目 token 与移动端命中区；不设置胶囊轨道、选中背景或滑动动画。 */
+
+.mb-shared-tabs {
+  display: block;
+}
+
+.mb-shared-tabs-list {
+  --tab-border-color: var(--mb-color-border);
+  --tab-hover-color: var(--mb-color-surface-hover);
+}
+
+.mb-shared-tabs-tab {
+  min-height: var(--mb-btn-h-sm);
+  padding: 0 var(--mb-s-3);
+  color: var(--mb-color-text-secondary);
+  font-family: var(--mb-font-ui);
+  font-size: var(--mb-fs-1);
+}
+
+.mb-shared-tabs-tab:not([data-active]):hover {
+  color: var(--mb-color-text-primary);
+}
+
+.mb-shared-tabs-tab[data-active] {
+  color: var(--mb-color-accent);
+  font-weight: 600;
+}
+
+@media (max-width: 767px) {
+  .mb-shared-tabs-tab {
+    min-height: var(--mb-touch);
+  }
+
+  .mb-shared-tabs-list--scrollable {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .mb-shared-tabs-list--scrollable::-webkit-scrollbar {
+    display: none;
+  }
+
+  .mb-shared-tabs-list--scrollable .mb-shared-tabs-tab {
+    flex: none;
+  }
+}

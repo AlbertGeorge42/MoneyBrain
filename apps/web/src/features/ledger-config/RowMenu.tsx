@@ -4,6 +4,7 @@
  */
 import { MoreHorizontal } from 'lucide-react'
 import { Button } from '@/features/shared/Button'
+import { IconButton } from '@/features/shared/IconButton'
 
 export interface MenuItem {
   label: string
@@ -33,7 +34,7 @@ export function RowMenu({
   const open = openId === id
   return (
     <div className="mb-set-more-wrap">
-      <Button
+      <IconButton
         className="mb-set-more"
         aria-label="更多操作"
         aria-expanded={open}
@@ -41,7 +42,7 @@ export function RowMenu({
         onClick={() => onOpen(open ? null : id)}
       >
         <MoreHorizontal size={18} />
-      </Button>
+      </IconButton>
       {open && (
         <div className="mb-set-menu" role="menu">
           {items.map((item) => {
@@ -50,9 +51,9 @@ export function RowMenu({
               <Button
                 key={item.key}
                 role="menuitem"
-                className={
-                  armed || item.danger ? 'mb-set-menu-item mb-set-menu-item--danger' : 'mb-set-menu-item'
-                }
+                variant={armed || item.danger ? 'danger' : 'ghost'}
+                size="sm"
+                className="mb-set-menu-item"
                 disabled={item.disabled}
                 onClick={() => {
                   if (item.disabled) return

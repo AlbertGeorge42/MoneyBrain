@@ -256,6 +256,8 @@ export function DonutChart({
             {isDrilled && drilled && (
               <>
                 <Button
+                  variant="ghost"
+                  size="sm"
                   className="mb-rp-donut-back"
                   onClick={() => setDrillId(null)}
                   aria-label={`返回${title}一级`}

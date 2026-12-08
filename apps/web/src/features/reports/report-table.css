@@ -232,7 +232,7 @@
   min-width: 0;
 }
 
-/* 折叠按钮的 44 × 44 热区要越过单元格边界，裁切改由内层文本自己处理 */
+/* 折叠按钮热区要越过单元格边界，裁切改由内层文本自己处理。 */
 .mb-rp-table td:has(> .mb-rp-row-first) {
   overflow: visible;
 }
@@ -244,42 +244,23 @@
   white-space: nowrap;
 }
 
-/* .mb-shared-btn.mb-rp-fold 双类名提高特异性，压过共享 Button 基类的
-   padding / min-height，避免其注入顺序变化后把 28px 折叠按钮撑成 38px。 */
-.mb-shared-btn.mb-rp-fold {
+/* 折叠按钮视觉由 IconButton 提供；这里只扩展表格行内的命中区。 */
+.mb-rp-fold {
   position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  width: var(--mb-btn-h-xs);
-  height: var(--mb-btn-h-xs);
-  padding: 0;
-  min-height: 0;
-  border: 0;
-  border-radius: var(--mb-radius-sm);
-  background: transparent;
-  color: var(--mb-color-text-tertiary);
-  cursor: pointer;
-}
-
-.mb-rp-fold:hover {
-  background: var(--mb-color-surface-hover);
-  color: var(--mb-color-text-primary);
 }
 
 /* 无折叠按钮的一级行用等宽占位，保证同表内所有一级文本左缘一致。 */
 .mb-rp-fold-space {
   flex: none;
-  width: var(--mb-btn-h-xs);
-  height: var(--mb-btn-h-xs);
+  width: var(--mb-btn-h-sm);
+  height: var(--mb-btn-h-sm);
 }
 
 .mb-rp-fold::after {
   content: '';
   position: absolute;
-  /* 28 × 28 的可视按钮向右 / 上 / 下外扩成 44 × 44 热区；左侧贴住滚动容器不再外扩 */
-  inset: -8px -16px -8px 0;
+  /* 32 × 32 的可视按钮向右 / 上 / 下外扩成 44 × 44 热区；左侧贴住滚动容器不再外扩 */
+  inset: -6px -16px -6px 0;
 }
 
 .mb-rp-table-note {
