@@ -43,7 +43,7 @@
 
 /* 错误面板的左侧危险语义边。 */
 .mb-shared-errorpanel {
-  border-left: calc(var(--mb-border-width) * 3) var(--mb-border-style) var(--mb-color-danger-solid);
+  border-left: calc(var(--mb-border-width) * 3) var(--mb-border-style) var(--mantine-color-danger-8);
 }
 
 /* 暗色卡片保留 1px hero-line 高光边：仅靠底色差不足以在深色卡组之间划出边界。
@@ -55,5 +55,5 @@
 }
 
 [data-mantine-color-scheme='dark'] .mb-shared-errorpanel {
-  border-left-color: var(--mb-color-danger-solid);
+  border-left-color: var(--mantine-color-danger-8);
 }

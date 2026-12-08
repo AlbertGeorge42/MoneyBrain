@@ -844,34 +844,37 @@ describe('查询参数只使用派生日期范围', () => {
     expect(apiReports).toContain('getInvestmentAnalysis(from, to)')
   })
 
-  it('图表样式只有一份：Nivo theme 映射 float token 与语义色，不再散落 feature CSS', () => {
+  it('图表样式只有一份：Nivo theme 复用基础面/字 token 与语义色', () => {
     const theme = readFileSync(resolve(WEB_ROOT, 'src/styles/theme/nivoTheme.ts'), 'utf8')
-    expect(theme).toMatch(/background:\s*'var\(--mb-color-float-bg\)'/)
-    expect(theme).toMatch(/color:\s*'var\(--mb-color-float-ink\)'/)
+    expect(theme).toMatch(/background:\s*'var\(--mb-color-surface-raised\)'/)
+    expect(theme).toMatch(/color:\s*'var\(--mb-color-text-primary\)'/)
     expect(theme).toMatch(/case 'liabilities':\s*return 'var\(--mb-color-expense\)'/)
     const tokens = readFileSync(resolve(WEB_ROOT, 'src/styles/theme/theme-tokens.ts'), 'utf8')
-    expect(tokens.match(/'--mb-color-float-bg': 'var\(--mb-color-surface-raised\)'/g)).toHaveLength(2)
-    expect(tokens.match(/'--mb-color-float-ink': 'var\(--mb-color-text-primary\)'/g)).toHaveLength(2)
+    expect(tokens).not.toContain('--mb-color-float-')
     // 旧 feature 私有折线样式已删除，样式不再两处漂移。
     const reportCss = readFileSync(resolve(WEB_ROOT, 'src/features/reports/report-charts.css'), 'utf8')
     expect(reportCss).not.toContain('.mb-rp-chart-area--liabilities')
     expect(reportCss).not.toContain('.mb-rp-chart-tooltip-row')
   })
 
-  it('通用浮层 token 由 tooltip / shared tooltip / toast 共用，旧 chart-tooltip 名零残留', () => {
+  it('浮层复用基础面/字 token，旧 chart-tooltip 与 float 别名零残留', () => {
     // 图表 tooltip 样式已统一到 nivoTheme；此处只守 toast 与旧名零残留。
     const toast = readFileSync(resolve(WEB_ROOT, 'src/features/shared/toast.css'), 'utf8')
-    expect(toast).toMatch(/var\(--mb-color-float-(bg|ink)\)/)
+    expect(toast).toMatch(/var\(--mb-color-surface-raised\)/)
+    expect(toast).toMatch(/var\(--mb-color-text-primary\)/)
     for (const rel of [
       'src/styles/theme/nivoTheme.ts',
       'src/features/reports/report-charts.css',
       'src/features/overview/overview.css',
       'src/features/shared/toast.css',
     ]) {
-      expect(readFileSync(resolve(WEB_ROOT, rel), 'utf8')).not.toContain('--mb-color-chart-tooltip-')
+      const source = readFileSync(resolve(WEB_ROOT, rel), 'utf8')
+      expect(source).not.toContain('--mb-color-chart-tooltip-')
+      expect(source).not.toContain('--mb-color-float-')
     }
     const tokens = readFileSync(resolve(WEB_ROOT, 'src/styles/theme/theme-tokens.ts'), 'utf8')
     expect(tokens).not.toContain('--mb-color-chart-tooltip-')
+    expect(tokens).not.toContain('--mb-color-float-')
   })
 
   it('图表专用序列请求只用派生窗口，不进入主报告缓存键', () => {

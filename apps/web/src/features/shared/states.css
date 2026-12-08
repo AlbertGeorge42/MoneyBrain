@@ -16,8 +16,8 @@
 }
 
 .mb-shared-errorpanel-mark {
-  background: var(--mb-color-danger-solid);
-  color: var(--mb-color-on-danger);
+  background: var(--mantine-color-danger-8);
+  color: var(--mantine-color-white);
   box-shadow: 0 0 0 var(--mb-s-1) var(--mb-color-danger-bg);
   font-family: var(--mb-font-display);
   font-size: var(--mb-fs-4);
@@ -91,7 +91,7 @@
 
 /* 已完成：序号换成对勾，标题退成次级——历史不再抢注意力。 */
 .mb-shared-steps li.is-done .mb-shared-step {
-  background: var(--mb-color-accent-fill);
+  background: var(--mantine-primary-color-filled);
   color: var(--mb-color-on-accent-fill);
 }
 

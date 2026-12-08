@@ -66,13 +66,13 @@
 }
 
 .mb-shared-seg-btn--solid.is-active {
-  background: var(--mb-color-accent-fill);
+  background: var(--mantine-primary-color-filled);
   color: var(--mb-color-on-accent-fill);
   box-shadow: none;
 }
 
 .mb-shared-seg-btn:focus-visible {
-  outline: calc(var(--mb-border-width) * 2) var(--mb-border-style) var(--mb-color-focus);
+  outline: calc(var(--mb-border-width) * 2) var(--mb-border-style) var(--mb-color-accent);
   outline-offset: var(--mb-border-width);
 }
 

@@ -215,7 +215,7 @@
 .mb-tx-switch input {
   width: calc(var(--mb-fs-2) + var(--mb-s-1));
   height: calc(var(--mb-fs-2) + var(--mb-s-1));
-  accent-color: var(--mb-color-accent-fill);
+  accent-color: var(--mantine-primary-color-filled);
 }
 
 .mb-tx-sort-group {
@@ -351,8 +351,8 @@
 }
 
 .mb-tx-checkbox.is-checked {
-  border-color: var(--mb-color-accent-fill);
-  background: var(--mb-color-accent-fill);
+  border-color: var(--mantine-primary-color-filled);
+  background: var(--mantine-primary-color-filled);
 }
 
 /* ===== 无结果 ===== */

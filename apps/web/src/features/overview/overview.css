@@ -10,7 +10,7 @@
   border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-hero-line);
   border-radius: var(--mb-radius-lg);
   background: var(--mb-color-hero-bg);
-  color: var(--mb-color-hero-ink);
+  color: var(--mb-color-text-primary);
   box-shadow: var(--mb-sh-1);
 }
 
@@ -23,7 +23,7 @@
 
 .mb-ov-hero-label {
   font-size: var(--mb-fs-1);
-  color: var(--mb-color-hero-muted);
+  color: var(--mb-color-text-secondary);
 }
 
 .mb-ov-change {
@@ -55,7 +55,7 @@
 
 .mb-ov-hero-meta {
   font-size: var(--mb-fs-1);
-  color: var(--mb-color-hero-muted);
+  color: var(--mb-color-text-secondary);
 }
 
 .mb-ov-hero-grid {
@@ -81,7 +81,7 @@
 
 .mb-ov-cell-label {
   font-size: var(--mb-fs-0);
-  color: var(--mb-color-hero-muted);
+  color: var(--mb-color-text-secondary);
 }
 
 .mb-ov-cell-value {
@@ -109,7 +109,7 @@
   align-items: center;
   gap: var(--mb-s-1);
   font-size: var(--mb-fs-0);
-  color: var(--mb-color-hero-muted);
+  color: var(--mb-color-text-secondary);
 }
 
 .mb-ov-hero.is-mobile {
@@ -129,7 +129,7 @@
   padding-top: var(--mb-s-3);
   border-top: var(--mb-border-width) var(--mb-border-style) var(--mb-color-hero-line);
   font-size: var(--mb-fs-0);
-  color: var(--mb-color-hero-muted);
+  color: var(--mb-color-text-secondary);
 }
 
 .mb-ov-inline strong {
@@ -214,7 +214,7 @@
 }
 
 .mb-ov-entry:focus-visible {
-  outline: calc(var(--mb-border-width) * 2) var(--mb-border-style) var(--mb-color-focus);
+  outline: calc(var(--mb-border-width) * 2) var(--mb-border-style) var(--mb-color-accent);
   outline-offset: calc(var(--mb-border-width) * 2);
 }
 
@@ -377,12 +377,12 @@
 
 .mb-ov-trend-card .mb-ov-trend-delta--positive {
   background: var(--mb-color-income-bg);
-  color: var(--mb-color-chart-annot-pos);
+  color: var(--mb-color-income);
 }
 
 .mb-ov-trend-card .mb-ov-trend-delta--negative {
   background: var(--mb-color-expense-bg);
-  color: var(--mb-color-chart-annot-neg);
+  color: var(--mb-color-expense);
 }
 
 /* ===== 支出图表（趋势 + 分类构成） ===== */

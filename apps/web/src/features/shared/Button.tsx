@@ -8,8 +8,10 @@
  * - pressed：toggle 激活态（输出 aria-pressed 驱动激活样式）
  * - armed：danger 待确认态
  * - boxed：link 的带边框命中区变体（原 settings 的 textbtn--boxed）
- * Mantine Button（Modal 内）用 mb-shared-btn--* 类名对齐视觉，不重复实现设计。
+ * danger / danger-solid 直接是 Mantine Button 的 outline / filled，档位由 resolver 统一选，
+ * 不再由业务 CSS 覆盖状态色；其余变体是原生 button。
  */
+import { Button as MantineButton } from '@mantine/core'
 import { forwardRef, type ButtonHTMLAttributes } from 'react'
 import './button.css'
 
@@ -52,7 +54,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
-  { variant, size, pressed, armed, boxed, inline, className, type = 'button', ...rest },
+  { variant, size, pressed, armed, boxed, inline, className, children, type = 'button', ...rest },
   ref,
 ) {
   const classes = [
@@ -69,6 +71,35 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     .filter(Boolean)
     .join(' ')
   const ariaPressed = variant === 'toggle' ? pressed ?? false : rest['aria-pressed']
+
+  if (variant === 'danger' || variant === 'danger-solid') {
+    const solid = variant === 'danger-solid'
+    return (
+      <MantineButton
+        {...rest}
+        ref={ref}
+        type={type}
+        color="danger"
+        variant={solid ? 'filled' : 'outline'}
+        autoContrast={false}
+        radius="sm"
+        // 几何与字体对齐共享原生按钮：Mantine 默认档（42/36px、14/12px、600）与项目
+        // （38/32px、13px、500/600）不同。vars 在 varsResolver 之后合并，优先级最高。
+        vars={() => ({
+          root: {
+            '--button-height': size === 'sm' ? 'var(--mb-btn-h-sm)' : 'var(--mb-control-h)',
+            '--button-padding-x': size === 'sm' ? 'var(--mb-s-2)' : 'var(--mb-s-3)',
+            '--button-fz': 'var(--mb-fs-1)',
+          },
+        })}
+        fw={solid ? 600 : 500}
+        className={[VARIANT_CLASS[variant], className].filter(Boolean).join(' ') || undefined}
+      >
+        {children}
+      </MantineButton>
+    )
+  }
+
   return (
     <button
       {...rest}
@@ -76,6 +107,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       type={type}
       aria-pressed={ariaPressed}
       className={classes || undefined}
-    />
+    >
+      {children}
+    </button>
   )
 })

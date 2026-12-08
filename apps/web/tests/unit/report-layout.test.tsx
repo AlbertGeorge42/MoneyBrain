@@ -351,7 +351,7 @@ describe('账户分类与构成环口径', () => {
     }
     const shell = source('features/shared/ChartTooltip.tsx')
     expect(shell).toContain('nivoChartTheme.tooltip')
-    expect(source('styles/theme/nivoTheme.ts')).toContain('--mb-color-float-bg')
+    expect(source('styles/theme/nivoTheme.ts')).toContain('--mb-color-surface-raised')
   })
 
   it('四条环下钻链路统一：都构造 DrillTarget 走同一份抽屉，而非环点击直接跳流水', () => {

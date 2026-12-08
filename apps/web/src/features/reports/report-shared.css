@@ -6,7 +6,7 @@
 .mb-rp-fold:focus-visible,
 .mb-rp-donut-back:focus-visible,
 .mb-rp-table tr.is-interactive:focus-visible {
-  outline: calc(var(--mb-border-width) * 2) var(--mb-border-style) var(--mb-color-focus);
+  outline: calc(var(--mb-border-width) * 2) var(--mb-border-style) var(--mb-color-accent);
   outline-offset: var(--mb-border-width);
 }
 .mb-rp-page[data-device='mobile'] .mb-rp-sheet-head {

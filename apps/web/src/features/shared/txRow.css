@@ -57,7 +57,7 @@
 }
 
 .mb-tx-row:focus-visible {
-  outline: calc(var(--mb-border-width) * 2) var(--mb-border-style) var(--mb-color-focus);
+  outline: calc(var(--mb-border-width) * 2) var(--mb-border-style) var(--mb-color-accent);
   outline-offset: calc(var(--mb-border-width) * -2);
 }
 
@@ -162,7 +162,7 @@
 }
 
 .mb-tx-refund-tag--link:focus-visible {
-  outline: calc(var(--mb-border-width) * 2) var(--mb-border-style) var(--mb-color-focus);
+  outline: calc(var(--mb-border-width) * 2) var(--mb-border-style) var(--mb-color-accent);
   outline-offset: calc(var(--mb-border-width) * -1);
 }
 

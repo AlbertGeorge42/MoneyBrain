@@ -61,6 +61,6 @@
 }
 
 .mb-shared-search-clear:focus-visible {
-  outline: calc(var(--mb-border-width) * 2) var(--mb-border-style) var(--mb-color-focus);
+  outline: calc(var(--mb-border-width) * 2) var(--mb-border-style) var(--mb-color-accent);
   outline-offset: 0;
 }

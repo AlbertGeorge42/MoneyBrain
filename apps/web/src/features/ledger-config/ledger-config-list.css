@@ -88,7 +88,7 @@
 }
 
 .mb-set-fold:focus-visible {
-  outline: calc(var(--mb-border-width) * 2) var(--mb-border-style) var(--mb-color-focus);
+  outline: calc(var(--mb-border-width) * 2) var(--mb-border-style) var(--mb-color-accent);
   outline-offset: calc(var(--mb-border-width));
 }
 
@@ -147,12 +147,12 @@
 
 /* 现金流固定分组图标：活动用固定活动色，资产标记用稳定类别色。
    与 Sankey / 图例 / 报表环图同一批 token，颜色语义跨页一致。 */
-.mb-set-icon.mb-tone-activity-operating { background: var(--mb-color-activity-operating-bg); color: var(--mb-color-activity-operating); }
-.mb-set-icon.mb-tone-activity-investing { background: var(--mb-color-activity-investing-bg); color: var(--mb-color-activity-investing); }
-.mb-set-icon.mb-tone-activity-financing { background: var(--mb-color-activity-financing-bg); color: var(--mb-color-activity-financing); }
-.mb-set-icon.mb-tone-asset-cash { background: var(--mb-color-asset-cash-bg); color: var(--mb-color-asset-cash); }
-.mb-set-icon.mb-tone-asset-investment { background: var(--mb-color-asset-investment-bg); color: var(--mb-color-asset-investment); }
-.mb-set-icon.mb-tone-asset-other { background: var(--mb-color-asset-other-bg); color: var(--mb-color-asset-other); }
+.mb-set-icon.mb-tone-activity-operating { background: color-mix(in srgb, var(--mb-color-activity-operating) 14%, var(--mb-color-surface-raised)); color: var(--mb-color-activity-operating); }
+.mb-set-icon.mb-tone-activity-investing { background: color-mix(in srgb, var(--mb-color-activity-investing) 14%, var(--mb-color-surface-raised)); color: var(--mb-color-activity-investing); }
+.mb-set-icon.mb-tone-activity-financing { background: color-mix(in srgb, var(--mb-color-activity-financing) 14%, var(--mb-color-surface-raised)); color: var(--mb-color-activity-financing); }
+.mb-set-icon.mb-tone-asset-cash { background: color-mix(in srgb, var(--mb-color-asset-cash) 14%, var(--mb-color-surface-raised)); color: var(--mb-color-asset-cash); }
+.mb-set-icon.mb-tone-asset-investment { background: color-mix(in srgb, var(--mb-color-asset-investment) 14%, var(--mb-color-surface-raised)); color: var(--mb-color-asset-investment); }
+.mb-set-icon.mb-tone-asset-other { background: color-mix(in srgb, var(--mb-color-asset-other) 14%, var(--mb-color-surface-raised)); color: var(--mb-color-asset-other); }
 .mb-set-icon.mb-tone-palette-1 { background: color-mix(in srgb, var(--mb-color-palette-1) 14%, var(--mb-color-surface-raised)); color: var(--mb-color-palette-1); }
 .mb-set-icon.mb-tone-palette-2 { background: color-mix(in srgb, var(--mb-color-palette-2) 14%, var(--mb-color-surface-raised)); color: var(--mb-color-palette-2); }
 .mb-set-icon.mb-tone-palette-3 { background: color-mix(in srgb, var(--mb-color-palette-3) 14%, var(--mb-color-surface-raised)); color: var(--mb-color-palette-3); }
@@ -225,7 +225,7 @@
 }
 
 .mb-set-more:focus-visible {
-  outline: calc(var(--mb-border-width) * 2) var(--mb-border-style) var(--mb-color-focus);
+  outline: calc(var(--mb-border-width) * 2) var(--mb-border-style) var(--mb-color-accent);
   outline-offset: calc(var(--mb-border-width));
 }
 
@@ -281,7 +281,7 @@
 }
 
 .mb-set-menu-item:focus-visible {
-  outline: calc(var(--mb-border-width) * 2) var(--mb-border-style) var(--mb-color-focus);
+  outline: calc(var(--mb-border-width) * 2) var(--mb-border-style) var(--mb-color-accent);
   outline-offset: calc(var(--mb-border-width) * -1);
 }
 

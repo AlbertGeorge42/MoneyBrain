@@ -26,20 +26,21 @@
 
 | 类别 | 定义处 | 规则 |
 |---|---|---|
-| 结构（间距 / 字号 / 行高 / 圆角 / 尺寸 / z-index） | `styles/theme/variables.css` | 只用 `--mb-*`；引用即定义，CSS 引用未定义变量不报错、会静默回退 |
-| 颜色 / 阴影 | `styles/theme/theme-tokens.ts` 的 `cssVariablesResolver` | 随 Mantine colorScheme 注入 `:root`；业务 CSS/TSX 不得手写色值 |
+| 结构（间距 / 字号 / 行高 / 圆角 / 尺寸 / z-index） | `styles/theme/variables.css` | 只用 `--mb-*`；被 `createTheme` 映射的字号 / 行高 / 间距 / 圆角必须定义在 `:root`（Mantine 在 `:root` 注入 `var(--mb-*)`，自定义属性在声明处解析），其余可在 shell 作用域；引用即定义，CSS 引用未定义变量不报错、会静默回退 |
+| 颜色 / 阴影 | `styles/theme/theme-tokens.ts` 的 `cssVariablesResolver` | 随 Mantine colorScheme 注入 `:root`；扩展 `brand` / `danger` 两套 10 档色阶，危险文字 / 实心 / 填充直接引用 Mantine 派生变量，只有档位选择无法被派生表达的语义才留 `--mb-*`；业务 CSS/TSX 不得手写色值 |
 | 主题状态 | Mantine `createTheme` + `localStorageColorSchemeManager` | `light / dark / auto` 三档，存储键 `moneybrain-theme-mode`；不自建 Context 或第二套 token 表 |
 
-- `--mantine-*` 是库内部变量，业务代码不得覆盖；只用 Mantine 公开 API。`--ant-*` 已随 AntD 移除，引用数必须为 0。
+- `--mantine-*` 由 Mantine 注入，业务 CSS 只读、不得自行覆盖（唯一例外是 resolver 统一注入的 `--mantine-color-error` 和 danger 的 filled / outline 派生变量）；`--ant-*` 已随 AntD 移除，引用数必须为 0。
+- **不定义纯转发 token**：值完全相同的语义别名一律删掉，业务侧直接引用 Mantine 变量。Mantine 扩展 `brand`（`primaryColor`）与 `danger` 两套 10 档色阶；危险文字 / 描边由 resolver 把 `--mantine-color-error`、`--mantine-color-danger-outline` 按明暗指向 `danger-9` / `danger-5`，实心由 resolver 把 `danger-filled` / `filled-hover` 指向 `danger-8` / `danger-9`，outline hover 指向 `--mb-color-danger-bg`。危险按钮自身不写任何状态色 CSS，全部交给 Mantine Button 的 `variant` 与 `--button-*` 派生。填充面读 `--mantine-primary-color-filled`，focus 环直接读 `--mb-color-accent`。只保留四个档位选择无法被 Mantine 派生规则表达的语义：`accent`（浅 `brand-8` / 深 `brand-5`，Mantine 的 text/filled 恒取 5 档）、`on-accent-fill`（`#0D1005` 不在 10 档内）、`accent-soft`、`danger-bg`（不透明浅底）。中性色只走 `--mb-*` 语义 token。同色系浅底由 `color-mix(in srgb, <语义色> 14%, var(--mb-color-surface-raised))` 派生，accent 交互态由 `--mantine-primary-color-filled` 派生，都不另设 token。
 - **字体单栈**：正文 / 标题 / 数字同族（`"Inter", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif`），数字靠 `body` 的 `tabular-nums` 对齐；字号只取 `--mb-fs-0…6` 七档（最小 12px），字重只取 400 / 500 / 600。不写 `font-family` 字面量，不用 10/11px。
-- **颜色只表达方向**：收入绿、支出红、转账蓝、退款青、平账灰；分类色只用于图标与图表，不用于金额文字。金额一律带单位、右对齐、千分位、负号统一。
+- **颜色只表达方向**：收入绿、支出红、转账蓝、退款黄、平账紫；分类色只用于图标与图表，不用于金额文字。金额一律带单位、右对齐、千分位、负号统一。
 - 一屏一个主数字（hero），其余降级；暗色不是反色，需单独校验对比度与图表色板。
 
 ### 2.2 颜色语义（改色前先看这几条）
 
-1. **accent 双档**：`accent` 只用于文字 / 图标 / 链接 / focus 环；`accent-fill` 只用于填充面。亮色下所有 `accent-fill` 面统一 1px 描边 `#356B0C`（填充对页面仅 1.39，形状必须由描边定义），填充上文字用 `on-accent-fill` `#0D1005`，禁止默认白字。
+1. **accent 双档**：`--mb-color-accent` 只用于文字 / 图标 / 链接 / focus 环（浅 `brand-8`、深 `brand-5`）；`--mantine-primary-color-filled` 只用于填充面。亮色下所有填充面统一 1px 描边 `#356B0C`（填充对页面仅 1.39，形状必须由描边定义），填充上文字用 `on-accent-fill` `#0D1005`，禁止默认白字。hover 由 `--mantine-primary-color-filled` 混 `text-primary` 派生（浅色压暗、深色提亮），pressed 混 `on-accent-fill` 派生，不单独存档。
 2. **支出色是硬要求**：`expense` 必须与 `+` / `−` 符号、右对齐金额列同时出现——亮色 deutan 下支出与收入绿 ΔE 仅 3.2，颜色本身不可分。支出禁用橙色 / 正红；不设 `expense-display`，大额金额、图表与 Hero 负向都统一用 `expense`。
-3. **danger 只给破坏性动作**（删除 / 清空 / 覆盖 / 退出未保存），且必须「图标 + 动词文案 + 二次确认」；普通错误用 `text-primary` + ⚠。
+3. **danger 只给破坏性动作**（删除 / 清空 / 覆盖 / 退出未保存），且必须「图标 + 动词文案 + 二次确认」；危险按钮统一由 `shared/Button` 的 `danger` / `danger-solid` 变体承载（内部是 Mantine `Button color="danger"` 的 outline / filled，用 `vars` / `fw` / `radius` 把圆角、线框宽度、字号字重、高度与共享原生按钮对齐），Mantine `TextInput` 的 error 态跟随 `colors.danger` 的合格档位；普通错误用 `text-primary` + ⚠。
 4. **投资页正负色 = 全局正绿负红**：盈利 `income`、亏损 `expense`，图例写「收入/支出」「盈利/亏损」，禁用「涨/跌」。
 5. **主卡随主题切换层级**：浅色 = `surface-raised` + `border` + `sh-1`，暗色 = 高一档底色 + 1px `hero-line` 高光边；不做浅色深底反白卡。
 6. **图表只走 1:1 viewBox**：宽度按容器实测写入，高度只由 `features/shared/chartLayout.ts` 的 `CHART_HEIGHT` 提供；禁 `preserveAspectRatio="none"`，`padL` 按最长刻度文字宽度推算。
@@ -50,18 +51,18 @@
 
 ```text
 金融方向   income / expense / transfer          → 金额与资金方向
-交易类型   refund / reconciliation              → 只标识「这是什么类型」
+交易类型   refund / adjustment                  → 只标识「这是什么类型」
 现金流活动 activity-operating / -investing / -financing → 分类语义
 状态       warning / danger                     → 警示与破坏性操作
 分类身份   palette-1…16                       → 分类图标 / 列表 / 图表 / Legend / 账户圆点
-图表视觉   axis / grid / tooltip / chart-sub-* → 无业务语义的可视化槽位
+图表视觉   grid / chart-sub-*                 → 无业务语义的可视化槽位；axis / tooltip 复用基础 token
 ```
 
 边界规则：
 
-0. **状态色不借用金额方向色**：`danger`（描边用 `--mb-color-danger`、实心用 `danger-solid` + `on-danger`、浅底用 `danger-bg`）只给破坏性操作与错误文案，`warning` 只给警示提示；两者都不得用 `expense` 代替。金额方向的红是 `expense`（收支负数），危险操作的红是 `danger`（深酒红 / 深色亮红），语义层次不同。`Button` 的 `danger` / `danger-solid` variant 只允许绑定 danger 系 token。
+0. **状态色不借用金额方向色**：`danger` 只给破坏性操作与错误文案，`warning` 只给警示提示；两者都不得用 `expense` 代替。金额方向的红是 `expense`（收支负数），危险操作的红是 `danger`（红色阶），语义层次不同。危险文字 / 描边由 resolver 的 `--mantine-color-error` 与 `--mantine-color-danger-outline` 按明暗指向 `danger-9` / `danger-5`，实心与 hover 由 `danger-filled` / `danger-filled-hover` 指向 `danger-8` / `danger-9` + 白字（`autoContrast={false}`），浅底由 `--mb-color-danger-bg` 与 `danger-outline-hover` 承载。`Button` 的 `danger` / `danger-solid` variant 直接是 Mantine `Button color="danger"` 的 outline / filled，业务 CSS 不写状态色。
 1. `refund` 只标记退款类型（badge / 图标 / 辅助文字），**不改变金额方向色**；退款金额仍按冲减方向用 `income` 或 `expense`。
-2. `reconciliation` 只标记真正的平账 / 调整分录，**不等于通用中性**。普通中性连接、折叠后的中间节点、不属于收支的技术性流用通用中性色（`text-tertiary`），不得借用 `reconciliation`。
+2. `adjustment` 只标记真正的平账 / 调整分录，**不等于通用中性**。普通中性连接、折叠后的中间节点、不属于收支的技术性流用通用中性色（`text-tertiary`），不得借用 `adjustment`。
 3. `activity-*` 是现金流活动分类色，**不表达收入 / 支出、盈利 / 亏损或正负方向**。特别注意 `activity-operating` 是橄榄绿，与 `income` 的绿色不是同一语义——不要把它读成「绿色正向」。
 4. `activity-*` 不给金额着色。经营活动下 `+¥10,000` 仍用 `income`、`−¥6,000` 仍用 `expense`；投资、筹资同理。节点 / 分类颜色表达「是什么活动」，金额颜色表达「资金方向」。
 5. `palette-*` 是统一动态分类身份色池，**不承担金融语义**；同一分类在设置页图标、列表、构成环、Legend、账户圆点取同一槽位。现金流桑基的节点竖条与 ribbon **共用一套活动色调**（经营 / 投资 / 筹资），一条流从源到汇颜色连贯；账户列与无活动的流用普通中性 `text-tertiary`，内部转账用 `transfer`。方向由左右列位置、`+/−` 与右对齐表达，不靠颜色。

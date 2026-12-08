@@ -40,7 +40,7 @@
   width: calc(var(--mb-touch) - var(--mb-s-3));
   height: calc(var(--mb-touch) - var(--mb-s-3));
   border-radius: var(--mb-radius-sm);
-  background: var(--mb-color-accent-fill);
+  background: var(--mantine-primary-color-filled);
   color: var(--mb-color-on-accent-fill);
   font-family: var(--mb-font-display);
   font-size: var(--mb-fs-1);
@@ -393,7 +393,7 @@
   height: calc(var(--mb-touch) + var(--mb-s-3));
   border: calc(var(--mb-border-width) * 3) var(--mb-border-style) var(--mb-color-surface);
   border-radius: var(--mb-radius-pill);
-  background: var(--mb-color-accent-fill);
+  background: var(--mantine-primary-color-filled);
   color: var(--mb-color-on-accent-fill);
   box-shadow: var(--mb-sh-2);
   transform: translateX(-50%);
@@ -402,18 +402,18 @@
 }
 
 .mb-shell-fab:hover {
-  background: var(--mb-color-accent-fill-hover);
+  background: color-mix(in srgb, var(--mantine-primary-color-filled) 90%, var(--mb-color-text-primary));
 }
 
 .mb-shell-fab:active {
-  background: var(--mb-color-accent-fill-pressed);
+  background: color-mix(in srgb, var(--mantine-primary-color-filled) 85%, var(--mb-color-on-accent-fill));
   transform: translateX(-50%) scale(0.96);
 }
 
 .mb-shell-side-nav-item:focus-visible,
 .mb-shell-mobile-nav-item:focus-visible,
 .mb-shell-fab:focus-visible {
-  outline: calc(var(--mb-border-width) * 2) var(--mb-border-style) var(--mb-color-focus);
+  outline: calc(var(--mb-border-width) * 2) var(--mb-border-style) var(--mb-color-accent);
   outline-offset: calc(var(--mb-border-width) * 2);
 }
 

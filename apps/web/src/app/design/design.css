@@ -39,7 +39,7 @@
   width: calc(var(--mb-touch) - var(--mb-s-3));
   height: calc(var(--mb-touch) - var(--mb-s-3));
   border-radius: var(--mb-radius-sm);
-  background: var(--mb-color-accent-fill);
+  background: var(--mantine-primary-color-filled);
   color: var(--mb-color-on-accent-fill);
   font-family: var(--mb-font-display);
   font-size: var(--mb-fs-0);
@@ -197,7 +197,7 @@
 }
 
 .mb-shell-choice:focus-visible {
-  outline: calc(var(--mb-border-width) * 2) var(--mb-border-style) var(--mb-color-focus);
+  outline: calc(var(--mb-border-width) * 2) var(--mb-border-style) var(--mb-color-accent);
   outline-offset: calc(var(--mb-border-width) * 2);
 }
 

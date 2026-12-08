@@ -76,7 +76,7 @@ CSS 引用未定义变量**不报错**、浏览器静默回退：写 `var(--mb-*
 
 1. **静态 CSS 是唯一生产路径**：结构 token 由 `variables.css` 提供；颜色/阴影由 `theme-tokens.ts` 的 `cssVariablesResolver` 输出 `--mb-*`，随 Mantine colorScheme 在 `:root` 切换；`index.html` 首帧内联脚本先写 `data-mantine-color-scheme` 防闪烁。业务 CSS/TSX 手写色值即返工。
 2. **主题唯一来源是 Mantine**：`defaultColorScheme='auto'`，三档 light / dark / auto，存储键 `moneybrain-theme-mode`。不自建 Context、`data-theme` 或并行 token 表。
-3. **accent 双档**：`accent` 只用于文字 / 图标 / 链接 / focus 环；`accent-fill` 只用于填充面。亮色下所有 `accent-fill` 面统一 1px solid `#356B0C`，暗色 `transparent`——阴影不能替代描边。填充上文字一律 `on-accent-fill` `#0D1005`，禁止 Mantine 默认白字。
+3. **accent 双档**：`--mb-color-accent` 只用于文字 / 图标 / 链接 / focus 环；`--mantine-primary-color-filled` 只用于填充面。亮色下所有填充面统一 1px solid `#356B0C`，暗色 `transparent`——阴影不能替代描边。填充上文字一律 `on-accent-fill` `#0D1005`，禁止 Mantine 默认白字。
 4. **支出色是硬要求**：`expense` 必须与 `+` / `−` 符号、右对齐金额列同时出现；支出禁用橙色或正红；不设 `expense-display`，大额金额与图表同样用 `expense`。
 5. **danger 只给破坏性动作**：删除 / 清空 / 覆盖 / 退出未保存，且必须「图标 + 动词文案 + 二次确认」（写「删除 12 笔」不写「确定」）。普通错误用 `text-primary` + ⚠。
 6. **Electron 窗口底色**：`apps/desktop/src/main.cjs` 的 `BrowserWindow` 用 `backgroundColor: '#F6F6F4'` 作首帧兜底（CSS 管不到原生窗口）；主题切换由 Mantine 在页面内处理，不往主进程写第二份主题状态。

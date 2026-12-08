@@ -121,6 +121,68 @@ describe('前端命名规范守卫（§4 / §10 / §11 / §13）', () => {
     ).toEqual({ lightOnly: [], darkOnly: [] })
   })
 
+  it('brand / danger 两套色阶，Mantine Button 与 TextInput error 只有一份来源', () => {
+    const rel = (file: string) => relative(WEB_ROOT, file).split('\\').join('/')
+    const sourceOf = (name: string) =>
+      files.find((entry) => rel(entry.file).endsWith(name))?.source ?? ''
+    const theme = sourceOf('styles/theme/theme-tokens.ts')
+    expect(theme).toMatch(/const danger: MantineColorsTuple = \[/)
+    expect(theme).toMatch(/colors:\s*\{\s*brand,\s*danger\s*\}/)
+    expect(theme).toContain("light: withDangerVars(buildMbColorVars(false), 'var(--mantine-color-danger-9)')")
+    expect(theme).toContain("dark: withDangerVars(buildMbColorVars(true), 'var(--mantine-color-danger-5)')")
+    for (const derived of [
+      '--mantine-color-danger-filled',
+      '--mantine-color-danger-filled-hover',
+      '--mantine-color-danger-outline',
+      '--mantine-color-danger-outline-hover',
+    ]) {
+      expect(theme).toContain(`'${derived}':`)
+    }
+    // 值与 Mantine 派生变量相同的四类语义 token 已删除，业务侧直接引用 Mantine 变量。
+    for (const removed of [
+      '--mb-color-danger',
+      '--mb-color-danger-solid',
+      '--mb-color-on-danger',
+      '--mb-color-accent-fill',
+      '--mb-color-focus',
+    ]) {
+      expect(theme).not.toContain(`'${removed}'`)
+    }
+    expect(theme).toContain("'--mb-color-accent': 'var(--mantine-color-brand-8)'")
+    expect(theme).toContain("'--mb-color-accent': 'var(--mantine-color-brand-5)'")
+    expect(theme.match(/'--mb-color-danger-bg':/g)).toHaveLength(2)
+    expect(theme).not.toContain('#F21616')
+    const button = sourceOf('features/shared/Button.tsx')
+    // danger 直接用 Mantine Button，档位全由 resolver 给，业务 CSS 不再写状态色。
+    expect(button).toContain('MantineButton')
+    expect(button).toContain('color="danger"')
+    expect(button).toContain('autoContrast={false}')
+    expect(button).toContain('radius="sm"')
+    expect(button).toContain("'--button-height':")
+    expect(button).toContain("'--button-padding-x':")
+    expect(button).toContain("'--button-fz': 'var(--mb-fs-1)'")
+    expect(button).toContain('fw={solid ? 600 : 500}')
+    expect(button).not.toContain('color="red"')
+    const buttonCss = sourceOf('features/shared/button.css')
+    expect(buttonCss).not.toContain('mb-shared-btn-inner')
+    for (const removed of ['.mb-shared-btn--danger {', '.mb-shared-btn--danger-solid {', '.mb-shared-btn--danger-solid:hover']) {
+      expect(buttonCss).not.toContain(removed)
+    }
+    expect(buttonCss).toContain('var(--mantine-primary-color-filled)')
+    expect(sourceOf('features/shared/input.css')).toContain('var(--mantine-color-error)')
+
+    // Mantine 在 :root 注入 --mantine-*，值写的是 var(--mb-*)；这些 token 必须同在 :root，
+    // 否则自定义属性在 :root 处解析失败，Button 圆角会回落成 0。
+    const variables = sourceOf('styles/theme/variables.css')
+    const rootBlock = variables.slice(0, variables.indexOf('.mb-shell-root'))
+    const shellBlock = variables.slice(variables.indexOf('.mb-shell-root'))
+    for (const token of ['--mb-fs-1', '--mb-lh-body', '--mb-s-3', '--mb-radius-sm']) {
+      const definition = new RegExp(`${token}:\\s*[^;]+;`)
+      expect(rootBlock, `${token} 必须定义在 :root`).toMatch(definition)
+      expect(shellBlock, `${token} 不得只在 shell 作用域定义`).not.toMatch(definition)
+    }
+  })
+
   it('共享 Button 必须输出基类 mb-shared-btn——否则 variant 缺 flex，图标与文字基线错位', () => {
     const rel = (file: string) => relative(WEB_ROOT, file).split('\\').join('/')
     const button = files.find((entry) => rel(entry.file).endsWith('features/shared/Button.tsx'))
@@ -146,12 +208,18 @@ describe('前端命名规范守卫（§4 / §10 / §11 / §13）', () => {
     expect(summary).toContain('TxLink')
     expect(detail).toContain('TxLink')
 
-    const css = src('features/shared/txLink.css')
+    // focus 环按全局口径用 --mb-color-accent；断言只针对链接自身的文字色。
+    const css = src('features/shared/txLink.css').replace(
+      /\.mb-shared-tx-link:focus-visible \{[\s\S]*?\}/,
+      '',
+    )
     expect(css).not.toContain('--mb-color-accent')
     expect(css).toContain('--mb-color-text-secondary')
     expect(css).toContain('text-decoration: underline dashed')
     const rowCss = src('features/shared/txRow.css')
-    const linkBlock = rowCss.slice(rowCss.indexOf('.mb-tx-refund-tag--link'), rowCss.indexOf('.mb-tx-refund-tag.is-unlinked'))
+    const linkBlock = rowCss
+      .slice(rowCss.indexOf('.mb-tx-refund-tag--link'), rowCss.indexOf('.mb-tx-refund-tag.is-unlinked'))
+      .replace(/\.mb-tx-refund-tag--link:focus-visible \{[\s\S]*?\}/, '')
     expect(linkBlock).not.toContain('--mb-color-accent')
   })
 

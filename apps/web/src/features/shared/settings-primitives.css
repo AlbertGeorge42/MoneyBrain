@@ -32,7 +32,7 @@
 }
 
 .mb-set-kind:focus-visible {
-  outline: calc(var(--mb-border-width) * 2) var(--mb-border-style) var(--mb-color-focus);
+  outline: calc(var(--mb-border-width) * 2) var(--mb-border-style) var(--mb-color-accent);
   outline-offset: calc(var(--mb-border-width));
 }
 /* ===== 骨架屏 ===== */
@@ -70,12 +70,12 @@
 }
 
 .mb-set-switch.is-on {
-  border-color: var(--mb-color-accent-fill);
-  background: var(--mb-color-accent-fill);
+  border-color: var(--mantine-primary-color-filled);
+  background: var(--mantine-primary-color-filled);
 }
 
 .mb-set-switch:focus-visible {
-  outline: calc(var(--mb-border-width) * 2) var(--mb-border-style) var(--mb-color-focus);
+  outline: calc(var(--mb-border-width) * 2) var(--mb-border-style) var(--mb-color-accent);
   outline-offset: calc(var(--mb-border-width) * 2);
 }
 

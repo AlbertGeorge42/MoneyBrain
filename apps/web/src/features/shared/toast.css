@@ -26,8 +26,8 @@
   gap: var(--mb-s-3);
   padding: var(--mb-s-2) var(--mb-s-4);
   border-radius: var(--mb-radius-pill);
-  background: var(--mb-color-float-bg);
-  color: var(--mb-color-float-ink);
+  background: var(--mb-color-surface-raised);
+  color: var(--mb-color-text-primary);
   font-size: var(--mb-fs-1);
   box-shadow: var(--mb-sh-2);
   white-space: nowrap;
@@ -109,7 +109,7 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--mb-color-accent-fill);
+  color: var(--mantine-primary-color-filled);
   font-family: var(--mb-font-ui);
   font-size: var(--mb-fs-1);
   font-weight: 600;
@@ -117,7 +117,7 @@
 }
 
 .mb-tx-toast-action:focus-visible {
-  outline: calc(var(--mb-border-width) * 2) var(--mb-border-style) var(--mb-color-focus);
+  outline: calc(var(--mb-border-width) * 2) var(--mb-border-style) var(--mb-color-accent);
   outline-offset: calc(var(--mb-border-width) * 2);
 }
 

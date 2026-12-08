@@ -2,7 +2,7 @@
  * 应用唯一主题来源（Mantine）
  *
  * 三件事集中在这里，避免出现多套并行的主题系统：
- * 1. Mantine 主题（色阶 / 字号 / 间距 / 圆角 / 阴影），供 Mantine 组件消费；
+ * 1. Mantine 主题（品牌色阶 / 字号 / 间距 / 圆角 / 阴影），供 Mantine 组件消费；
  * 2. `cssVariablesResolver`：把设计资产映射成业务 CSS 使用的 `--mb-*` 变量，
  *    按 Mantine 的 colorScheme（light / dark / auto）在 `:root` 上切换；
  * 3. 颜色方案持久化（沿用旧键 `moneybrain-theme-mode`，值改用 Mantine 的 light/dark/auto）。
@@ -30,47 +30,23 @@ const brand: MantineColorsTuple = [
   '#244A06',
 ]
 
-const gray: MantineColorsTuple = [
-  '#FFFFFF',
-  '#F7F7F5',
-  '#EFEFEC',
-  '#E4E5E1',
-  '#D5D7D2',
-  '#B9BDB6',
-  '#8D938C',
-  '#6A7069',
-  '#404540',
-  '#14161A',
-]
-
-const dark: MantineColorsTuple = [
-  '#F3F4F4',
-  '#E4E6E6',
-  '#C7CBCB',
-  '#A5AAAB',
-  '#83898A',
-  '#1D2226',
-  '#16191B',
-  '#0D0F10',
-  '#08090A',
-  '#050607',
-]
-
+/** 危险色阶沿用主流 red 10 档；实心取第 8 档配白字，hover 取第 9 档。 */
 const danger: MantineColorsTuple = [
-  '#FFF1EF',
-  '#FFE0DD',
-  '#FFC5C1',
-  '#FF9E9A',
-  '#F2555A',
-  '#E5484D',
-  '#B42318',
-  '#7A1220',
-  '#6C1019',
-  '#4E0F0F',
+  '#fff5f5',
+  '#ffe3e3',
+  '#ffc9c9',
+  '#ffa8a8',
+  '#ff8787',
+  '#ff6b6b',
+  '#fa5252',
+  '#f03e3e',
+  '#e03131',
+  '#c92a2a',
 ]
 
+/** Mantine 扩展 brand 与 danger 两套色阶；主色与危险色走同一套管理方式。 */
 export const appTheme = createTheme({
-  colors: { brand, gray, dark, danger },
+  colors: { brand, danger },
   primaryColor: 'brand',
   primaryShade: { light: 5, dark: 5 },
   autoContrast: true,
@@ -141,13 +117,11 @@ const LIGHT_COLOR_VARS: MbColorVars = {
   '--mb-color-border-strong': '#cbcec8',
 
   /* ===== 强调色 ===== */
-  '--mb-color-accent': '#356b0c',
-  '--mb-color-accent-fill': '#a3e635',
+  /* 文字取 brand-8（白底 6.44:1），填充取 brand-5；Mantine 的 text/filled 派生固定取 5 档，
+     亮黄绿不能当文字，故这一档选择保留在语义层，但色值只引用 colors.brand。 */
+  '--mb-color-accent': 'var(--mantine-color-brand-8)',
   '--mb-color-on-accent-fill': '#0d1005',
-  '--mb-color-accent-fill-hover': '#93d12a',
-  '--mb-color-accent-fill-pressed': '#84be1f',
   '--mb-color-accent-soft': '#e4f0d7',
-  '--mb-color-focus': 'var(--mb-color-accent)',
   '--mb-color-skeleton': '#e7e8e3',
 
   /* ===== 财务语义色 ===== */
@@ -157,10 +131,9 @@ const LIGHT_COLOR_VARS: MbColorVars = {
   '--mb-color-expense-bg': '#f9e7e3',
   '--mb-color-transfer': '#1d6d8e',
   '--mb-color-transfer-bg': '#e5f0f4',
-  '--mb-color-danger': '#8f1d28',
-  '--mb-color-danger-solid': '#6c1019',
-  '--mb-color-danger-bg': '#fae8e6',
-  '--mb-color-on-danger': '#ffe9e7',
+  /* 危险文字 / 描边走 --mantine-color-error，实心走 --mantine-color-danger-8 + 白字；
+     只有浅底无法由 Mantine 的 rgba 派生表达，保留这一档语义。 */
+  '--mb-color-danger-bg': 'var(--mantine-color-danger-1)',
   '--mb-color-warning': '#8a5a00',
 
   /* 交易类型语义色：标识「这是什么行为」，与金额方向色（income / expense）分离。
@@ -210,40 +183,23 @@ const LIGHT_COLOR_VARS: MbColorVars = {
   '--mb-chart-sub-from': '90%',
   '--mb-chart-sub-to': '40%',
   '--mb-chart-sub-tint': '#14161a',
-  '--mb-color-chart-axis': 'var(--mb-color-text-tertiary)',
-  '--mb-color-chart-grid': '#e3e5e0',
-  '--mb-color-chart-annot-pos': 'var(--mb-color-income)',
-  '--mb-color-chart-annot-neg': 'var(--mb-color-expense)',
-
-  /* 通用浮层前景/背景：图表 tooltip、shared tooltip 与 toast 共用；
-     跟随主题，始终取 raised 面与 primary 文字，不在两套主题里写死深色。 */
-  '--mb-color-float-bg': 'var(--mb-color-surface-raised)',
-  '--mb-color-float-ink': 'var(--mb-color-text-primary)',
 
   /* 现金流活动分类色：分类语义，不表达收入 / 支出、盈利 / 亏损或正负方向，不给金额着色。
      提明度 + 提彩度，与高明度的品牌黄绿同一调性；operating 走黄绿邻色（与主题深浅呼应、
      与 income 绿拉开），investing 宝蓝（区别于 transfer 青蓝），financing 品红紫。 */
   '--mb-color-activity-operating': '#7a9014',
-  '--mb-color-activity-operating-bg': '#f1f7e2',
   '--mb-color-activity-investing': '#5888e2',
-  '--mb-color-activity-investing-bg': '#eef4ff',
   '--mb-color-activity-financing': '#ab7acd',
-  '--mb-color-activity-financing-bg': '#f8f0ff',
 
   /* 现金流设置里的资产标记固定分组：现金红、投资蓝、其他灰。
      属固定业务语义，不参与用户可自定义的 palette 分类身份色。 */
   '--mb-color-asset-cash': '#C44545',
-  '--mb-color-asset-cash-bg': '#f9eaea',
   '--mb-color-asset-investment': '#315FA8',
-  '--mb-color-asset-investment-bg': '#eaf0fa',
   '--mb-color-asset-other': '#6B7280',
-  '--mb-color-asset-other-bg': '#eff0f1',
 
   /* 主卡随主题切换层级：浅色 = surface-raised 卡片（不常驻深底），靠尺寸与排版做焦点。
      涨跌 chip 直接用 income / expense 文字档语义色，保证 12px 在白底 ≥ 4.5:1。 */
   '--mb-color-hero-bg': 'var(--mb-color-surface-raised)',
-  '--mb-color-hero-ink': 'var(--mb-color-text-primary)',
-  '--mb-color-hero-muted': 'var(--mb-color-text-secondary)',
   '--mb-color-hero-line': 'var(--mb-color-border)',
 
   /* ===== 阴影 ===== */
@@ -267,13 +223,10 @@ const DARK_COLOR_VARS: MbColorVars = {
   '--mb-color-border-strong': '#333a3f',
 
   /* ===== 强调色 ===== */
-  '--mb-color-accent': '#a3e635',
-  '--mb-color-accent-fill': '#a3e635',
+  /* 暗底文字取 brand-5（暗卡 11.71:1），与浅色文字档不同，故保留语义层选择。 */
+  '--mb-color-accent': 'var(--mantine-color-brand-5)',
   '--mb-color-on-accent-fill': '#0d1005',
-  '--mb-color-accent-fill-hover': '#b0e352',
-  '--mb-color-accent-fill-pressed': '#93d12a',
   '--mb-color-accent-soft': '#1c2611',
-  '--mb-color-focus': 'var(--mb-color-accent)',
   '--mb-color-skeleton': '#1a1e20',
 
   /* ===== 财务语义色 ===== */
@@ -283,10 +236,7 @@ const DARK_COLOR_VARS: MbColorVars = {
   '--mb-color-expense-bg': '#2a1615',
   '--mb-color-transfer': '#4c9fc4',
   '--mb-color-transfer-bg': '#13252d',
-  '--mb-color-danger': '#f07a82',
-  '--mb-color-danger-solid': '#6c1019',
-  '--mb-color-danger-bg': '#241114',
-  '--mb-color-on-danger': '#ffe9e7',
+  '--mb-color-danger-bg': 'color-mix(in srgb, var(--mantine-color-danger-8) 14%, var(--mb-color-surface-raised))',
   '--mb-color-warning': '#e5b54a',
 
   /* 交易类型语义色：标识「这是什么行为」，与金额方向色（income / expense）分离。
@@ -327,35 +277,19 @@ const DARK_COLOR_VARS: MbColorVars = {
   '--mb-chart-sub-from': '84%',
   '--mb-chart-sub-to': '32%',
   '--mb-chart-sub-tint': '#ffffff',
-  '--mb-color-chart-axis': 'var(--mb-color-text-tertiary)',
-  '--mb-color-chart-grid': '#242a2e',
-  '--mb-color-chart-annot-pos': 'var(--mb-color-income)',
-  '--mb-color-chart-annot-neg': 'var(--mb-color-expense)',
-
-  /* 通用浮层前景/背景：与浅色同一套绑定，暗色自动取 raised 面与 primary 文字。 */
-  '--mb-color-float-bg': 'var(--mb-color-surface-raised)',
-  '--mb-color-float-ink': 'var(--mb-color-text-primary)',
 
   /* 现金流活动分类色：暗色独立调，非浅色反相；提明度保彩度，避免荧光感。 */
   '--mb-color-activity-operating': '#a4bc4d',
-  '--mb-color-activity-operating-bg': '#262c11',
   '--mb-color-activity-investing': '#82adfe',
-  '--mb-color-activity-investing-bg': '#1d293f',
   '--mb-color-activity-financing': '#d29df2',
-  '--mb-color-activity-financing-bg': '#302239',
 
   /* 资产标记固定分组色：暗色独立提亮保彩度，口径同浅色。 */
   '--mb-color-asset-cash': '#F07878',
-  '--mb-color-asset-cash-bg': '#3a1f1f',
   '--mb-color-asset-investment': '#7298E3',
-  '--mb-color-asset-investment-bg': '#1f2b45',
   '--mb-color-asset-other': '#A0A6AD',
-  '--mb-color-asset-other-bg': '#2a2f34',
 
   /* 暗色主卡比普通卡片高一档（raised #16191B → #1D2226），靠底色与 1px 高光边分层 */
   '--mb-color-hero-bg': '#1d2226',
-  '--mb-color-hero-ink': 'var(--mb-color-text-primary)',
-  '--mb-color-hero-muted': 'var(--mb-color-text-secondary)',
   '--mb-color-hero-line': 'rgba(255, 255, 255, 0.16)',
   /* 涨跌 chip 直接用 income / expense 文字档语义色；暗色两者均已提亮，小字也 ≥ 4.5:1 */
 
@@ -382,8 +316,24 @@ export function buildMbColorVarNames(isDark = false): string[] {
   return Object.keys(buildMbColorVars(isDark))
 }
 
+/**
+ * Mantine 默认填充档是 danger-5（亮红，autoContrast 会判黑字），error 默认档对比度也不足。
+ * 这里统一选档，让 Mantine Button 自带的 hover 规则直接取到合格颜色，业务 CSS 不再覆盖：
+ * error / outline 取 danger-9（浅）/ danger-5（深），filled 取 danger-8、hover 取 danger-9。
+ */
+function withDangerVars(vars: MbColorVars, error: string): MbColorVars {
+  return {
+    ...vars,
+    '--mantine-color-error': error,
+    '--mantine-color-danger-filled': 'var(--mantine-color-danger-8)',
+    '--mantine-color-danger-filled-hover': 'var(--mantine-color-danger-9)',
+    '--mantine-color-danger-outline': error,
+    '--mantine-color-danger-outline-hover': 'var(--mb-color-danger-bg)',
+  }
+}
+
 export const mbCssVariablesResolver: CSSVariablesResolver = () => ({
   variables: {},
-  light: buildMbColorVars(false),
-  dark: buildMbColorVars(true),
+  light: withDangerVars(buildMbColorVars(false), 'var(--mantine-color-danger-9)'),
+  dark: withDangerVars(buildMbColorVars(true), 'var(--mantine-color-danger-5)'),
 })

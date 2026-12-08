@@ -96,7 +96,7 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--mb-color-expense);
+  color: var(--mantine-color-error);
   font-family: inherit;
   font-size: var(--mb-fs-1);
   cursor: pointer;
@@ -296,6 +296,6 @@
 }
 
 .mb-bg-future-link:focus-visible {
-  outline: 2px solid var(--mb-color-focus);
+  outline: 2px solid var(--mb-color-accent);
   outline-offset: 2px;
 }

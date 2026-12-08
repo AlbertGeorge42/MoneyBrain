@@ -18,6 +18,13 @@
   box-shadow: 0 0 0 var(--mb-s-1) var(--mb-color-accent-soft);
 }
 
+/* Mantine 的 data-error 默认取 red-6/red-8；resolver 已改指 danger 色阶的合格档位，这里让共享外观放行。 */
+.mb-shared-input[data-error],
+[data-error] .mb-shared-input {
+  border-color: var(--mantine-color-error);
+  color: var(--mantine-color-error);
+}
+
 /* 移动端命中区由 Input 自身决定：视觉字号不变，只抬高高度。 */
 @media (max-width: 767px) {
   .mb-shared-input {
@@ -32,6 +39,6 @@
 }
 
 .mb-shared-input:focus-visible {
-  outline: calc(var(--mb-border-width) * 2) var(--mb-border-style) var(--mb-color-focus);
+  outline: calc(var(--mb-border-width) * 2) var(--mb-border-style) var(--mb-color-accent);
   outline-offset: 0;
 }

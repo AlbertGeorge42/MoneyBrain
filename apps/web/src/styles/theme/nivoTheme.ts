@@ -16,15 +16,15 @@ export const nivoChartTheme: PartialTheme = {
     fill: 'var(--mb-color-text-secondary)',
   },
   axis: {
-    domain: { line: { stroke: 'var(--mb-color-chart-grid)' } },
+    domain: { line: { stroke: 'var(--mb-color-border)' } },
     ticks: {
-      line: { stroke: 'var(--mb-color-chart-grid)' },
-      text: { fill: 'var(--mb-color-chart-axis)', fontSize: 12 },
+      line: { stroke: 'var(--mb-color-border)' },
+      text: { fill: 'var(--mb-color-text-tertiary)', fontSize: 12 },
     },
     legend: { text: { fill: 'var(--mb-color-text-secondary)' } },
   },
   grid: {
-    line: { stroke: 'var(--mb-color-chart-grid)', strokeWidth: 1 },
+    line: { stroke: 'var(--mb-color-border)', strokeWidth: 1 },
   },
   crosshair: {
     line: {
@@ -38,15 +38,15 @@ export const nivoChartTheme: PartialTheme = {
   labels: { text: { fill: 'var(--mb-color-text-primary)', fontSize: 12 } },
   tooltip: {
     container: {
-      background: 'var(--mb-color-float-bg)',
-      color: 'var(--mb-color-float-ink)',
+      background: 'var(--mb-color-surface-raised)',
+      color: 'var(--mb-color-text-primary)',
       fontSize: 12,
       borderRadius: 10,
       boxShadow: 'var(--mb-sh-2)',
       padding: '8px 12px',
       border: '1px solid var(--mb-color-border)',
     },
-    basic: { color: 'var(--mb-color-float-ink)' },
+    basic: { color: 'var(--mb-color-text-primary)' },
     chip: { borderRadius: 4 },
     table: {},
     tableCell: { padding: '2px 6px' },

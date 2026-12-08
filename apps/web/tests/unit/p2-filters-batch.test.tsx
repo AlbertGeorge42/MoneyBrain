@@ -96,20 +96,22 @@ describe('#17 批量混选列出异类', () => {
   it('列出被排除的记录并提供「仅选支出」', () => {
     const onExpenseOnly = vi.fn()
     render(
-      <BatchBar
-        device="desktop"
-        count={3}
-        excluded={[
-          { id: 't9', label: '工资', reason: '收入' },
-          { id: 't10', label: '账户互转', reason: '转账' },
-        ]}
-        categoryDisabled
-        categoryHint="含转账 / 退款 / 调整，或混选收支类型，不能批量改分类"
-        onCategory={() => {}}
-        onDelete={() => {}}
-        onSelectExpenseOnly={onExpenseOnly}
-        onExit={() => {}}
-      />,
+      <MantineProvider>
+        <BatchBar
+          device="desktop"
+          count={3}
+          excluded={[
+            { id: 't9', label: '工资', reason: '收入' },
+            { id: 't10', label: '账户互转', reason: '转账' },
+          ]}
+          categoryDisabled
+          categoryHint="含转账 / 退款 / 调整，或混选收支类型，不能批量改分类"
+          onCategory={() => {}}
+          onDelete={() => {}}
+          onSelectExpenseOnly={onExpenseOnly}
+          onExit={() => {}}
+        />
+      </MantineProvider>,
     )
 
     expect(screen.getByText(/已排除：工资（收入）、账户互转/)).toBeInTheDocument()
@@ -120,16 +122,18 @@ describe('#17 批量混选列出异类', () => {
 
   it('移动端 390：计数独占首行，三颗主按钮在动作行', () => {
     render(
-      <BatchBar
-        device="mobile"
-        count={2}
-        excluded={[]}
-        categoryHint=""
-        onCategory={() => {}}
-        onDelete={() => {}}
-        onSelectExpenseOnly={() => {}}
-        onExit={() => {}}
-      />,
+      <MantineProvider>
+        <BatchBar
+          device="mobile"
+          count={2}
+          excluded={[]}
+          categoryHint=""
+          onCategory={() => {}}
+          onDelete={() => {}}
+          onSelectExpenseOnly={() => {}}
+          onExit={() => {}}
+        />
+      </MantineProvider>,
     )
 
     const bar = screen.getByRole('region', { name: '批量操作' })
@@ -146,17 +150,19 @@ describe('#17 批量混选列出异类', () => {
   it('移动端混选：排除项可见，且「仅选支出」就在动作行内可点', () => {
     const onExpenseOnly = vi.fn()
     const { container } = render(
-      <BatchBar
-        device="mobile"
-        count={2}
-        excluded={[{ id: 't9', label: '工资', reason: '收入' }]}
-        categoryDisabled
-        categoryHint="含转账 / 退款 / 调整，或混选收支类型，不能批量改分类"
-        onCategory={() => {}}
-        onDelete={() => {}}
-        onSelectExpenseOnly={onExpenseOnly}
-        onExit={() => {}}
-      />,
+      <MantineProvider>
+        <BatchBar
+          device="mobile"
+          count={2}
+          excluded={[{ id: 't9', label: '工资', reason: '收入' }]}
+          categoryDisabled
+          categoryHint="含转账 / 退款 / 调整，或混选收支类型，不能批量改分类"
+          onCategory={() => {}}
+          onDelete={() => {}}
+          onSelectExpenseOnly={onExpenseOnly}
+          onExit={() => {}}
+        />
+      </MantineProvider>,
     )
 
     expect(container.querySelector('.mb-tx-batch-meta .mb-tx-batch-summary')?.textContent).toBe(
@@ -194,21 +200,23 @@ describe('#17 批量混选列出异类', () => {
 
   it('摘要固定一行：重复类型名只留一次，超出两项折叠成 +N', () => {
     render(
-      <BatchBar
-        device="desktop"
-        count={4}
-        excluded={[
-          { id: 't1', label: '退款', reason: '退款' },
-          { id: 't2', label: '账户互转', reason: '转账' },
-          { id: 't3', label: '调整', reason: '调整' },
-        ]}
-        categoryDisabled
-        categoryHint="含转账 / 退款 / 调整，或混选收支类型，不能批量改分类"
-        onCategory={() => {}}
-        onDelete={() => {}}
-        onSelectExpenseOnly={() => {}}
-        onExit={() => {}}
-      />,
+      <MantineProvider>
+        <BatchBar
+          device="desktop"
+          count={4}
+          excluded={[
+            { id: 't1', label: '退款', reason: '退款' },
+            { id: 't2', label: '账户互转', reason: '转账' },
+            { id: 't3', label: '调整', reason: '调整' },
+          ]}
+          categoryDisabled
+          categoryHint="含转账 / 退款 / 调整，或混选收支类型，不能批量改分类"
+          onCategory={() => {}}
+          onDelete={() => {}}
+          onSelectExpenseOnly={() => {}}
+          onExit={() => {}}
+        />
+      </MantineProvider>,
     )
 
     const summary = screen.getByText(/^已排除：/)

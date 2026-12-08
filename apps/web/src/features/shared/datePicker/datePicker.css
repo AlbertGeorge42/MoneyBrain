@@ -341,7 +341,7 @@
 .mb-dp-error {
   margin: 0;
   font-size: var(--mb-fs-0);
-  color: var(--mb-color-danger);
+  color: var(--mantine-color-error);
 }
 
 .mb-dp-zone:focus-visible,

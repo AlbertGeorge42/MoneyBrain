@@ -143,10 +143,10 @@
 .mb-set-error {
   margin: 0;
   padding: var(--mb-s-2) var(--mb-s-3);
-  border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-danger);
+  border: var(--mb-border-width) var(--mb-border-style) var(--mantine-color-error);
   border-radius: var(--mb-radius-sm);
   background: var(--mb-color-danger-bg);
-  color: var(--mb-color-danger);
+  color: var(--mantine-color-error);
   font-size: var(--mb-fs-0);
   line-height: var(--mb-lh-body);
 }
@@ -256,10 +256,10 @@
 .mb-set-danger-note {
   margin: 0;
   padding: var(--mb-s-3);
-  border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-danger);
+  border: var(--mb-border-width) var(--mb-border-style) var(--mantine-color-error);
   border-radius: var(--mb-radius-sm);
   background: var(--mb-color-danger-bg);
-  color: var(--mb-color-danger);
+  color: var(--mantine-color-error);
   font-size: var(--mb-fs-0);
   line-height: var(--mb-lh-body);
 }

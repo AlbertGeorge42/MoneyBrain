@@ -117,7 +117,7 @@
 /* 退款详情：关联原交易入口用中性文字 + 下划线，与交易跳转链接同一视觉语言；
    原交易的退款明细与跳转由 shared TxLink 统一提供。 */
 .mb-tx-refund-link-open:focus-visible {
-  outline: calc(var(--mb-border-width) * 2) var(--mb-border-style) var(--mb-color-focus);
+  outline: calc(var(--mb-border-width) * 2) var(--mb-border-style) var(--mb-color-accent);
   outline-offset: calc(var(--mb-border-width) * -1);
 }
 

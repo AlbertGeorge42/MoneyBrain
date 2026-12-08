@@ -16,6 +16,35 @@
   --mb-border-style: solid;
   --mb-border-style-dashed: dashed;
 
+  /* ===== Mantine 主题映射：字号 / 行高 / 间距 / 圆角 =====
+     Mantine 在 :root 注入 --mantine-font-size-* / -radius-* 等变量，值写的是 var(--mb-*)。
+     CSS 自定义属性在声明处解析 var()，所以被它引用的 token 必须同样定义在 :root；
+     放在 .mb-shell-root 上会在 :root 处解析失败，Mantine 组件拿到空值（如圆角变 0）。 */
+  --mb-fs-0: 12px;
+  --mb-fs-1: 13px;
+  --mb-fs-2: 14px;
+  --mb-fs-3: 16px;
+  --mb-fs-4: 20px;
+  --mb-fs-5: 28px;
+  --mb-fs-6: 40px;
+
+  --mb-lh-tight: 1.2;
+  --mb-lh-body: 1.55;
+
+  --mb-s-1: 4px;
+  --mb-s-2: 8px;
+  --mb-s-3: 12px;
+  --mb-s-4: 16px;
+  --mb-s-5: 24px;
+  --mb-s-6: 32px;
+  --mb-s-7: 48px;
+
+  --mb-radius-xs: 6px;
+  --mb-radius-sm: 10px;
+  --mb-radius-md: 14px;
+  --mb-radius-lg: 20px;
+  --mb-radius-pill: 999px;
+
   /* ===== Z-index（design-tokens §9.2，业务 CSS 禁止裸数字）===== */
   --mb-z-local-1: 1;
   --mb-z-local-2: 2;
@@ -34,28 +63,6 @@
  */
 .mb-shell-root,
 .mb-shell-portal {
-  /* 字号 */
-  --mb-fs-0: 12px;
-  --mb-fs-1: 13px;
-  --mb-fs-2: 14px;
-  --mb-fs-3: 16px;
-  --mb-fs-4: 20px;
-  --mb-fs-5: 28px;
-  --mb-fs-6: 40px;
-
-  /* 行高 */
-  --mb-lh-tight: 1.2;
-  --mb-lh-body: 1.55;
-
-  /* 间距 */
-  --mb-s-1: 4px;
-  --mb-s-2: 8px;
-  --mb-s-3: 12px;
-  --mb-s-4: 16px;
-  --mb-s-5: 24px;
-  --mb-s-6: 32px;
-  --mb-s-7: 48px;
-
   /* 密度与组件尺寸 */
   --mb-row-gap: 10px;
   --mb-card-pad: 20px;
@@ -81,13 +88,6 @@
   /* 视口底部固定区：合计条高度 / 批量条高度（batch bar 不参与 flex 收缩） */
   --mb-dock-h: 36px;
   --mb-dock-batch-h: 56px;
-
-  /* 圆角 */
-  --mb-radius-xs: 6px;
-  --mb-radius-sm: 10px;
-  --mb-radius-md: 14px;
-  --mb-radius-lg: 20px;
-  --mb-radius-pill: 999px;
 
   /* 动效 */
   --mb-dur-1: 150ms;

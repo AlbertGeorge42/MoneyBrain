@@ -138,7 +138,7 @@
 }
 
 .mb-ov-cat.is-active {
-  border-color: var(--mb-color-accent-fill);
+  border-color: var(--mantine-primary-color-filled);
   background: var(--mb-color-accent-soft);
   color: var(--mb-color-accent);
   font-weight: 600;
@@ -191,8 +191,8 @@
 }
 
 .mb-ov-account[aria-pressed='true'] {
-  border-color: var(--mb-color-accent-fill);
-  background: var(--mb-color-accent-fill);
+  border-color: var(--mantine-primary-color-filled);
+  background: var(--mantine-primary-color-filled);
   color: var(--mb-color-on-accent-fill);
   font-weight: 600;
 }
@@ -471,7 +471,7 @@
   padding: 0 var(--mb-s-3);
   border: 0;
   border-radius: var(--mb-radius-sm);
-  background: var(--mb-color-accent-fill);
+  background: var(--mantine-primary-color-filled);
   color: var(--mb-color-on-accent-fill);
   font-family: var(--mb-font-ui);
   font-size: var(--mb-fs-1);

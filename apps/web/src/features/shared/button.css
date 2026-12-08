@@ -39,7 +39,7 @@
 }
 
 .mb-shared-btn:focus-visible {
-  outline: calc(var(--mb-border-width) * 2) var(--mb-border-style) var(--mb-color-focus);
+  outline: calc(var(--mb-border-width) * 2) var(--mb-border-style) var(--mb-color-accent);
   outline-offset: calc(var(--mb-border-width) * 2);
 }
 
@@ -55,20 +55,21 @@
 
 /* ---- primary ---- */
 .mb-shared-btn--primary {
-  --btn-bg: var(--mb-color-accent-fill);
+  --btn-bg: var(--mantine-primary-color-filled);
   --btn-fg: var(--mb-color-on-accent-fill);
-  --btn-border: var(--mb-color-accent-fill);
+  --btn-border: var(--mantine-primary-color-filled);
   --btn-pad-x: var(--mb-s-4);
   --btn-weight: 600;
 }
 
+/* hover 混 text-primary（浅色压暗、深色提亮），pressed 混 on-accent-fill（两主题同值），不另存交互态 token。 */
 .mb-shared-btn--primary:hover {
-  border-color: var(--mb-color-accent-fill-hover);
-  background: var(--mb-color-accent-fill-hover);
+  border-color: color-mix(in srgb, var(--mantine-primary-color-filled) 90%, var(--mb-color-text-primary));
+  background: color-mix(in srgb, var(--mantine-primary-color-filled) 90%, var(--mb-color-text-primary));
 }
 
 .mb-shared-btn--primary:active {
-  background: var(--mb-color-accent-fill-pressed);
+  background: color-mix(in srgb, var(--mantine-primary-color-filled) 85%, var(--mb-color-on-accent-fill));
 }
 
 /* 错误态必须让主按钮看得出不可点。 */
@@ -89,33 +90,6 @@
 
 .mb-shared-btn--ghost:hover {
   color: var(--mb-color-text-primary);
-}
-
-/* ---- danger / danger-solid（危险语义色，不与 expense 金额方向色共用） ---- */
-.mb-shared-btn--danger {
-  --btn-bg: transparent;
-  --btn-border: var(--mb-color-danger);
-  --btn-fg: var(--mb-color-danger);
-}
-
-.mb-shared-btn--danger:hover,
-.mb-shared-btn--danger.is-armed {
-  background: var(--mb-color-danger-bg);
-}
-
-.mb-shared-btn--danger.is-armed {
-  --btn-weight: 600;
-}
-
-.mb-shared-btn--danger-solid {
-  --btn-bg: var(--mb-color-danger-solid);
-  --btn-border: var(--mb-color-danger-solid);
-  --btn-fg: var(--mb-color-on-danger);
-  --btn-weight: 600;
-}
-
-.mb-shared-btn--danger-solid:hover {
-  filter: brightness(0.94);
 }
 
 /* ---- clear（日期面板的轻量清除） ---- */
@@ -157,7 +131,7 @@
 }
 
 .mb-shared-link-btn:focus-visible {
-  outline: calc(var(--mb-border-width) * 2) var(--mb-border-style) var(--mb-color-focus);
+  outline: calc(var(--mb-border-width) * 2) var(--mb-border-style) var(--mb-color-accent);
   outline-offset: calc(var(--mb-border-width) * 2);
 }
 
