@@ -4,7 +4,7 @@
 .mb-rp-sankey {
   display: flex;
   flex-direction: column;
-  gap: var(--mb-s-2);
+  gap: var(--mb-space-2);
   min-width: 0;
 }
 
@@ -12,16 +12,16 @@
 .mb-rp-sankey-legend {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--mb-s-1) var(--mb-s-4);
+  gap: var(--mb-space-1) var(--mb-space-4);
 }
 
 .mb-rp-sankey-legend-item {
   display: inline-flex;
   align-items: center;
-  gap: var(--mb-s-1);
+  gap: var(--mb-space-1);
   color: var(--mb-color-text-secondary);
-  font-family: var(--mb-font-ui);
-  font-size: var(--mb-fs-0);
+  font-family: var(--mb-font);
+  font-size: var(--mb-font-size-0);
 }
 
 .mb-rp-sankey-legend-item::before {
@@ -51,11 +51,11 @@
 }
 
 .mb-rp-sankey-fail {
-  padding: var(--mb-s-3);
+  padding: var(--mb-space-3);
   border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-expense);
   border-radius: var(--mb-radius-sm);
   background: var(--mb-color-expense-bg);
   color: var(--mb-color-text-primary);
-  font-size: var(--mb-fs-1);
+  font-size: var(--mb-font-size-1);
   line-height: 1.5;
 }

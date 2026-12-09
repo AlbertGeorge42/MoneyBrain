@@ -47,7 +47,9 @@ function MetricValue({ metric }: { metric: ReportMetric }) {
     <>
       <span className={`mb-rp-metric-value mb-rp-metric-value--${metric.tone ?? 'neutral'}`}>{metric.value}</span>
       {metric.prediction && (
-        <span className="mb-rp-metric-split">{metric.prediction.split}</span>
+        <span className="mb-rp-metric-split" title={metric.prediction.split}>
+          {metric.prediction.split}
+        </span>
       )}
     </>
   )

@@ -1,11 +1,11 @@
 /* ===== 预算卡片：总览嵌入与预算页共用，样式归预算所有 ===== */
 .mb-bg-badge {
   flex: none;
-  padding: var(--mb-s-1) var(--mb-s-2);
+  padding: var(--mb-space-1) var(--mb-space-2);
   border-radius: var(--mb-radius-pill);
   background: var(--mb-color-accent-soft);
   color: var(--mb-color-accent);
-  font-size: var(--mb-fs-0);
+  font-size: var(--mb-font-size-0);
   font-weight: 600;
   white-space: nowrap;
 }
@@ -13,33 +13,33 @@
 .mb-bg-list {
   display: flex;
   flex-direction: column;
-  gap: var(--mb-row-gap);
+  gap: 10px;
 }
 
 .mb-ov-budget-row {
   display: flex;
   flex-direction: column;
-  gap: var(--mb-s-1);
+  gap: var(--mb-space-1);
 }
 
 .mb-bg-row-head {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: var(--mb-s-2);
+  gap: var(--mb-space-2);
 }
 
 .mb-bg-meta {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: var(--mb-s-2);
-  font-size: var(--mb-fs-0);
+  gap: var(--mb-space-2);
+  font-size: var(--mb-font-size-0);
   color: var(--mb-color-text-secondary);
 }
 
 .mb-ov-budget-name {
-  font-size: var(--mb-fs-1);
+  font-size: var(--mb-font-size-1);
   font-weight: 500;
   color: var(--mb-color-text-primary);
 }
@@ -47,9 +47,9 @@
 .mb-bg-percent {
   display: inline-flex;
   align-items: center;
-  gap: var(--mb-s-1);
-  font-family: var(--mb-font-num);
-  font-size: var(--mb-fs-0);
+  gap: var(--mb-space-1);
+  font-family: var(--mb-font);
+  font-size: var(--mb-font-size-0);
   color: var(--mb-color-text-secondary);
 }
 
@@ -65,7 +65,7 @@
 .mb-bg-limit {
   display: inline-flex;
   align-items: center;
-  gap: var(--mb-s-1);
+  gap: var(--mb-space-1);
 }
 
 .mb-bg-over {

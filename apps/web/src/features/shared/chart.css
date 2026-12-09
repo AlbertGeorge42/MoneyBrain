@@ -4,12 +4,12 @@
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: var(--mb-s-3);
+  gap: var(--mb-space-3);
 }
 
 .mb-shared-sec-desc {
-  margin: var(--mb-s-1) 0 0;
-  font-size: var(--mb-fs-0);
+  margin: var(--mb-space-1) 0 0;
+  font-size: var(--mb-font-size-0);
   color: var(--mb-color-text-tertiary);
 }
 
@@ -17,7 +17,7 @@
 .mb-shared-foot {
   align-self: flex-start;
   margin-top: auto;
-  padding-top: var(--mb-s-2);
+  padding-top: var(--mb-space-2);
   border-top: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border);
   width: 100%;
   justify-content: space-between;
@@ -25,7 +25,7 @@
 
 .mb-shared-inline {
   margin: 0;
-  font-size: var(--mb-fs-1);
+  font-size: var(--mb-font-size-1);
   color: var(--mb-color-text-tertiary);
 }
 
@@ -36,8 +36,8 @@
   align-items: center;
   justify-content: center;
   flex: none;
-  width: calc(var(--mb-s-5) - var(--mb-s-1));
-  height: calc(var(--mb-s-5) - var(--mb-s-1));
+  width: calc(var(--mb-space-5) - var(--mb-space-1));
+  height: calc(var(--mb-space-5) - var(--mb-space-1));
   border-radius: var(--mb-radius-xs);
 }
 

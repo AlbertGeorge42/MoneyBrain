@@ -3,7 +3,7 @@
 .mb-shared-period {
   display: inline-flex;
   align-items: center;
-  gap: var(--mb-s-2);
+  gap: var(--mb-space-2);
   min-width: 0;
 }
 
@@ -11,8 +11,8 @@
 .mb-rp-time-picker {
   display: flex;
   align-items: center;
-  gap: var(--mb-s-1);
-  padding: var(--mb-s-1);
+  gap: var(--mb-space-1);
+  padding: var(--mb-space-1);
   border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border);
   border-radius: var(--mb-radius-sm);
   background: var(--mb-color-surface-raised);
@@ -20,8 +20,8 @@
 
 .mb-shared-bar-label {
   min-width: 74px;
-  font-family: var(--mb-font-num);
-  font-size: var(--mb-fs-1);
+  font-family: var(--mb-font);
+  font-size: var(--mb-font-size-1);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   text-align: center;
@@ -29,7 +29,7 @@
 }
 
 .mb-shared-bar-note {
-  font-size: var(--mb-fs-0);
+  font-size: var(--mb-font-size-0);
   color: var(--mb-color-text-tertiary);
   white-space: nowrap;
 }

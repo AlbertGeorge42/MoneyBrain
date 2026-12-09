@@ -2,7 +2,7 @@
 
 .mb-shell-desktop-shell {
   display: grid;
-  grid-template-columns: var(--mb-sidebar-w) minmax(0, 1fr);
+  grid-template-columns: var(--mb-sidebar-width) minmax(0, 1fr);
   min-height: 100%;
   background: var(--mb-color-surface);
   color: var(--mb-color-text-primary);
@@ -14,14 +14,14 @@
   align-self: start;
   display: flex;
   flex-direction: column;
-  gap: var(--mb-s-5);
+  gap: var(--mb-space-5);
   /* 固定为视口高：页脚用 margin-top:auto 吸底，不随页面内容总高移动。
      若用 min-height:100%，侧栏会随内容长高，页脚在长页面上永远不可见。 */
   height: 100vh;
   /* 底部为固定的「记一笔」留位：按钮贴视口底 38px，页脚再让 16px 间距；
      报表页内容略高于视口（滚动 0 时页脚最低），也要保证不与按钮相交。 */
-  padding: var(--mb-s-5) var(--mb-s-4)
-    calc(var(--mb-s-5) + var(--mb-control-h) + var(--mb-s-4));
+  padding: var(--mb-space-5) var(--mb-space-4)
+    calc(var(--mb-space-5) + var(--mb-control-height-md) + var(--mb-space-4));
   background: var(--mb-color-surface-sunken);
   border-right: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border);
 }
@@ -29,21 +29,21 @@
 .mb-shell-brand {
   display: flex;
   align-items: center;
-  gap: var(--mb-s-3);
-  padding: 0 var(--mb-s-1);
+  gap: var(--mb-space-3);
+  padding: 0 var(--mb-space-1);
 }
 
 .mb-shell-mark {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: calc(var(--mb-touch) - var(--mb-s-3));
-  height: calc(var(--mb-touch) - var(--mb-s-3));
+  width: calc(var(--mb-touch) - var(--mb-space-3));
+  height: calc(var(--mb-touch) - var(--mb-space-3));
   border-radius: var(--mb-radius-sm);
   background: var(--mantine-primary-color-filled);
   color: var(--mb-color-on-accent-fill);
-  font-family: var(--mb-font-display);
-  font-size: var(--mb-fs-1);
+  font-family: var(--mb-font);
+  font-size: var(--mb-font-size-1);
   font-weight: 600;
   letter-spacing: 0.02em;
 }
@@ -51,20 +51,20 @@
 .mb-shell-copy {
   display: flex;
   flex-direction: column;
-  gap: var(--mb-s-1);
+  gap: var(--mb-space-1);
 }
 
 .mb-shell-name {
-  font-family: var(--mb-font-display);
-  font-size: var(--mb-fs-3);
+  font-family: var(--mb-font);
+  font-size: var(--mb-font-size-3);
   font-weight: 600;
-  line-height: var(--mb-lh-tight);
+  line-height: var(--mb-line-height-tight);
 }
 
 .mb-shell-side-nav {
   display: flex;
   flex-direction: column;
-  gap: var(--mb-s-1);
+  gap: var(--mb-space-1);
 }
 
 /* 侧栏导航项：共享 Button + pressed 负责状态，这里只保留布局与左侧指示条。 */
@@ -74,15 +74,15 @@
 
 .mb-shell-side-nav-item .mb-shared-btn-label {
   width: 100%;
-  gap: var(--mb-s-3);
+  gap: var(--mb-space-3);
 }
 
 .mb-shell-side-nav-item[data-pressed='true']::before {
   content: '';
   position: absolute;
   left: 0;
-  top: var(--mb-s-3);
-  bottom: var(--mb-s-3);
+  top: var(--mb-space-3);
+  bottom: var(--mb-space-3);
   width: calc(var(--mb-border-width) * 3);
   border-radius: var(--mb-radius-pill);
   background: var(--mb-color-accent);
@@ -90,13 +90,13 @@
 
 .mb-shell-kbd {
   margin-left: auto;
-  padding: 0 var(--mb-s-1);
+  padding: 0 var(--mb-space-1);
   border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border);
   border-radius: var(--mb-radius-xs);
-  font-family: var(--mb-font-num);
-  font-size: var(--mb-fs-0);
+  font-family: var(--mb-font);
+  font-size: var(--mb-font-size-0);
   font-weight: 400;
-  line-height: var(--mb-lh-body);
+  line-height: var(--mb-line-height-body);
   color: var(--mb-color-text-tertiary);
 }
 
@@ -105,37 +105,37 @@
    脱离画布 transform 的包含块，才真正相对视口固定。 */
 .mb-shell-add {
   position: fixed;
-  left: var(--mb-s-4);
+  left: var(--mb-space-4);
   bottom: 0;
-  z-index: var(--mb-z-dock);
+  z-index: var(--mb-layer-dock);
   /* 图标 + 文字用 flex 居中：原生按钮的行内基线对齐会把 16px 图标抬到 13px 文字的
      基线之上，且行内空白被 JSX 剪掉后图标会贴住首字。 */
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--mb-s-1);
-  width: calc(var(--mb-sidebar-w) - var(--mb-s-4) * 2);
+  gap: var(--mb-space-1);
+  width: calc(var(--mb-sidebar-width) - var(--mb-space-4) * 2);
   box-shadow: var(--mb-sh-2);
 }
 
 .mb-shell-foot {
   display: flex;
   flex-direction: column;
-  gap: var(--mb-s-1);
+  gap: var(--mb-space-1);
   margin-top: auto;
-  padding-top: var(--mb-s-4);
+  padding-top: var(--mb-space-4);
   border-top: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border);
 }
 
 .mb-shell-foot-label {
-  font-size: var(--mb-fs-0);
+  font-size: var(--mb-font-size-0);
   color: var(--mb-color-text-tertiary);
 }
 
 .mb-shell-foot-value {
-  font-family: var(--mb-font-num);
-  font-size: var(--mb-fs-4);
-  line-height: var(--mb-lh-tight);
+  font-family: var(--mb-font);
+  font-size: var(--mb-font-size-4);
+  line-height: var(--mb-line-height-tight);
 }
 
 .mb-shell-foot-value--positive {
@@ -153,14 +153,14 @@
 .mb-shell-foot-meta {
   display: flex;
   align-items: center;
-  gap: var(--mb-s-2);
-  font-size: var(--mb-fs-0);
+  gap: var(--mb-space-2);
+  font-size: var(--mb-font-size-0);
   color: var(--mb-color-text-tertiary);
 }
 
 .mb-shell-dot {
-  width: var(--mb-s-2);
-  height: var(--mb-s-2);
+  width: var(--mb-space-2);
+  height: var(--mb-space-2);
   border-radius: var(--mb-radius-pill);
   background: var(--mb-color-text-tertiary);
 }
@@ -181,11 +181,11 @@
 .mb-shell-content {
   display: flex;
   flex-direction: column;
-  gap: var(--mb-section-gap);
+  gap: var(--mb-space-4);
   width: 100%;
-  max-width: var(--mb-content-max);
+  max-width: 1120px;
   margin: 0 auto;
-  padding: var(--mb-page-pad);
+  padding: 28px;
 }
 
 /* ===== 窄桌面（768–1023）：侧栏收为 64px 图标轨 =====
@@ -193,13 +193,13 @@
    标签仍留在 DOM 里，悬停 / 聚焦时以 tooltip 呈现；不做悬停自动展开。 */
 @media (min-width: 768px) and (max-width: 1023px) {
   .mb-shell-desktop-shell {
-    grid-template-columns: var(--mb-sidebar-w-rail) minmax(0, 1fr);
+    grid-template-columns: var(--mb-sidebar-rail-width) minmax(0, 1fr);
   }
 
   .mb-shell-sidebar {
     /* tooltip 要越过内容区绘制：侧栏抬高到 dock 层，并把内距收到图标轨可用的 8。 */
-    z-index: var(--mb-z-dock);
-    padding-inline: var(--mb-s-2);
+    z-index: var(--mb-layer-dock);
+    padding-inline: var(--mb-space-2);
   }
 
   .mb-shell-brand {
@@ -221,18 +221,18 @@
   /* 标签本身就是 tooltip：绝对定位到轨道右侧，不额外造一份文案。 */
   .mb-shell-side-nav-item > span {
     position: absolute;
-    left: calc(100% + var(--mb-s-2));
+    left: calc(100% + var(--mb-space-2));
     top: 50%;
     transform: translateY(-50%);
-    padding: var(--mb-s-1) var(--mb-s-2);
+    padding: var(--mb-space-1) var(--mb-space-2);
     border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border);
     border-radius: var(--mb-radius-xs);
     background: var(--mb-color-surface-raised);
     box-shadow: var(--mb-sh-1);
     color: var(--mb-color-text-primary);
-    font-size: var(--mb-fs-2);
+    font-size: var(--mb-font-size-2);
     font-weight: 500;
-    line-height: var(--mb-lh-tight);
+    line-height: var(--mb-line-height-tight);
     white-space: nowrap;
     opacity: 0;
     pointer-events: none;
@@ -246,8 +246,8 @@
 
   /* 记一笔按钮经 portal 挂到 body，无法用 .mb-shell-sidebar 限定作用域。 */
   .mb-shell-add {
-    left: var(--mb-s-2);
-    width: calc(var(--mb-sidebar-w-rail) - var(--mb-s-2) * 2);
+    left: var(--mb-space-2);
+    width: calc(var(--mb-sidebar-rail-width) - var(--mb-space-2) * 2);
     gap: 0;
     font-size: 0;
   }
@@ -264,42 +264,25 @@
   color: var(--mb-color-text-primary);
 }
 
-.mb-shell-status {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: var(--mb-s-6);
-  padding: 0 var(--mb-s-5);
-  font-family: var(--mb-font-num);
-  font-size: var(--mb-fs-0);
-  color: var(--mb-color-text-secondary);
-}
-
-.mb-shell-status-icons {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--mb-s-1);
-}
-
 .mb-shell-mobile-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: var(--mb-s-2) var(--mb-page-pad-mobile);
+  padding: var(--mb-space-2) var(--mb-page-padding-mobile);
 }
 
 .mb-shell-mobile-title {
   margin: 0;
-  font-family: var(--mb-font-display);
-  font-size: var(--mb-fs-5);
+  font-family: var(--mb-font);
+  font-size: var(--mb-font-size-5);
   font-weight: 600;
-  line-height: var(--mb-lh-tight);
+  line-height: var(--mb-line-height-tight);
 }
 
 .mb-shell-head-actions {
   display: inline-flex;
   align-items: center;
-  gap: var(--mb-s-1);
+  gap: var(--mb-space-1);
 }
 
 .mb-shell-scroll {
@@ -307,25 +290,26 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--mb-section-gap);
-  padding: var(--mb-s-2) var(--mb-page-pad-mobile)
-    calc(var(--mb-touch) + var(--mb-s-7) + var(--mb-s-5) + env(safe-area-inset-bottom));
+  gap: var(--mb-space-4);
+  padding: var(--mb-space-2) var(--mb-page-padding-mobile)
+    calc(var(--mb-mobile-fab-bottom) + var(--mb-control-height-lg) + var(--mb-space-2) + env(safe-area-inset-bottom));
   overflow-y: auto;
 }
 
 /* 报表页：移动端给浮动按钮留一条不参与滚动的底部通道。
-   浮层占据「底距 44+24、高 56」的带；滚动区底缘 = 导航高 60 + 外面距 68 = 128，
-   恰在浮层顶缘（124）之上，环 / 图例 / 中心读数在任何滚动位置都不会滚到浮层下方。
-   通道高度 = 浮层底距，原滚动区的 44+32+24 触控留白在报表页由通道取代。 */
+   浮层占据「底距 76、高 44」的带；滚动区底缘 = 导航高 68 + 外面距 76 = 144，
+   恰在浮层顶缘（120）之上，环 / 图例 / 中心读数在任何滚动位置都不会滚到浮层下方。
+   通道高度 = 浮层底距，原滚动区的触控留白在报表页由通道取代。 */
 .mb-shell-mobile-shell[data-page='reports'] .mb-shell-scroll {
-  margin-bottom: calc(var(--mb-touch) + var(--mb-s-5) + env(safe-area-inset-bottom));
-  padding-bottom: var(--mb-s-5);
+  margin-bottom: calc(var(--mb-mobile-fab-bottom) + env(safe-area-inset-bottom));
+  padding-bottom: var(--mb-space-5);
 }
 
 .mb-shell-mobile-nav {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  min-height: calc(var(--mb-touch) + var(--mb-s-4));
+  align-items: center;
+  min-height: var(--mb-mobile-nav-height);
   padding-bottom: env(safe-area-inset-bottom);
   background: var(--mb-color-surface-raised);
   border-top: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border);
@@ -338,7 +322,7 @@
 
 .mb-shell-mobile-nav-item .mb-shared-btn-label {
   flex-direction: column;
-  gap: var(--mb-s-1);
+  gap: var(--mb-space-1);
 }
 
 .mb-shell-mobile-nav-item[data-pressed='true']::before {
@@ -346,7 +330,7 @@
   position: absolute;
   top: 0;
   left: 50%;
-  width: calc(var(--mb-s-5) - var(--mb-s-1));
+  width: calc(var(--mb-space-5) - var(--mb-space-1));
   height: calc(var(--mb-border-width) * 3);
   border-radius: var(--mb-radius-pill);
   background: var(--mb-color-accent);
@@ -357,7 +341,7 @@
 .mb-shell-fab {
   position: absolute;
   left: 50%;
-  bottom: calc(var(--mb-touch) + var(--mb-s-5) + env(safe-area-inset-bottom));
-  z-index: var(--mb-z-fab);
+  bottom: calc(var(--mb-mobile-fab-bottom) + env(safe-area-inset-bottom));
+  z-index: var(--mb-layer-fab);
   transform: translateX(-50%);
 }

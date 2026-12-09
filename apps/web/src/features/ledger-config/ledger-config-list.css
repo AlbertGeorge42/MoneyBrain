@@ -8,7 +8,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--mb-s-3);
+  gap: var(--mb-space-3);
   flex-wrap: wrap;
 }
 
@@ -17,7 +17,7 @@
 .mb-set-config {
   display: flex;
   flex-direction: column;
-  gap: var(--mb-s-4);
+  gap: var(--mb-space-4);
   min-width: 0;
 }
 
@@ -46,9 +46,9 @@
   position: relative;
   display: flex;
   align-items: center;
-  gap: var(--mb-s-2);
-  min-height: var(--mb-btn-h-lg);
-  padding: 0 var(--mb-s-3);
+  gap: var(--mb-space-2);
+  min-height: var(--mb-control-height-lg);
+  padding: 0 var(--mb-space-3);
   border-bottom: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border);
 }
 
@@ -67,19 +67,19 @@
 
 /* 折叠与占位同宽；视觉、状态由 shared IconButton 负责。 */
 .mb-set-fold {
-  margin-left: calc(var(--mb-s-2) * -1);
+  margin-left: calc(var(--mb-space-2) * -1);
 }
 
 /* 占位与折叠按钮同宽，保证有 / 无子类别的行图标严格对齐。 */
 .mb-set-child-space {
   flex: none;
-  width: var(--mb-btn-h-sm);
-  margin-left: calc(var(--mb-s-2) * -1);
+  width: var(--mb-control-height-sm);
+  margin-left: calc(var(--mb-space-2) * -1);
 }
 
 /* 一 / 二级图标对齐：占位与折叠位同宽，子级不额外缩进；层级只靠字重。 */
 .mb-settings-host .mb-set-row.is-child {
-  padding-left: var(--mb-s-3);
+  padding-left: var(--mb-space-3);
 }
 
 .mb-set-drag {
@@ -151,7 +151,7 @@
 .mb-set-name {
   flex: 1 1 auto;
   min-width: 0;
-  font-size: var(--mb-fs-1);
+  font-size: var(--mb-font-size-1);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -162,9 +162,9 @@
   flex: 0 1 auto;
   min-width: 0;
   margin-left: auto;
-  padding-left: var(--mb-s-2);
-  font-family: var(--mb-font-num);
-  font-size: var(--mb-fs-0);
+  padding-left: var(--mb-space-2);
+  font-family: var(--mb-font);
+  font-size: var(--mb-font-size-0);
   color: var(--mb-color-text-tertiary);
   white-space: nowrap;
   overflow: hidden;
@@ -182,14 +182,14 @@
 
 .mb-set-menu {
   position: absolute;
-  top: calc(100% - var(--mb-s-1));
+  top: calc(100% - var(--mb-space-1));
   right: 0;
-  z-index: var(--mb-z-popover);
+  z-index: var(--mb-layer-popover);
   display: flex;
   flex-direction: column;
   min-width: 200px;
   max-width: 260px;
-  padding: var(--mb-s-1);
+  padding: var(--mb-space-1);
   border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border);
   border-radius: var(--mb-radius-sm);
   background: var(--mb-color-surface-raised);
@@ -213,7 +213,7 @@
 .mb-set-toolbar-actions {
   display: flex;
   align-items: center;
-  gap: var(--mb-s-2);
+  gap: var(--mb-space-2);
   flex-wrap: wrap;
 }
 
@@ -222,15 +222,15 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--mb-s-2);
-  padding: var(--mb-s-6) var(--mb-s-4);
+  gap: var(--mb-space-2);
+  padding: var(--mb-space-6) var(--mb-space-4);
   color: var(--mb-color-text-tertiary);
   text-align: center;
 }
 
 .mb-set-list-empty p {
   margin: 0;
-  font-size: var(--mb-fs-1);
+  font-size: var(--mb-font-size-1);
   color: var(--mb-color-text-secondary);
 }
 
@@ -241,8 +241,8 @@
 
 .mb-set-list-empty > span {
   max-width: 300px;
-  font-size: var(--mb-fs-0);
-  line-height: var(--mb-lh-body);
+  font-size: var(--mb-font-size-0);
+  line-height: var(--mb-line-height-body);
 }
 
 /* 双宿主的移动端热区覆盖：设置页与报表设置抽屉共用同一套行模板。
@@ -252,17 +252,17 @@
 }
 
 .mb-settings-host[data-device='mobile'] .mb-set-fold {
-  margin-left: calc(var(--mb-s-3) * -1);
+  margin-left: calc(var(--mb-space-3) * -1);
 }
 
 /* 与上面的移动端折叠位同宽，保证一级 / 二级图标起点一致。 */
 .mb-settings-host[data-device='mobile'] .mb-set-child-space {
-  width: var(--mb-btn-h-lg);
-  margin-left: calc(var(--mb-s-3) * -1);
+  width: var(--mb-control-height-lg);
+  margin-left: calc(var(--mb-space-3) * -1);
 }
 
 .mb-settings-host[data-device='mobile'] .mb-set-menu-item {
-  min-height: var(--mb-btn-h-lg);
+  min-height: var(--mb-control-height-lg);
 }
 
 

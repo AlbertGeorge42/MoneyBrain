@@ -10,11 +10,11 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--mb-s-2);
-  padding: 6px var(--mb-s-3);
+  gap: var(--mb-space-2);
+  padding: 6px var(--mb-space-3);
   border-bottom: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border);
   background: transparent;
-  font-size: var(--mb-fs-0);
+  font-size: var(--mb-font-size-0);
   color: var(--mb-color-text-tertiary);
 }
 
@@ -24,15 +24,15 @@
 
 /* 「未来」分组用数字自证：本组笔数与合计并列，与页脚本月合计区分。 */
 .mb-tx-group-count {
-  margin-left: var(--mb-s-2);
+  margin-left: var(--mb-space-2);
 }
 
 .mb-tx-row {
   display: flex;
   align-items: center;
-  gap: var(--mb-s-3);
-  min-height: var(--mb-tx-row-h);
-  padding: var(--mb-s-2) var(--mb-s-3);
+  gap: var(--mb-space-3);
+  min-height: 54px;
+  padding: var(--mb-space-2) var(--mb-space-3);
   border-bottom: var(--mb-border-width) var(--mb-border-style-dashed) var(--mb-color-border);
   background: transparent;
   color: var(--mb-color-text-primary);
@@ -47,7 +47,7 @@
 /* 移动端行：与 PC 同一套信息结构与字体，只收紧行距、放大图标与点击区。 */
 .mb-tx-row.is-mobile {
   min-height: var(--mb-touch);
-  padding: var(--mb-s-3) var(--mb-card-pad-compact);
+  padding: var(--mb-space-3) var(--mb-space-3);
   border-bottom-style: solid;
 }
 
@@ -62,8 +62,8 @@
 }
 
 .mb-tx-row .mb-shared-icon {
-  width: var(--mb-tx-icon);
-  height: var(--mb-tx-icon);
+  width: 26px;
+  height: 26px;
 }
 
 .mb-tx-main {
@@ -78,34 +78,34 @@
 .mb-tx-secondary {
   display: flex;
   align-items: baseline;
-  gap: var(--mb-s-1);
+  gap: var(--mb-space-1);
   min-width: 0;
 }
 
 .mb-tx-cat-name {
   flex: none;
-  font-size: var(--mb-fs-1);
+  font-size: var(--mb-font-size-1);
   font-weight: 600;
   color: var(--mb-color-text-primary);
-  line-height: var(--mb-lh-tight);
+  line-height: var(--mb-line-height-tight);
 }
 
 /* 备注与分类名同一套字重与颜色，靠图标、间距与「·」区分主次。 */
 .mb-tx-note {
   min-width: 0;
   overflow: hidden;
-  font-size: var(--mb-fs-1);
+  font-size: var(--mb-font-size-1);
   font-weight: 600;
   color: var(--mb-color-text-primary);
-  line-height: var(--mb-lh-tight);
+  line-height: var(--mb-line-height-tight);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .mb-tx-secondary {
-  font-size: var(--mb-fs-0);
+  font-size: var(--mb-font-size-0);
   color: var(--mb-color-text-tertiary);
-  line-height: var(--mb-lh-tight);
+  line-height: var(--mb-line-height-tight);
 }
 
 .mb-tx-account {
@@ -128,14 +128,14 @@
   min-width: 0;
   overflow: hidden;
   color: var(--mb-color-text-tertiary);
-  font-size: var(--mb-fs-0);
+  font-size: var(--mb-font-size-0);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .mb-tx-refund-tag::before {
   content: '·';
-  margin-right: var(--mb-s-1);
+  margin-right: var(--mb-space-1);
   color: var(--mb-color-text-tertiary);
 }
 
@@ -176,7 +176,7 @@
 
 .mb-tx-sep {
   flex: none;
-  font-size: var(--mb-fs-0);
+  font-size: var(--mb-font-size-0);
   line-height: 1;
   color: var(--mb-color-text-tertiary);
 }
@@ -191,14 +191,14 @@
 .mb-tx-excluded {
   flex: none;
   color: var(--mb-color-warning);
-  font-size: var(--mb-fs-0);
-  line-height: var(--mb-lh-tight);
+  font-size: var(--mb-font-size-0);
+  line-height: var(--mb-line-height-tight);
   white-space: nowrap;
 }
 
 .mb-tx-excluded::before {
   content: '·';
-  margin-right: var(--mb-s-1);
+  margin-right: var(--mb-space-1);
   color: var(--mb-color-text-tertiary);
 }
 
@@ -213,9 +213,9 @@
 
 .mb-tx-amount {
   flex: none;
-  font-family: var(--mb-font-num);
-  font-size: var(--mb-fs-2);
-  line-height: var(--mb-lh-tight);
+  font-family: var(--mb-font);
+  font-size: var(--mb-font-size-2);
+  line-height: var(--mb-line-height-tight);
   text-align: right;
   white-space: nowrap;
 }

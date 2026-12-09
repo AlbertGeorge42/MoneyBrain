@@ -25,9 +25,9 @@
 }
 .mb-rp-empty-line {
   margin: 0;
-  padding: var(--mb-s-3) 0;
+  padding: var(--mb-space-3) 0;
   color: var(--mb-color-text-tertiary);
-  font-size: var(--mb-fs-1);
+  font-size: var(--mb-font-size-1);
 }
 
 /* 资产分布的 .mb-rp-allocation / -row 定义在 report-charts.css，下钻面板直接复用。 */
@@ -37,41 +37,41 @@
 .mb-rp-drill {
   display: flex;
   flex-direction: column;
-  gap: var(--mb-s-2);
+  gap: var(--mb-space-2);
 }
 
 .mb-rp-drill-head {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: var(--mb-s-2);
-  padding-bottom: var(--mb-s-2);
+  gap: var(--mb-space-2);
+  padding-bottom: var(--mb-space-2);
   border-bottom: 1px solid var(--mb-color-border);
 }
 
 .mb-rp-drill-label {
-  font-size: var(--mb-fs-1);
+  font-size: var(--mb-font-size-1);
   color: var(--mb-color-text-secondary);
 }
 
 .mb-rp-drill-amount {
-  font-family: var(--mb-font-display);
-  font-size: var(--mb-fs-4);
+  font-family: var(--mb-font);
+  font-size: var(--mb-font-size-4);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
 .mb-rp-drill-title {
-  margin: var(--mb-s-2) 0 0;
-  font-family: var(--mb-font-display);
-  font-size: var(--mb-fs-2);
+  margin: var(--mb-space-2) 0 0;
+  font-family: var(--mb-font);
+  font-size: var(--mb-font-size-2);
   font-weight: 600;
 }
 
 .mb-rp-chart-note {
-  margin: var(--mb-s-2) 0 0;
+  margin: var(--mb-space-2) 0 0;
   color: var(--mb-color-text-tertiary);
-  font-size: var(--mb-fs-0);
+  font-size: var(--mb-font-size-0);
   line-height: 1.5;
 }
 
@@ -79,10 +79,10 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--mb-s-2);
-  min-height: var(--mb-btn-h-md);
+  gap: var(--mb-space-2);
+  min-height: var(--mb-control-height-md);
   border-bottom: 1px solid color-mix(in srgb, var(--mb-color-border) 70%, transparent);
-  font-size: var(--mb-fs-1);
+  font-size: var(--mb-font-size-1);
 }
 .mb-rp-drill-row > div {
   display: flex;
@@ -92,13 +92,13 @@
 }
 
 .mb-rp-drill-meta {
-  font-size: var(--mb-fs-0);
+  font-size: var(--mb-font-size-0);
   color: var(--mb-color-text-tertiary);
 }
 
 .mb-rp-drill-value {
   flex: none;
-  font-family: var(--mb-font-num);
+  font-family: var(--mb-font);
   font-variant-numeric: tabular-nums;
 }
 
@@ -111,18 +111,18 @@
 
 /* Switch 的禁用原因文案：与配置抽屉共用的轻量说明。 */
 .mb-rp-page[data-device='mobile'] .mb-rp-drill-row {
-  min-height: var(--mb-btn-h-lg);
+  min-height: var(--mb-control-height-lg);
 }
 /* ===== 预测标记 ===== */
 .mb-rp-predict-badge {
   display: inline-flex;
   align-items: center;
-  margin-left: var(--mb-s-1);
+  margin-left: var(--mb-space-1);
   padding: 0 4px;
   border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border-strong);
   border-radius: var(--mb-radius-xs);
   color: var(--mb-color-text-secondary);
-  font-size: var(--mb-fs-0);
+  font-size: var(--mb-font-size-0);
   font-weight: 500;
   line-height: 1.4;
   vertical-align: baseline;
@@ -139,6 +139,6 @@
 .mb-rp-predict-note {
   margin: 0;
   color: var(--mb-color-text-tertiary);
-  font-size: var(--mb-fs-0);
+  font-size: var(--mb-font-size-0);
   line-height: 1.45;
 }

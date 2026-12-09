@@ -13,20 +13,20 @@
 
 /* 总览 / 预算 / 快速记账共用的底部抽屉 variant，基础视觉只在这里定义。 */
 .mb-shared-sheet {
-  max-height: calc(var(--mb-mobile-h) - var(--mb-s-7));
+  max-height: calc(100% - var(--mb-space-7));
   border-top-left-radius: var(--mb-radius-lg);
   border-top-right-radius: var(--mb-radius-lg);
   background: var(--mb-color-surface-raised);
 }
 
 .mb-rp-sheet-head {
-  padding: var(--mb-s-3) var(--mb-s-4);
+  padding: var(--mb-space-3) var(--mb-space-4);
   border-bottom: 1px solid var(--mb-color-border);
 }
 
 .mb-rp-sheet-title {
-  font-family: var(--mb-font-display);
-  font-size: var(--mb-fs-3);
+  font-family: var(--mb-font);
+  font-size: var(--mb-font-size-3);
   font-weight: 600;
 }
 
@@ -40,8 +40,8 @@
 }
 
 .mb-rp-sheet-close {
-  width: var(--mb-btn-h-lg);
-  height: var(--mb-btn-h-lg);
+  width: var(--mb-control-height-lg);
+  height: var(--mb-control-height-lg);
   color: var(--mb-color-text-secondary);
 }
 

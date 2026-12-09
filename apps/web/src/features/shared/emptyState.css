@@ -2,8 +2,8 @@
 
 .mb-shared-empty {
   align-items: center;
-  gap: var(--mb-s-3);
-  padding: var(--mb-s-6) var(--mb-s-4);
+  gap: var(--mb-space-3);
+  padding: var(--mb-space-6) var(--mb-space-4);
   text-align: center;
 }
 
@@ -19,16 +19,16 @@
 }
 
 .mb-shared-empty-title {
-  margin: var(--mb-s-1) 0 0;
-  font-family: var(--mb-font-display);
-  font-size: var(--mb-fs-4);
+  margin: var(--mb-space-1) 0 0;
+  font-family: var(--mb-font);
+  font-size: var(--mb-font-size-4);
   font-weight: 600;
 }
 
 .mb-shared-empty-desc {
   max-width: 480px;
   margin: 0;
-  font-size: var(--mb-fs-1);
-  line-height: var(--mb-lh-body);
+  font-size: var(--mb-font-size-1);
+  line-height: var(--mb-line-height-body);
   color: var(--mb-color-text-secondary);
 }

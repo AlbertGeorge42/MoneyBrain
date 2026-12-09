@@ -8,14 +8,14 @@
 .mb-tx-toolbar {
   display: flex;
   flex-direction: column;
-  gap: var(--mb-s-3);
+  gap: var(--mb-space-3);
 }
 
 .mb-tx-toolbar-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--mb-s-3);
+  gap: var(--mb-space-3);
 }
 
 /* 搜索在工具栏里的占比属于页面布局；尺寸、焦点与清除由 Shared SearchInput 负责。 */
@@ -31,13 +31,13 @@
 
 .mb-tx-actions {
   display: flex;
-  gap: var(--mb-s-2);
+  gap: var(--mb-space-2);
   margin-left: auto;
 }
 
 /* 三个工具栏按钮宽度统一，避免长短文案造成参差 */
 .mb-tx-actions .mb-shared-btn {
-  min-width: calc(var(--mb-touch) * 2 + var(--mb-s-2));
+  min-width: calc(var(--mb-touch) * 2 + var(--mb-space-2));
 }
 
 /* ===== 生效条件 ===== */
@@ -46,17 +46,17 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--mb-s-1);
+  gap: var(--mb-space-1);
 }
 
 .mb-tx-restore-note {
-  margin-bottom: var(--mb-s-2);
-  padding: var(--mb-s-2) var(--mb-s-3);
+  margin-bottom: var(--mb-space-2);
+  padding: var(--mb-space-2) var(--mb-space-3);
   border-radius: var(--mb-radius-sm);
   border-left: 2px solid var(--mb-color-warning);
   background: var(--mb-color-surface-sunken);
   color: var(--mb-color-text-primary);
-  font-size: var(--mb-fs-1);
+  font-size: var(--mb-font-size-1);
   line-height: 1.5;
 }
 
@@ -65,8 +65,8 @@
 .mb-tx-filter-panel {
   display: flex;
   flex-direction: column;
-  gap: var(--mb-s-3);
-  padding: var(--mb-card-pad);
+  gap: var(--mb-space-3);
+  padding: var(--mb-card-padding);
   border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border);
   border-radius: var(--mb-radius-md);
   background: var(--mb-color-surface-raised);
@@ -77,12 +77,12 @@
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: var(--mb-s-2);
+  gap: var(--mb-space-2);
 }
 
 .mb-tx-filter-title {
-  font-family: var(--mb-font-display);
-  font-size: var(--mb-fs-2);
+  font-family: var(--mb-font);
+  font-size: var(--mb-font-size-2);
   font-weight: 600;
   color: var(--mb-color-text-primary);
 }
@@ -90,40 +90,40 @@
 .mb-tx-filter-fields {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--mb-s-3);
+  gap: var(--mb-space-3);
 }
 
 .mb-tx-field {
   display: flex;
   flex-direction: column;
-  gap: var(--mb-s-1);
+  gap: var(--mb-space-1);
   min-width: 0;
 }
 
 .mb-tx-display {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--mb-s-3);
+  gap: var(--mb-space-3);
 }
 
 .mb-tx-display-block {
   display: flex;
   flex-direction: column;
-  gap: var(--mb-s-2);
+  gap: var(--mb-space-2);
   min-width: 0;
 }
 
 .mb-tx-sort-group {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--mb-s-1);
+  gap: var(--mb-space-1);
 }
 
 .mb-tx-batch-summary {
   flex: 1 1 auto;
   min-width: 0;
   overflow: hidden;
-  font-size: var(--mb-fs-0);
+  font-size: var(--mb-font-size-0);
   color: var(--mb-color-text-secondary);
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -132,7 +132,7 @@
 .mb-tx-range {
   display: flex;
   align-items: center;
-  gap: var(--mb-s-1);
+  gap: var(--mb-space-1);
 }
 
 .mb-tx-range-sep {
@@ -145,7 +145,7 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: var(--mb-s-2);
+  gap: var(--mb-space-2);
 }
 
 /* ===== 桌面列表 ===== */
@@ -160,34 +160,34 @@
    29px 表格行高只约束报表数据表（interaction-spec §5.3）。 */
 
 .mb-tx-group-net {
-  font-family: var(--mb-font-num);
+  font-family: var(--mb-font);
 }
 
 /* 高级筛选分「筛选条件」与「统计范围」两组：后者只改合计口径，不参与重置。 */
 .mb-tx-filter-group {
   display: flex;
   flex-direction: column;
-  gap: var(--mb-s-2);
+  gap: var(--mb-space-2);
 }
 
 .mb-tx-filter-group-title {
   color: var(--mb-color-text-tertiary);
-  font-size: var(--mb-fs-0);
+  font-size: var(--mb-font-size-0);
   font-weight: 600;
 }
 
 .mb-tx-filter-scope {
   display: flex;
   flex-direction: column;
-  gap: var(--mb-s-2);
-  padding-top: var(--mb-s-3);
+  gap: var(--mb-space-2);
+  padding-top: var(--mb-space-3);
   border-top: 1px solid var(--mb-color-border);
 }
 
 .mb-tx-filter-hint {
   margin: 0;
   color: var(--mb-color-text-tertiary);
-  font-size: var(--mb-fs-0);
+  font-size: var(--mb-font-size-0);
   line-height: 1.45;
 }
 
@@ -224,8 +224,8 @@
   flex: none;
   align-items: center;
   justify-content: center;
-  width: calc(var(--mb-fs-2) + var(--mb-s-1));
-  height: calc(var(--mb-fs-2) + var(--mb-s-1));
+  width: calc(var(--mb-font-size-2) + var(--mb-space-1));
+  height: calc(var(--mb-font-size-2) + var(--mb-space-1));
   border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border-strong);
   border-radius: var(--mb-radius-xs);
   background: var(--mb-color-surface-raised);
@@ -242,15 +242,15 @@
 .mb-tx-noresult {
   align-items: center;
   text-align: center;
-  padding: var(--mb-s-7) var(--mb-card-pad);
+  padding: var(--mb-space-7) var(--mb-card-padding);
 }
 
 .mb-tx-noresult-mark {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: var(--mb-s-7);
-  height: var(--mb-s-7);
+  width: var(--mb-space-7);
+  height: var(--mb-space-7);
   border-radius: var(--mb-radius-pill);
   background: var(--mb-color-surface-sunken);
   color: var(--mb-color-text-tertiary);
@@ -258,15 +258,15 @@
 
 .mb-tx-noresult-title {
   margin: 0;
-  font-family: var(--mb-font-display);
-  font-size: var(--mb-fs-3);
+  font-family: var(--mb-font);
+  font-size: var(--mb-font-size-3);
   font-weight: 600;
   color: var(--mb-color-text-primary);
 }
 
 .mb-tx-noresult-desc {
   margin: 0;
-  font-size: var(--mb-fs-1);
+  font-size: var(--mb-font-size-1);
   color: var(--mb-color-text-secondary);
 }
 
@@ -275,21 +275,21 @@
 .mb-tx-m-list {
   display: flex;
   flex-direction: column;
-  gap: var(--mb-section-gap);
+  gap: var(--mb-space-4);
 }
 
 .mb-tx-m-group {
   display: flex;
   flex-direction: column;
-  gap: var(--mb-s-2);
+  gap: var(--mb-space-2);
 }
 
 .mb-tx-m-group-head {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: var(--mb-s-2);
-  padding: 0 var(--mb-s-1);
+  gap: var(--mb-space-2);
+  padding: 0 var(--mb-space-1);
 }
 
 .mb-tx-m-card {
@@ -309,7 +309,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: var(--mb-s-2) 0;
+  padding: var(--mb-space-2) 0;
 }
 
 /* 移动端哨兵：进入视口即触发下一批加载，本身不占视觉空间。 */
@@ -319,7 +319,7 @@
 }
 
 .mb-tx-load-more-hint {
-  font-size: var(--mb-fs-0);
+  font-size: var(--mb-font-size-0);
   color: var(--mb-color-text-tertiary);
 }
 
@@ -327,17 +327,17 @@
 
 .mb-tx-batchbar {
   position: sticky;
-  bottom: calc(var(--mb-dock-h) + var(--mb-s-2));
-  z-index: var(--mb-z-dock);
+  bottom: calc(var(--mb-dock-height) + var(--mb-space-2));
+  z-index: var(--mb-layer-dock);
   display: flex;
   /* 固定区不参与 flex 收缩：否则高度会被内容压成 18px，按钮被裁掉。 */
   flex: none;
   align-items: center;
-  gap: var(--mb-s-3);
+  gap: var(--mb-space-3);
   /* 固定高度：文案再长也不顶高，摘要单行省略（超出折叠成 +N）。 */
   box-sizing: border-box;
-  height: var(--mb-dock-batch-h);
-  padding: 0 var(--mb-s-3);
+  height: var(--mb-dock-batch-height);
+  padding: 0 var(--mb-space-3);
   overflow: hidden;
   border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border);
   border-radius: var(--mb-radius-md);
@@ -350,23 +350,23 @@
    底部让出移动底栏（44 触控 + 16 间距 + 1 边框），最小高度走 56px 槽位。 */
 .mb-tx-batchbar.is-mobile {
   position: fixed;
-  left: var(--mb-page-pad-mobile);
-  right: var(--mb-page-pad-mobile);
+  left: var(--mb-page-padding-mobile);
+  right: var(--mb-page-padding-mobile);
   /* 与底部导航之间至少留 8px，避免两条操作区贴成一条。 */
-  bottom: calc(var(--mb-touch) + var(--mb-s-4) + var(--mb-border-width) + var(--mb-s-2));
+  bottom: calc(var(--mb-touch) + var(--mb-space-4) + var(--mb-border-width) + var(--mb-space-2));
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: var(--mb-s-1);
+  gap: var(--mb-space-1);
   height: auto;
-  min-height: var(--mb-dock-batch-h);
-  padding: var(--mb-s-1) var(--mb-s-2);
+  min-height: var(--mb-dock-batch-height);
+  padding: var(--mb-space-1) var(--mb-space-2);
   width: auto;
 }
 
 .mb-tx-batchbar.is-mobile .mb-tx-batch-meta {
   flex: none;
-  gap: var(--mb-s-2);
+  gap: var(--mb-space-2);
 }
 
 .mb-tx-batchbar.is-mobile .mb-tx-batch-actions {
@@ -384,7 +384,7 @@
 .mb-tx-batch-danger {
   position: relative;
   display: inline-flex;
-  margin-inline: calc(var(--mb-s-4) + var(--mb-s-1));
+  margin-inline: calc(var(--mb-space-4) + var(--mb-space-1));
 }
 
 .mb-tx-batchbar.is-mobile .mb-tx-batch-danger {
@@ -394,9 +394,9 @@
 .mb-tx-batch-danger::before {
   content: '';
   position: absolute;
-  left: calc(var(--mb-s-4) + var(--mb-s-1) - var(--mb-s-1));
-  top: var(--mb-s-1);
-  bottom: var(--mb-s-1);
+  left: calc(var(--mb-space-4) + var(--mb-space-1) - var(--mb-space-1));
+  top: var(--mb-space-1);
+  bottom: var(--mb-space-1);
   width: var(--mb-border-width);
   background: var(--mb-color-border);
 }
@@ -406,13 +406,13 @@
   display: flex;
   flex: 1 1 auto;
   align-items: center;
-  gap: var(--mb-s-3);
+  gap: var(--mb-space-3);
   min-width: 0;
 }
 
 .mb-tx-batch-count {
   flex: none;
-  font-size: var(--mb-fs-1);
+  font-size: var(--mb-font-size-1);
   font-weight: 600;
   color: var(--mb-color-text-primary);
   white-space: nowrap;
@@ -421,5 +421,5 @@
 .mb-tx-batch-actions {
   display: flex;
   flex: none;
-  gap: var(--mb-s-1);
+  gap: var(--mb-space-1);
 }

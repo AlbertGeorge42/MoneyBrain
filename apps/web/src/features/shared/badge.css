@@ -3,9 +3,9 @@
 .mb-shared-badge {
   display: inline-flex;
   align-items: center;
-  padding: var(--mb-s-1) var(--mb-s-2);
+  padding: var(--mb-space-1) var(--mb-space-2);
   border-radius: var(--mb-radius-pill);
-  font-size: var(--mb-fs-0);
+  font-size: var(--mb-font-size-0);
   font-weight: 600;
 }
 

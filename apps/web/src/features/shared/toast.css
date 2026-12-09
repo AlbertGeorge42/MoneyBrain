@@ -20,24 +20,24 @@
   position: fixed;
   left: 50%;
   /* 与流水页合计条 / 批量条共用底部槽位时抬到其上，避免叠压。 */
-  bottom: calc(var(--mb-dock-h) + var(--mb-dock-batch-h) + var(--mb-s-5));
-  z-index: var(--mb-z-toast);
+  bottom: calc(var(--mb-dock-height) + var(--mb-dock-batch-height) + var(--mb-space-5));
+  z-index: var(--mb-layer-toast);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--mb-s-2);
+  gap: var(--mb-space-2);
   transform: translateX(-50%);
 }
 
 .mb-shell-toast {
   display: inline-flex;
   align-items: center;
-  gap: var(--mb-s-3);
-  padding: var(--mb-s-2) var(--mb-s-4);
+  gap: var(--mb-space-3);
+  padding: var(--mb-space-2) var(--mb-space-4);
   border-radius: var(--mb-radius-pill);
   background: var(--mb-color-surface-raised);
   color: var(--mb-color-text-primary);
-  font-size: var(--mb-fs-1);
+  font-size: var(--mb-font-size-1);
   box-shadow: var(--mb-sh-2);
   white-space: nowrap;
 }
@@ -47,13 +47,13 @@
 
 .mb-rp-toast-stack {
   position: fixed;
-  z-index: var(--mb-z-toast);
+  z-index: var(--mb-layer-toast);
   left: 50%;
-  bottom: var(--mb-s-6);
+  bottom: var(--mb-space-6);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--mb-s-2);
+  gap: var(--mb-space-2);
   transform: translateX(-50%);
 }
 
@@ -65,12 +65,12 @@
   background: var(--mb-color-surface-raised);
   color: var(--mb-color-text-primary);
   box-shadow: var(--mb-sh-2);
-  font-size: var(--mb-fs-1);
+  font-size: var(--mb-font-size-1);
 }
 
 /* 分类管理抽屉打开时，toast 抬到底部「完成」动作区之上（移动端抽屉为全屏）。 */
 .mb-rp-toast-stack.is-over-sheet {
-  bottom: calc(var(--mb-touch) + var(--mb-s-3) * 2 + var(--mb-s-2));
+  bottom: calc(var(--mb-touch) + var(--mb-space-3) * 2 + var(--mb-space-2));
 }
 
 /* ===== stack：留在流水页内，最多 3 条 ===== */
@@ -79,12 +79,12 @@
   position: fixed;
   left: 50%;
   /* 抬到合计条 + 批量条之上：四个底部元素同时出现也不叠压。 */
-  bottom: calc(var(--mb-dock-h) + var(--mb-dock-batch-h) + var(--mb-s-5));
-  z-index: var(--mb-z-toast);
+  bottom: calc(var(--mb-dock-height) + var(--mb-dock-batch-height) + var(--mb-space-5));
+  z-index: var(--mb-layer-toast);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--mb-s-2);
+  gap: var(--mb-space-2);
   transform: translateX(-50%);
   pointer-events: none;
 }
@@ -92,13 +92,13 @@
 .mb-tx-toast {
   display: flex;
   align-items: center;
-  gap: var(--mb-s-3);
+  gap: var(--mb-space-3);
   max-width: min(90vw, 560px);
-  padding: var(--mb-s-2) var(--mb-s-3);
+  padding: var(--mb-space-2) var(--mb-space-3);
   border-radius: var(--mb-radius-pill);
   background: var(--mb-color-text-primary);
   color: var(--mb-color-text-inverse);
-  font-size: var(--mb-fs-1);
+  font-size: var(--mb-font-size-1);
   box-shadow: var(--mb-sh-2);
   pointer-events: auto;
 }
@@ -107,6 +107,6 @@
 /* 移动端避让底部触控区与安全区。 */
 .mb-shell-scroll .mb-tx-toast-stack {
   bottom: calc(
-    var(--mb-touch) + var(--mb-s-7) + var(--mb-s-5) + var(--mb-s-2) + env(safe-area-inset-bottom)
+    var(--mb-touch) + var(--mb-space-7) + var(--mb-space-5) + var(--mb-space-2) + env(safe-area-inset-bottom)
   );
 }

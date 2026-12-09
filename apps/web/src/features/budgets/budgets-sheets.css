@@ -3,32 +3,32 @@
 /* 预算浮层的内容间距落在滚动区，body 只做容器。 */
 .mb-bg-detail .mb-overlay-scroll,
 .mb-bg-editor .mb-overlay-scroll {
-  gap: var(--mb-s-4);
+  gap: var(--mb-space-4);
 }
 
 .mb-bg-detail-amounts {
   display: flex;
   align-items: baseline;
-  gap: var(--mb-s-2);
-  font-family: var(--mb-font-num);
+  gap: var(--mb-space-2);
+  font-family: var(--mb-font);
   font-variant-numeric: tabular-nums;
 }
 
 .mb-bg-detail-used {
-  font-size: var(--mb-fs-4);
+  font-size: var(--mb-font-size-4);
   font-weight: 600;
 }
 
 .mb-bg-detail-divider,
 .mb-bg-detail-limit {
-  font-size: var(--mb-fs-2);
+  font-size: var(--mb-font-size-2);
   color: var(--mb-color-text-tertiary);
 }
 
 .mb-bg-detail-meta {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--mb-s-3);
+  gap: var(--mb-space-3);
   margin: 0;
   padding: 0;
 }
@@ -40,21 +40,21 @@
 }
 
 .mb-bg-detail-meta dt {
-  font-size: var(--mb-fs-0);
+  font-size: var(--mb-font-size-0);
   color: var(--mb-color-text-tertiary);
 }
 
 .mb-bg-detail-meta dd {
   margin: 0;
-  font-size: var(--mb-fs-1);
+  font-size: var(--mb-font-size-1);
   color: var(--mb-color-text-primary);
 }
 
 .mb-bg-over-actions {
   display: flex;
   flex-direction: column;
-  gap: var(--mb-s-2);
-  padding: var(--mb-s-3);
+  gap: var(--mb-space-2);
+  padding: var(--mb-space-3);
   border-radius: var(--mb-radius-sm);
   background: var(--mb-color-expense-bg);
 }
@@ -62,31 +62,31 @@
 .mb-bg-over-buttons {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--mb-s-2);
+  gap: var(--mb-space-2);
 }
 
 .mb-bg-detail-edit {
   display: flex;
   flex-direction: column;
-  gap: var(--mb-s-2);
+  gap: var(--mb-space-2);
 }
 
 .mb-bg-detail-edit-row {
   display: flex;
   align-items: center;
-  gap: var(--mb-s-2);
+  gap: var(--mb-space-2);
 }
 
 /* 表单字段说明：不参与任何合计，只解释周期语义（每日 / 几号 / 天偏移）。 */
 .mb-bg-hint {
   margin: 0;
-  font-size: var(--mb-fs-0);
+  font-size: var(--mb-font-size-0);
   color: var(--mb-color-text-tertiary);
 }
 
 .mb-bg-detail-note {
   margin: 0;
-  font-size: var(--mb-fs-0);
+  font-size: var(--mb-font-size-0);
   color: var(--mb-color-text-secondary);
 }
 
@@ -97,7 +97,7 @@
 .mb-bg-form {
   display: flex;
   flex-direction: column;
-  gap: var(--mb-s-4);
+  gap: var(--mb-space-4);
 }
 
 /* 类型 / 周期分段已统一到 shared/segmented.css；等宽由 Segmented fill 承担，
@@ -121,11 +121,11 @@
 .mb-bg-page[data-device='mobile'] .mb-bg-hero {
   flex-direction: row;
   align-items: center;
-  gap: var(--mb-s-4);
+  gap: var(--mb-space-4);
 }
 
 .mb-bg-page[data-device='mobile'] .mb-bg-hero-amount {
-  font-size: var(--mb-fs-5);
+  font-size: var(--mb-font-size-5);
 }
 
 .mb-bg-page[data-device='mobile'] .mb-bg-watch-row {
@@ -134,7 +134,7 @@
 
 .mb-bg-page[data-device='mobile'] .mb-bg-row {
   min-height: 72px;
-  padding: var(--mb-s-3) 0;
+  padding: var(--mb-space-3) 0;
 }
 
 .mb-bg-page[data-device='mobile'] .mb-bg-detail-meta {
@@ -165,12 +165,12 @@
 .mb-bg-inactive-tag {
   display: inline-flex;
   align-items: center;
-  margin-left: var(--mb-s-1);
+  margin-left: var(--mb-space-1);
   padding: 0 4px;
   border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border-strong);
   border-radius: var(--mb-radius-xs);
   color: var(--mb-color-text-secondary);
-  font-size: var(--mb-fs-0);
+  font-size: var(--mb-font-size-0);
   font-weight: 500;
   line-height: 1.4;
   white-space: nowrap;
@@ -180,9 +180,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--mb-s-3);
-  margin-top: var(--mb-s-3);
-  padding: var(--mb-s-2) 0;
+  gap: var(--mb-space-3);
+  margin-top: var(--mb-space-3);
+  padding: var(--mb-space-2) 0;
   border-top: 1px solid var(--mb-color-border);
   border-bottom: 1px solid var(--mb-color-border);
 }
@@ -195,13 +195,13 @@
 }
 
 .mb-bg-active-title {
-  font-size: var(--mb-fs-1);
+  font-size: var(--mb-font-size-1);
   font-weight: 600;
 }
 
 .mb-bg-active-desc {
   color: var(--mb-color-text-tertiary);
-  font-size: var(--mb-fs-0);
+  font-size: var(--mb-font-size-0);
   line-height: 1.4;
 }
 

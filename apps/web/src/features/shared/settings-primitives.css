@@ -3,8 +3,8 @@
 
 .mb-set-hint {
   margin: 0;
-  font-size: var(--mb-fs-0);
-  line-height: var(--mb-lh-body);
+  font-size: var(--mb-font-size-0);
+  line-height: var(--mb-line-height-body);
   color: var(--mb-color-text-secondary);
 }
 
@@ -16,7 +16,7 @@
 .mb-set-skeleton {
   display: grid;
   grid-template-columns: 236px minmax(0, 1fr);
-  gap: var(--mb-s-5);
+  gap: var(--mb-space-5);
 }
 
 .mb-shared-nav {

@@ -3,14 +3,14 @@
 .mb-bg-page {
   display: flex;
   flex-direction: column;
-  gap: var(--mb-section-gap);
+  gap: var(--mb-space-4);
 }
 
 .mb-bg-page-head {
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
-  gap: var(--mb-s-3);
+  gap: var(--mb-space-3);
 }
 
 /* 月份器控件行：页头下方的唯一控件槽位，与报表时间器同一位置。
@@ -19,13 +19,13 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: var(--mb-control-gap);
+  gap: var(--mb-space-2);
 }
 
 .mb-bg-add {
   display: inline-flex;
   align-items: center;
-  gap: var(--mb-s-1);
+  gap: var(--mb-space-1);
 }
 
 /* ===== 总预算 ===== */
@@ -34,7 +34,7 @@
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: var(--mb-s-5);
+  gap: var(--mb-space-5);
 }
 
 .mb-bg-hero.is-empty {
@@ -45,23 +45,23 @@
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
-  gap: var(--mb-s-2);
+  gap: var(--mb-space-2);
   min-width: 0;
 }
 
 .mb-bg-hero-amount {
-  margin: var(--mb-s-1) 0 0;
-  font-family: var(--mb-font-num);
-  font-size: var(--mb-fs-6);
+  margin: var(--mb-space-1) 0 0;
+  font-family: var(--mb-font);
+  font-size: var(--mb-font-size-6);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  line-height: var(--mb-lh-tight);
+  line-height: var(--mb-line-height-tight);
   color: var(--mb-color-text-primary);
 }
 
 .mb-bg-hero-unit {
-  font-family: var(--mb-font-ui);
-  font-size: var(--mb-fs-1);
+  font-family: var(--mb-font);
+  font-size: var(--mb-font-size-1);
   font-weight: 500;
   color: var(--mb-color-text-tertiary);
 }
@@ -69,8 +69,8 @@
 .mb-bg-hero-meta {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--mb-s-1) var(--mb-s-4);
-  font-size: var(--mb-fs-1);
+  gap: var(--mb-space-1) var(--mb-space-4);
+  font-size: var(--mb-font-size-1);
   color: var(--mb-color-text-secondary);
 }
 
@@ -79,11 +79,11 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 2px var(--mb-s-2);
+  padding: 2px var(--mb-space-2);
   border-radius: var(--mb-radius-pill);
   background: var(--mb-color-surface-sunken);
   color: var(--mb-color-accent);
-  font-size: var(--mb-fs-0);
+  font-size: var(--mb-font-size-0);
   font-weight: 600;
 }
 
@@ -97,13 +97,13 @@
 
 .mb-bg-overrun {
   margin: 0;
-  font-size: var(--mb-fs-0);
+  font-size: var(--mb-font-size-0);
   color: var(--mb-color-expense);
 }
 
 .mb-bg-hero-empty {
   margin: 0;
-  font-size: var(--mb-fs-1);
+  font-size: var(--mb-font-size-1);
   color: var(--mb-color-text-tertiary);
 }
 
@@ -142,20 +142,20 @@
 }
 
 .mb-bg-ring-label {
-  font-size: var(--mb-fs-0);
+  font-size: var(--mb-font-size-0);
   color: var(--mb-color-text-tertiary);
 }
 
 .mb-bg-ring-value {
-  font-family: var(--mb-font-num);
-  font-size: var(--mb-fs-3);
+  font-family: var(--mb-font);
+  font-size: var(--mb-font-size-3);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: var(--mb-color-text-primary);
 }
 
 .mb-bg-ring--sm .mb-bg-ring-value {
-  font-size: var(--mb-fs-2);
+  font-size: var(--mb-font-size-2);
 }
 
 /* ===== 需要关注 ===== */
@@ -164,19 +164,19 @@
   display: grid;
   /* 单列：条目只有 3 条，两列会让少的一侧留下整行空槽 */
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--mb-s-4);
+  gap: var(--mb-space-4);
 }
 
 .mb-bg-watch-col {
   display: flex;
   flex-direction: column;
-  gap: var(--mb-s-1);
+  gap: var(--mb-space-1);
   min-width: 0;
 }
 
 .mb-bg-watch-title {
-  margin: 0 0 var(--mb-s-1);
-  font-size: var(--mb-fs-0);
+  margin: 0 0 var(--mb-space-1);
+  font-size: var(--mb-font-size-0);
   font-weight: 600;
   color: var(--mb-color-text-tertiary);
 }
@@ -197,7 +197,7 @@
 .mb-bg-watch-row .mb-shared-btn-label {
   width: 100%;
   justify-content: space-between;
-  gap: var(--mb-s-3);
+  gap: var(--mb-space-3);
 }
 
 .mb-bg-watch-name {
@@ -209,8 +209,8 @@
 
 .mb-bg-watch-status {
   flex: none;
-  font-family: var(--mb-font-num);
-  font-size: var(--mb-fs-0);
+  font-family: var(--mb-font);
+  font-size: var(--mb-font-size-0);
   font-variant-numeric: tabular-nums;
   color: var(--mb-color-text-secondary);
 }
@@ -225,7 +225,7 @@
 
 .mb-bg-watch-empty {
   margin: 0;
-  font-size: var(--mb-fs-0);
+  font-size: var(--mb-font-size-0);
   color: var(--mb-color-text-tertiary);
 }
 
@@ -233,8 +233,8 @@
 
 .mb-bg-group-total {
   flex: none;
-  font-family: var(--mb-font-num);
-  font-size: var(--mb-fs-1);
+  font-family: var(--mb-font);
+  font-size: var(--mb-font-size-1);
   font-variant-numeric: tabular-nums;
   color: var(--mb-color-text-secondary);
 }
@@ -247,15 +247,18 @@
 /* 预算列表行：只保留行布局与分隔线，按钮视觉由 shared Button 负责。 */
 .mb-bg-row {
   width: 100%;
-  padding-block: var(--mb-s-3);
+  padding-block: var(--mb-space-3);
   border-top: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border);
   text-align: left;
 }
 
 .mb-bg-row .mb-shared-btn-label {
+  /* Mantine Button 的 label 默认按内容宽度居中；预算行要整行铺开，
+     否则顶栏、进度条、说明都缩在中间，宽卡里出现大片空白。 */
+  width: 100%;
   flex-direction: column;
   align-items: stretch;
-  gap: var(--mb-s-2);
+  gap: var(--mb-space-2);
 }
 
 .mb-bg-rows .mb-bg-row:first-child {
@@ -266,7 +269,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--mb-s-3);
+  gap: var(--mb-space-3);
 }
 
 .mb-bg-name {
@@ -274,7 +277,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: var(--mb-fs-2);
+  font-size: var(--mb-font-size-2);
   font-weight: 600;
   color: var(--mb-color-text-primary);
 }
@@ -284,9 +287,9 @@
   display: inline-flex;
   flex: none;
   align-items: center;
-  gap: var(--mb-s-1);
-  font-family: var(--mb-font-num);
-  font-size: var(--mb-fs-0);
+  gap: var(--mb-space-1);
+  font-family: var(--mb-font);
+  font-size: var(--mb-font-size-0);
   font-variant-numeric: tabular-nums;
   color: var(--mb-color-text-secondary);
   white-space: nowrap;
@@ -305,7 +308,7 @@
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: var(--mb-s-3);
+  gap: var(--mb-space-3);
 }
 
 .mb-bg-row-tags {
@@ -313,14 +316,14 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: var(--mb-fs-0);
+  font-size: var(--mb-font-size-0);
   color: var(--mb-color-text-tertiary);
 }
 
 .mb-bg-row-money {
   flex: none;
-  font-family: var(--mb-font-num);
-  font-size: var(--mb-fs-0);
+  font-family: var(--mb-font);
+  font-size: var(--mb-font-size-0);
   font-variant-numeric: tabular-nums;
   color: var(--mb-color-text-secondary);
 }

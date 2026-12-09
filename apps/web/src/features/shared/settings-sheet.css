@@ -37,16 +37,16 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--mb-s-2);
+  gap: var(--mb-space-2);
   flex: none;
-  padding: var(--mb-s-4) var(--mb-s-4) var(--mb-s-3);
+  padding: var(--mb-space-4) var(--mb-space-4) var(--mb-space-3);
   border-bottom: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border);
 }
 
 .mb-set-sheet-title {
   margin: 0;
-  font-family: var(--mb-font-display);
-  font-size: var(--mb-fs-3);
+  font-family: var(--mb-font);
+  font-size: var(--mb-font-size-3);
   font-weight: 600;
 }
 
@@ -56,13 +56,13 @@
   flex: 0 1 auto;
   flex-direction: column;
   min-height: 0;
-  gap: var(--mb-s-4);
-  padding: var(--mb-s-4);
+  gap: var(--mb-space-4);
+  padding: var(--mb-space-4);
   overflow-y: auto;
 }
 /* 移动端 Drawer 从底部弹出，圆角改到顶部之外保持一致 */
 .mb-settings-host[data-device='mobile'] .mb-set-sheet-head {
-  padding: var(--mb-s-3) var(--mb-s-4);
+  padding: var(--mb-space-3) var(--mb-space-4);
 }
 
 /* 设计预览的工具栏固定在顶部，移动端底部抽屉会盖住抽屉头部；

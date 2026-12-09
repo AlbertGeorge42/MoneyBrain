@@ -42,7 +42,7 @@ export function Switch({
           '--switch-thumb-size': '14px',
         },
       })}
-      styles={{ label: { fontSize: 'var(--mb-fs-0)', color: checked ? 'var(--mb-color-accent)' : 'var(--mb-color-text-secondary)' } }}
+      styles={{ label: { fontSize: 'var(--mb-font-size-0)', color: checked ? 'var(--mb-color-accent)' : 'var(--mb-color-text-secondary)' } }}
     />
   )
 }

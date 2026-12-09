@@ -9,17 +9,17 @@
 
 .mb-shared-search-icon {
   position: absolute;
-  left: var(--mb-s-3);
+  left: var(--mb-space-3);
   color: var(--mb-color-text-tertiary);
   pointer-events: none;
 }
 
 .mb-shared-search-input {
-  padding-left: calc(var(--mb-s-3) + var(--mb-s-4) + var(--mb-s-2));
+  padding-left: calc(var(--mb-space-3) + var(--mb-space-4) + var(--mb-space-2));
 }
 
 .mb-shared-search--clearable .mb-shared-search-input {
-  padding-right: calc(var(--mb-s-3) + var(--mb-s-5) + var(--mb-s-2));
+  padding-right: calc(var(--mb-space-3) + var(--mb-space-5) + var(--mb-space-2));
 }
 
 .mb-shared-search-input::placeholder {
@@ -34,13 +34,13 @@
 
 .mb-shared-search-clear {
   position: absolute;
-  right: var(--mb-s-2);
+  right: var(--mb-space-2);
   display: inline-flex;
   flex: none;
   align-items: center;
   justify-content: center;
-  width: var(--mb-s-5);
-  height: var(--mb-s-5);
+  width: var(--mb-space-5);
+  height: var(--mb-space-5);
   padding: 0;
   border: 0;
   border-radius: var(--mb-radius-pill);
@@ -53,7 +53,7 @@
 .mb-shared-search-clear::after {
   content: '';
   position: absolute;
-  inset: calc(var(--mb-s-2) * -1);
+  inset: calc(var(--mb-space-2) * -1);
 }
 
 .mb-shared-search-clear:hover {

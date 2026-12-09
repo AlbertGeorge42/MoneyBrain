@@ -4,7 +4,7 @@
 .mb-shared-progress {
   position: relative;
   width: 100%;
-  height: var(--mb-bar-h);
+  height: 6px;
   border-radius: var(--mb-radius-pill);
   background: var(--mb-progress-track);
   overflow: hidden;
@@ -16,7 +16,6 @@
   left: 0;
   height: 100%;
   border-radius: var(--mb-radius-pill);
-  z-index: var(--mb-z-local-1);
 }
 
 /* 超支保底：真实宽度不足时，至少留出 2px 缺口 + 6px 红段。 */
@@ -30,5 +29,4 @@
   left: 76.9231%; /* 100 / 130 */
   width: 2px;
   background: var(--mb-progress-track);
-  z-index: var(--mb-z-local-2);
 }

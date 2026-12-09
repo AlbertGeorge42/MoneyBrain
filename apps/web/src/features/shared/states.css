@@ -5,8 +5,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: var(--mb-s-7);
-  height: var(--mb-s-7);
+  width: var(--mb-space-7);
+  height: var(--mb-space-7);
   border-radius: var(--mb-radius-pill);
 }
 
@@ -18,36 +18,36 @@
 .mb-shared-errorpanel-mark {
   background: var(--mantine-color-danger-8);
   color: var(--mantine-color-white);
-  box-shadow: 0 0 0 var(--mb-s-1) var(--mb-color-danger-bg);
-  font-family: var(--mb-font-display);
-  font-size: var(--mb-fs-4);
+  box-shadow: 0 0 0 var(--mb-space-1) var(--mb-color-danger-bg);
+  font-family: var(--mb-font);
+  font-size: var(--mb-font-size-4);
   font-weight: 600;
 }
 
 .mb-shared-coldstart-title,
 .mb-shared-errorpanel-title {
   margin: 0;
-  font-family: var(--mb-font-display);
-  font-size: var(--mb-fs-4);
+  font-family: var(--mb-font);
+  font-size: var(--mb-font-size-4);
   font-weight: 600;
-  line-height: var(--mb-lh-tight);
+  line-height: var(--mb-line-height-tight);
   color: var(--mb-color-text-primary);
 }
 
 .mb-shared-coldstart-desc,
 .mb-shared-errorpanel-desc {
   margin: 0;
-  max-width: calc(var(--mb-s-7) * 9);
-  font-size: var(--mb-fs-2);
-  line-height: var(--mb-lh-body);
+  max-width: calc(var(--mb-space-7) * 9);
+  font-size: var(--mb-font-size-2);
+  line-height: var(--mb-line-height-body);
   color: var(--mb-color-text-secondary);
 }
 
 .mb-shared-steps {
   display: flex;
   flex-direction: column;
-  gap: var(--mb-s-2);
-  margin: var(--mb-s-2) 0 0;
+  gap: var(--mb-space-2);
+  margin: var(--mb-space-2) 0 0;
   padding: 0;
   list-style: none;
 }
@@ -55,8 +55,8 @@
 .mb-shared-steps li {
   display: flex;
   align-items: flex-start;
-  gap: var(--mb-s-2);
-  font-size: var(--mb-fs-1);
+  gap: var(--mb-space-2);
+  font-size: var(--mb-font-size-1);
   color: var(--mb-color-text-secondary);
 }
 
@@ -74,7 +74,7 @@
 }
 
 .mb-shared-step-desc {
-  font-size: var(--mb-fs-0);
+  font-size: var(--mb-font-size-0);
   color: var(--mb-color-text-tertiary);
 }
 
@@ -105,27 +105,27 @@
   align-items: center;
   justify-content: center;
   flex: none;
-  width: var(--mb-s-5);
-  height: var(--mb-s-5);
+  width: var(--mb-space-5);
+  height: var(--mb-space-5);
   border-radius: var(--mb-radius-pill);
   background: var(--mb-color-surface-sunken);
   color: var(--mb-color-text-primary);
-  font-family: var(--mb-font-num);
-  font-size: var(--mb-fs-0);
+  font-family: var(--mb-font);
+  font-size: var(--mb-font-size-0);
 }
 
 .mb-shared-coldstart-actions,
 .mb-shared-errorpanel-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--mb-s-2);
-  margin-top: var(--mb-s-2);
+  gap: var(--mb-space-2);
+  margin-top: var(--mb-space-2);
 }
 
 .mb-shared-page {
   display: flex;
   flex-direction: column;
-  gap: var(--mb-section-gap);
+  gap: var(--mb-space-4);
 }
 
 .mb-shared-skeleton {
@@ -135,61 +135,61 @@
 }
 
 .mb-shared-hero {
-  height: calc(var(--mb-s-7) * 4 + var(--mb-s-5));
+  height: calc(var(--mb-space-7) * 4 + var(--mb-space-5));
 }
 
 .mb-shared-hero.is-mobile {
-  height: calc(var(--mb-s-7) * 2 + var(--mb-s-5));
+  height: calc(var(--mb-space-7) * 2 + var(--mb-space-5));
 }
 
 .mb-shared-row,
 .mb-shared-mid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: var(--mb-section-gap);
+  gap: var(--mb-space-4);
 }
 
 .mb-shared-snap {
-  height: calc(var(--mb-s-7) + var(--mb-s-5));
+  height: calc(var(--mb-space-7) + var(--mb-space-5));
 }
 
 .mb-shared-entry {
-  height: calc(var(--mb-s-7) + var(--mb-s-3));
+  height: calc(var(--mb-space-7) + var(--mb-space-3));
 }
 
 .mb-shared-skeleton-card {
-  height: calc(var(--mb-s-7) * 3);
+  height: calc(var(--mb-space-7) * 3);
 }
 
 .mb-shared-skeleton-card--tall {
-  height: calc(var(--mb-s-6) * 6);
+  height: calc(var(--mb-space-6) * 6);
 }
 
 .mb-shared-toolbar {
-  height: var(--mb-control-h);
+  height: var(--mb-control-height-md);
   border-radius: var(--mb-radius-sm);
 }
 
 .mb-shared-list {
-  padding: var(--mb-card-pad);
-  gap: var(--mb-s-3);
+  padding: var(--mb-card-padding);
+  gap: var(--mb-space-3);
 }
 
 .mb-shared-skeleton-line {
-  height: var(--mb-tbl-row-h);
+  height: var(--mb-table-row-height);
   border-radius: var(--mb-radius-sm);
 }
 
 .mb-shared-chart {
-  height: calc(var(--mb-s-6) * 6 + var(--mb-s-5));
+  height: calc(var(--mb-space-6) * 6 + var(--mb-space-5));
 }
 
 .mb-shared-chart--wide {
-  height: calc(var(--mb-s-6) * 8);
+  height: calc(var(--mb-space-6) * 8);
 }
 
 .mb-shared-metrics {
-  height: calc(var(--mb-s-6) * 3 + var(--mb-s-2));
+  height: calc(var(--mb-space-6) * 3 + var(--mb-space-2));
 }
 
 .mb-shell-hidden {

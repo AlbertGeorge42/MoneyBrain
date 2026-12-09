@@ -2,20 +2,20 @@
 
 .mb-shared-input {
   width: 100%;
-  min-height: var(--mb-control-h);
-  padding: 0 var(--mb-s-3);
+  min-height: var(--mb-control-height-md);
+  padding: 0 var(--mb-space-3);
   border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border);
   border-radius: var(--mb-radius-sm);
   background: var(--mb-color-surface-raised);
   color: var(--mb-color-text-primary);
-  font-family: var(--mb-font-ui);
-  font-size: var(--mb-fs-1);
+  font-family: var(--mb-font);
+  font-size: var(--mb-font-size-1);
 }
 
 .mb-shared-input:focus,
 .mb-shared-input:focus-within {
   border-color: var(--mb-color-accent);
-  box-shadow: 0 0 0 var(--mb-s-1) var(--mb-color-accent-soft);
+  box-shadow: 0 0 0 var(--mb-space-1) var(--mb-color-accent-soft);
 }
 
 /* Mantine 的 data-error 默认取 red-6/red-8；resolver 已改指 danger 色阶的合格档位，这里让共享外观放行。 */
@@ -35,7 +35,7 @@
 /* select：隐藏原生箭头，由布局容器提供图标。 */
 .mb-shared-input--select {
   appearance: none;
-  padding-right: var(--mb-s-5);
+  padding-right: var(--mb-space-5);
 }
 
 .mb-shared-input:focus-visible {

@@ -1,7 +1,7 @@
 /**
  * 共享分段切换：Mantine SegmentedControl 的项目级封装。
  *
- * 只用于同一上下文内的互斥选项 / 模式 / 参数切换：胶囊轨道 + 滑动选中背景，
+ * 只用于同一上下文内的互斥选项 / 模式 / 参数切换：按钮同圆角轨道 + 滑动选中背景，
  * 语义是单选组（radio），不输出 aria-pressed。tone 只决定选中块的颜色，
  * 尺寸、填充与移动端命中区在 segmented.css 一处维护；不与 Tabs 混用。
  */
@@ -24,8 +24,6 @@ export interface SegmentedProps<T extends string> {
   size?: 'xs' | 'sm' | 'lg'
   tone?: SegmentedTone
   fill?: boolean
-  /** 仅移动端等宽铺满（时间粒度：桌面按内容、移动端均分整行）。 */
-  fillMobile?: boolean
   /** 容器可横向滚动（移动端页签）；行为归属 Segmented 自身。 */
   scrollable?: boolean
   bordered?: boolean
@@ -50,10 +48,12 @@ const TONE_VARS: Record<SegmentedTone, Record<string, string>> = {
   },
 }
 
+/* 三档尺寸与 shared/Button 对齐：xs 28 / sm 32 / lg 44，字号 12 / 13 / 14。
+   padding-inline 只决定内容宽度；是否铺满统一由 fill 决定，不在档位里臆断长度。 */
 const SIZE_VARS: Record<NonNullable<SegmentedProps<string>['size']>, Record<string, string>> = {
-  xs: { '--sc-padding': '0 6px', '--sc-font-size': 'var(--mb-fs-0)' },
-  sm: { '--sc-padding': '0 10px', '--sc-font-size': 'var(--mb-fs-1)' },
-  lg: { '--sc-padding': '0 14px', '--sc-font-size': 'var(--mb-fs-1)' },
+  xs: { '--sc-padding': '0 6px', '--sc-font-size': 'var(--mb-font-size-0)' },
+  sm: { '--sc-padding': '0 10px', '--sc-font-size': 'var(--mb-font-size-1)' },
+  lg: { '--sc-padding': '0 14px', '--sc-font-size': 'var(--mb-font-size-2)' },
 }
 
 export function Segmented<T extends string>({
@@ -64,7 +64,6 @@ export function Segmented<T extends string>({
   size = 'sm',
   tone = 'raised',
   fill = false,
-  fillMobile = false,
   scrollable = false,
   bordered = false,
   className,
@@ -74,7 +73,6 @@ export function Segmented<T extends string>({
     `mb-shared-seg--${size}`,
     bordered ? 'mb-shared-seg--bordered' : '',
     fill ? 'mb-shared-seg--fill' : '',
-    fillMobile ? 'mb-shared-seg--fill-mobile' : '',
     scrollable ? 'mb-shared-seg--scrollable' : '',
     className,
   ]
@@ -90,13 +88,13 @@ export function Segmented<T extends string>({
       onChange={(next) => onChange(next as T)}
       aria-label={label}
       size="sm"
-      radius="var(--mb-radius-pill)"
+      radius="var(--mb-radius-sm)"
       withItemsBorders={false}
       vars={() => ({
         root: {
           ...SIZE_VARS[size],
           ...TONE_VARS[tone],
-          '--sc-transition-duration': 'var(--mb-dur-1)',
+          '--sc-transition-duration': 'var(--mb-dur-2)',
           '--sc-transition-timing-function': 'var(--mb-ease)',
         },
       })}

@@ -1,44 +1,52 @@
-/* 分段切换：SegmentedControl 专属。胶囊轨道 + 项目级滑动选中背景由 Mantine 提供，
+/* 分段切换：SegmentedControl 专属。按钮同圆角轨道 + 项目级滑动选中背景由 Mantine 提供，
    这里只统一几何、尺寸与移动端命中区；Tabs 样式在 tabs.css，禁止混用。 */
 
 .mb-shared-seg {
   display: inline-flex;
   align-items: center;
-  gap: var(--mb-s-1);
-  padding: var(--mb-s-1);
-  border-radius: var(--mb-radius-pill);
+  gap: var(--mb-space-1);
+  padding: var(--mb-space-1);
+  /* 透明 border 占位：bordered 变体只换颜色，不额外抬高轨道 2px。 */
+  border: var(--mb-border-width) var(--mb-border-style) transparent;
+  border-radius: var(--mb-radius-sm);
   background: var(--mb-color-surface-sunken);
 }
 
 .mb-shared-seg--bordered {
-  border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border);
+  border-color: var(--mb-color-border);
 }
 
-.mb-shared-seg--fill .mb-shared-seg-btn {
+/* 铺满三段缺一不可：轨道占满容器宽 → 每段等分 → 标签撑满所在段。
+   Mantine 的 DOM 是 root > control(div) > input + label；只给 label 加 flex
+   不会生效（父级 control 是 block），旧实现即因此让 fill 形同虚设。 */
+.mb-shared-seg--fill {
+  width: 100%;
+  max-width: 480px;
+}
+
+.mb-shared-seg--fill > div {
   flex: 1 1 0;
   min-width: 0;
 }
 
+.mb-shared-seg--fill .mb-shared-seg-btn {
+  width: 100%;
+}
+
+/* 高度按端统一，不随 size 档位变化：桌面一律 32px、移动端一律 44px（见下方媒体查询）。
+   size 档位只决定字号与水平内距（信息密度），不再制造同一页里 28 / 32 / 44 的高度差。 */
 .mb-shared-seg-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: var(--mb-btn-h-sm);
-  padding: var(--sc-padding, var(--mb-s-1) var(--mb-s-3));
-  border-radius: var(--mb-radius-pill);
+  min-height: var(--mb-control-height-sm);
+  padding: var(--sc-padding, var(--mb-space-1) var(--mb-space-3));
+  border-radius: var(--mb-radius-sm);
   color: var(--mb-color-text-secondary);
-  font-family: var(--mb-font-ui);
-  font-size: var(--sc-font-size, var(--mb-fs-1));
+  font-family: var(--mb-font);
+  font-size: var(--sc-font-size, var(--mb-font-size-1));
   white-space: nowrap;
   overflow: visible;
-}
-
-.mb-shared-seg--xs .mb-shared-seg-btn {
-  min-height: var(--mb-btn-h-xs);
-}
-
-.mb-shared-seg--lg .mb-shared-seg-btn {
-  min-height: var(--mb-btn-h-lg);
 }
 
 .mb-shared-seg-btn:not([data-active]):hover {
@@ -50,25 +58,10 @@
   font-weight: 600;
 }
 
-/* 移动端：视觉尺寸不变，命中区抬到 44；xs 用伪元素扩展点击范围。 */
+/* 移动端：所有档位统一抬到触控高度 44，与桌面 32 分端一致；字号 / 内距仍随 size。 */
 @media (max-width: 767px) {
-  .mb-shared-seg--fill-mobile .mb-shared-seg-btn {
-    flex: 1 1 0;
-    min-width: 0;
-  }
-
-  .mb-shared-seg:not(.mb-shared-seg--xs) .mb-shared-seg-btn {
+  .mb-shared-seg-btn {
     min-height: var(--mb-touch);
-  }
-
-  .mb-shared-seg--xs .mb-shared-seg-btn {
-    position: relative;
-  }
-
-  .mb-shared-seg--xs .mb-shared-seg-btn::after {
-    content: '';
-    position: absolute;
-    inset: calc((var(--mb-btn-h-xs) - var(--mb-touch)) / 2) 0;
   }
 
   .mb-shared-seg--scrollable {

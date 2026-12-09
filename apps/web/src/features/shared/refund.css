@@ -5,7 +5,7 @@
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: flex-end;
-  gap: var(--mb-s-2);
+  gap: var(--mb-space-2);
 }
 
 .mb-shared-refund-badge {
@@ -14,7 +14,7 @@
   padding: 1px 6px;
   border-radius: var(--mb-radius-sm);
   background: var(--mb-color-surface-raised);
-  font-size: var(--mb-fs-0);
+  font-size: var(--mb-font-size-0);
   color: var(--mb-color-text-secondary);
 }
 
@@ -25,18 +25,18 @@
 .mb-shared-refund-items {
   display: flex;
   flex-direction: column;
-  gap: var(--mb-s-1);
-  margin-top: var(--mb-s-2);
+  gap: var(--mb-space-1);
+  margin-top: var(--mb-space-2);
 }
 
 .mb-shared-refund-item {
   display: flex;
   align-items: baseline;
   justify-content: flex-end;
-  gap: var(--mb-s-2);
+  gap: var(--mb-space-2);
   width: 100%;
-  padding: var(--mb-s-1) 0;
-  font-size: var(--mb-fs-0);
+  padding: var(--mb-space-1) 0;
+  font-size: var(--mb-font-size-0);
   text-align: right;
 }
 
@@ -49,6 +49,6 @@
 
 .mb-shared-refund-item-amount {
   flex: none;
-  font-family: var(--mb-font-num);
+  font-family: var(--mb-font);
   color: var(--mb-color-text-primary);
 }

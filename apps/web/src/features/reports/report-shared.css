@@ -7,12 +7,12 @@
   outline-offset: var(--mb-border-width);
 }
 .mb-rp-page[data-device='mobile'] .mb-rp-sheet-head {
-  padding: var(--mb-s-3) var(--mb-s-3);
+  padding: var(--mb-space-3) var(--mb-space-3);
 }
 .mb-rp-config-reason {
   margin: 0;
   padding-left: 2px;
   color: var(--mb-color-text-tertiary);
-  font-size: var(--mb-fs-0);
+  font-size: var(--mb-font-size-0);
   line-height: 1.45;
 }

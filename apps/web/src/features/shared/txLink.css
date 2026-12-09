@@ -4,7 +4,7 @@
 .mb-shared-tx-link {
   display: inline-flex;
   align-items: center;
-  gap: var(--mb-s-1);
+  gap: var(--mb-space-1);
   color: var(--mb-color-text-secondary);
   font-size: inherit;
   line-height: inherit;

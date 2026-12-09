@@ -185,7 +185,7 @@ describe('前端命名规范守卫（§4 / §10 / §11 / §13）', () => {
     ]) {
       expect(buttonCss).not.toContain(removed)
     }
-    expect(buttonCss).toContain('gap: var(--mb-s-1)')
+    expect(buttonCss).toContain('gap: var(--mb-space-1)')
     expect(sourceOf('features/shared/input.css')).toContain('var(--mantine-color-error)')
 
     // Mantine 在 :root 注入 --mantine-*，值写的是 var(--mb-*)；这些 token 必须同在 :root，
@@ -193,7 +193,7 @@ describe('前端命名规范守卫（§4 / §10 / §11 / §13）', () => {
     const variables = sourceOf('styles/theme/variables.css')
     const rootBlock = variables.slice(0, variables.indexOf('.mb-shell-root'))
     const shellBlock = variables.slice(variables.indexOf('.mb-shell-root'))
-    for (const token of ['--mb-fs-1', '--mb-lh-body', '--mb-s-3', '--mb-radius-sm']) {
+    for (const token of ['--mb-font-size-1', '--mb-line-height-body', '--mb-space-3', '--mb-radius-sm']) {
       const definition = new RegExp(`${token}:\\s*[^;]+;`)
       expect(rootBlock, `${token} 必须定义在 :root`).toMatch(definition)
       expect(shellBlock, `${token} 不得只在 shell 作用域定义`).not.toMatch(definition)
@@ -211,10 +211,10 @@ describe('前端命名规范守卫（§4 / §10 / §11 / §13）', () => {
     const css = files.find((entry) => rel(entry.file).endsWith('features/shared/button.css'))
     expect(css, '未找到 features/shared/button.css').toBeDefined()
     const base = css!.source.slice(css!.source.indexOf('.mb-shared-btn {'), css!.source.indexOf('.mb-shared-btn--sm'))
-    expect(base).toMatch(/height:\s*var\(--mb-control-h\)/)
-    expect(base).toMatch(/padding-inline:\s*var\(--mb-s-3\)/)
+    expect(base).toMatch(/height:\s*var\(--mb-control-height-md\)/)
+    expect(base).toMatch(/padding-inline:\s*var\(--mb-space-3\)/)
     const label = css!.source.slice(css!.source.indexOf('.mb-shared-btn-label'), css!.source.indexOf('/* link'))
-    expect(label).toMatch(/gap:\s*var\(--mb-s-1\)/)
+    expect(label).toMatch(/gap:\s*var\(--mb-space-1\)/)
   })
 
   it('交易 ⇄ 退款跳转必须共用 TxLink，且不用 accent 色表示可点', () => {
@@ -258,9 +258,9 @@ describe('前端命名规范守卫（§4 / §10 / §11 / §13）', () => {
     expect(sheet).toContain('registerOverlay')
     expect(modal).toContain('registerOverlay')
     // 尺寸语义档位走 CSS token，不在调用点散落裸数字。
-    expect(sheet).toContain('--mb-overlay-sm')
-    expect(sheet).toContain('--mb-overlay-md')
-    expect(sheet).toContain('--mb-overlay-lg')
+    expect(sheet).toContain('--mb-overlay-width-sm')
+    expect(sheet).toContain('--mb-overlay-width-md')
+    expect(sheet).toContain('--mb-overlay-width-lg')
     expect(overlayCss).toContain('.mb-overlay-frame')
     expect(overlayCss).toContain('.mb-overlay-scroll')
     expect(overlayCss).toMatch(/\.mb-overlay-footer[\s\S]*justify-content:\s*flex-end/)
@@ -316,7 +316,7 @@ describe('前端命名规范守卫（§4 / §10 / §11 / §13）', () => {
     const fold = css.match(/\.mb-set-fold\s*\{[^}]*\}/)?.[0] ?? ''
     expect(fold).not.toMatch(/padding|min-height|background|border|color|font-size/)
     const space = css.match(/\.mb-set-child-space\s*\{[^}]*\}/)?.[0] ?? ''
-    expect(space).toContain('var(--mb-btn-h-sm)')
+    expect(space).toContain('var(--mb-control-height-sm)')
     for (const name of ['AccountsSection.tsx', 'CategoriesSection.tsx', 'CashflowSection.tsx']) {
       const section = files.find((entry) => rel(entry.file).endsWith(`ledger-config/${name}`))?.source ?? ''
       expect(section, `${name} 折叠按钮应走 shared IconButton`).toContain('<IconButton')
@@ -462,12 +462,12 @@ describe('前端命名规范守卫（§4 / §10 / §11 / §13）', () => {
     // 移动端曾为省 18px 名称宽度把二级手柄 display:none，导致二级行完全不能拖。
     expect(css).not.toMatch(/is-child[^\n]*\.mb-set-(drag|child-space)[^{]*\{[^}]*display:\s*none/)
     const childPad = css.match(/\.mb-settings-host \.mb-set-row\.is-child\s*\{[^}]*\}/)?.[0] ?? ''
-    expect(childPad).toContain('var(--mb-s-3)')
+    expect(childPad).toContain('var(--mb-space-3)')
     // 一级 / 二级图标对齐：折叠位与占位在两端都必须同宽，子级不靠额外缩进。
     expect(css).not.toMatch(/\.mb-set-row\.is-child[^{]*\{[^}]*padding-left:\s*calc/)
     const mobileSpace = css.match(/\.mb-settings-host\[data-device='mobile'\] \.mb-set-child-space\s*\{[^}]*\}/)?.[0] ?? ''
     const mobileFold = css.match(/\.mb-settings-host\[data-device='mobile'\] \.mb-set-fold\s*\{[^}]*\}/)?.[0] ?? ''
-    expect(mobileSpace).toContain('var(--mb-btn-h-lg)')
+    expect(mobileSpace).toContain('var(--mb-control-height-lg)')
     expect(mobileFold).not.toMatch(/width|height|padding|min-height/)
     const childName = css.match(/\.mb-set-row\.is-child \.mb-set-name\s*\{[^}]*\}/)?.[0] ?? ''
     expect(childName).toContain('font-weight: 400')
@@ -519,9 +519,42 @@ describe('前端命名规范守卫（§4 / §10 / §11 / §13）', () => {
 
     const segmented = src('features/shared/Segmented.tsx')
     expect(segmented).toContain("import { SegmentedControl } from '@mantine/core'")
-    expect(segmented).toContain('radius="var(--mb-radius-pill)"')
+    // 圆角与按钮同源，不用 999px 胶囊；滑动动画用可感知的 280ms。
+    expect(segmented).toContain('radius="var(--mb-radius-sm)"')
+    expect(segmented).not.toContain('--mb-radius-pill')
+    expect(segmented).toContain("'--sc-transition-duration': 'var(--mb-dur-2)'")
+    // size 三档只管字号与水平内距（12/13/14 字、6/10/14 内距），不再决定高度。
+    expect(segmented).toContain("xs: { '--sc-padding': '0 6px', '--sc-font-size': 'var(--mb-font-size-0)' }")
+    expect(segmented).toContain("sm: { '--sc-padding': '0 10px', '--sc-font-size': 'var(--mb-font-size-1)' }")
+    expect(segmented).toContain("lg: { '--sc-padding': '0 14px', '--sc-font-size': 'var(--mb-font-size-2)' }")
+
     const segmentedCss = src('features/shared/segmented.css')
-    expect(segmentedCss).toContain('border-radius: var(--mb-radius-pill)')
+    expect(segmentedCss).toContain('border-radius: var(--mb-radius-sm)')
+    expect(segmentedCss).not.toContain('--mb-radius-pill')
+    // 高度按端统一：桌面 32、移动 44，所有 size 档同高；不得按档位各自设 min-height。
+    const segBtn = segmentedCss.match(/\n\.mb-shared-seg-btn \{[^}]*\}/s)?.[0] ?? ''
+    expect(segBtn).toContain('min-height: var(--mb-control-height-sm)')
+    expect(segmentedCss).not.toMatch(/\.mb-shared-seg--(xs|lg) \.mb-shared-seg-btn \{[^}]*min-height/)
+    const segMobile = segmentedCss.match(/@media \(max-width: 767px\) \{[\s\S]*?\n\}/)?.[0] ?? ''
+    expect(segMobile).toMatch(/\.mb-shared-seg-btn \{[^}]*min-height: var\(--mb-touch\)/s)
+    expect(segMobile).not.toContain('mb-shared-seg--xs .mb-shared-seg-btn::after')
+    // 透明 border 占位：bordered 只换颜色，不额外抬高轨道 2px。
+    expect(segBtn).not.toContain('border:')
+    const segRoot = segmentedCss.match(/\.mb-shared-seg \{[^}]*\}/s)?.[0] ?? ''
+    expect(segRoot).toContain('border: var(--mb-border-width) var(--mb-border-style) transparent')
+    expect(segmentedCss).toMatch(/\.mb-shared-seg--bordered \{[^}]*border-color: var\(--mb-color-border\)/s)
+    // fill 必须三层齐备：轨道铺满 → control 等分 → 标签撑满所在段。
+    expect(segmentedCss).toContain('.mb-shared-seg--fill {')
+    expect(segmentedCss).toContain('.mb-shared-seg--fill > div')
+    expect(segmentedCss).toContain('.mb-shared-seg--fill .mb-shared-seg-btn')
+    expect(segmentedCss).toContain('max-width: 480px')
+    // fillMobile 已无调用点，随本次改动一并删除；时间粒度改为常态铺满。
+    expect(src('reports/TimeBar.tsx')).toMatch(/\n\s+fill\n/)
+    // 旧宽度兜底与旧 API 已收敛到 Segmented 自身，feature CSS 不得再各写一份。
+    for (const { file, source } of files) {
+      expect(source, `${rel(file)} 仍在使用已废弃 mb-set-sort`).not.toContain('mb-set-sort')
+      expect(source, `${rel(file)} 仍在使用已废弃 fillMobile`).not.toContain('fillMobile')
+    }
 
     const tabs = src('features/shared/Tabs.tsx')
     expect(tabs).toContain("import { Tabs as MantineTabs } from '@mantine/core'")
@@ -546,5 +579,37 @@ describe('前端命名规范守卫（§4 / §10 / §11 / §13）', () => {
     const chrome = src('reports/ReportPageChrome.tsx')
     expect(chrome).toContain("from '@/features/shared/Tabs'")
     expect(chrome).not.toContain('<Segmented')
+  })
+
+  it('样式巡检：预算行整行铺满，移动指标详情限两行', () => {
+    const rel = (file: string) => relative(WEB_ROOT, file).split('\\').join('/')
+    const src = (name: string) => files.find((entry) => rel(entry.file).endsWith(name))?.source ?? ''
+
+    const budgetCss = src('features/budgets/budgets.css')
+    expect(budgetCss).toContain('.mb-bg-row .mb-shared-btn-label {')
+    expect(budgetCss).toMatch(/\.mb-bg-row \.mb-shared-btn-label \{[^}]*width: 100%/s)
+    expect(src('features/budgets/BudgetPage.tsx')).not.toContain('`${moneyText(row.used)}')
+
+    const reportCss = src('features/reports/report-table.css')
+    expect(reportCss).toMatch(/\.mb-rp-page\[data-device='mobile'\] \.mb-rp-metric-split \{[^}]*-webkit-line-clamp: 2/s)
+    expect(src('features/reports/ReportTable.tsx')).toContain('title={metric.prediction.split}')
+  })
+
+  it('移动端底部导航：高度走 token、按钮垂直居中、FAB 引用同一基准', () => {
+    const rel = (file: string) => relative(WEB_ROOT, file).split('\\').join('/')
+    const src = (name: string) => files.find((entry) => rel(entry.file).endsWith(name))?.source ?? ''
+
+    const vars = src('styles/theme/variables.css')
+    expect(vars).toContain('--mb-mobile-nav-height: calc(var(--mb-touch) + var(--mb-space-5))')
+    expect(vars).toContain('--mb-mobile-fab-bottom: calc(var(--mb-mobile-nav-height) + var(--mb-space-2))')
+
+    const shellCss = src('features/shell/shell.css')
+    const nav = shellCss.match(/\.mb-shell-mobile-nav \{[^}]*\}/s)?.[0] ?? ''
+    expect(nav).toContain('align-items: center')
+    expect(nav).toContain('min-height: var(--mb-mobile-nav-height)')
+    expect(nav).not.toContain('min-height: calc(var(--mb-touch) + var(--mb-space-4))')
+    // FAB 与报表通道都引用 fab-bottom 基准，不散落裸 --mb-touch + --mb-space-5。
+    expect(shellCss).toMatch(/\.mb-shell-fab \{[^}]*bottom: calc\(var\(--mb-mobile-fab-bottom\)/s)
+    expect(shellCss).toMatch(/\[data-page='reports'\] \.mb-shell-scroll \{[^}]*margin-bottom: calc\(var\(--mb-mobile-fab-bottom\)/s)
   })
 })

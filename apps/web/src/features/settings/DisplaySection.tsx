@@ -54,7 +54,6 @@ export function DisplaySection({ display, onChange }: DisplaySectionProps) {
         <FieldLabel>排序方式</FieldLabel>
         <Segmented
           label="排序方式"
-          className="mb-set-sort"
           fill
           value={display.sort}
           options={SORT_OPTIONS.map((option) => ({ id: option.value, label: option.label }))}

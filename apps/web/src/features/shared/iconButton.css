@@ -5,8 +5,8 @@
 }
 
 .mb-shared-iconbtn--sm {
-  width: var(--mb-btn-h-sm);
-  height: var(--mb-btn-h-sm);
+  width: var(--mb-control-height-sm);
+  height: var(--mb-control-height-sm);
 }
 
 .mb-shared-iconbtn--md {

@@ -7,7 +7,7 @@
   overflow: hidden;
   background: var(--mb-color-surface);
   color: var(--mb-color-text-primary);
-  font-family: var(--mb-font-ui);
+  font-family: var(--mb-font);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -18,10 +18,10 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--mb-s-3) var(--mb-s-5);
+  gap: var(--mb-space-3) var(--mb-space-5);
   flex: none;
-  min-height: calc(var(--mb-control-h) + var(--mb-s-4));
-  padding: var(--mb-s-2) var(--mb-s-5);
+  min-height: calc(var(--mb-control-height-md) + var(--mb-space-4));
+  padding: var(--mb-space-2) var(--mb-space-5);
   border-bottom: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border);
   background: var(--mb-color-surface-raised);
 }
@@ -29,51 +29,51 @@
 .mb-shell-toolbar-brand {
   display: flex;
   align-items: center;
-  gap: var(--mb-s-2);
+  gap: var(--mb-space-2);
 }
 
 .mb-shell-toolbar-mark {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: calc(var(--mb-touch) - var(--mb-s-3));
-  height: calc(var(--mb-touch) - var(--mb-s-3));
+  width: calc(var(--mb-touch) - var(--mb-space-3));
+  height: calc(var(--mb-touch) - var(--mb-space-3));
   border-radius: var(--mb-radius-sm);
   background: var(--mantine-primary-color-filled);
   color: var(--mb-color-on-accent-fill);
-  font-family: var(--mb-font-display);
-  font-size: var(--mb-fs-0);
+  font-family: var(--mb-font);
+  font-size: var(--mb-font-size-0);
   font-weight: 600;
 }
 
 .mb-shell-toolbar-copy {
   display: flex;
   flex-direction: column;
-  gap: var(--mb-s-1);
+  gap: var(--mb-space-1);
 }
 
 .mb-shell-toolbar-name {
-  font-family: var(--mb-font-display);
-  font-size: var(--mb-fs-2);
+  font-family: var(--mb-font);
+  font-size: var(--mb-font-size-2);
   font-weight: 600;
-  line-height: var(--mb-lh-tight);
+  line-height: var(--mb-line-height-tight);
 }
 
 .mb-shell-toolbar-controls {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--mb-s-2) var(--mb-s-4);
+  gap: var(--mb-space-2) var(--mb-space-4);
 }
 
 .mb-shell-toolbar-group {
   display: flex;
   align-items: center;
-  gap: var(--mb-s-2);
+  gap: var(--mb-space-2);
 }
 
 .mb-shell-toolbar-label {
-  font-size: var(--mb-fs-0);
+  font-size: var(--mb-font-size-0);
   color: var(--mb-color-text-tertiary);
 }
 
@@ -81,8 +81,8 @@
    给手机框腾出高度（否则记账抽屉的固定键盘会压住分类网格）。 */
 @media (max-width: 720px) {
   .mb-shell-toolbar {
-    gap: var(--mb-s-2) var(--mb-s-3);
-    padding: var(--mb-s-2) var(--mb-s-3);
+    gap: var(--mb-space-2) var(--mb-space-3);
+    padding: var(--mb-space-2) var(--mb-space-3);
   }
 
   .mb-shell-toolbar-copy {
@@ -90,7 +90,7 @@
   }
 
   .mb-shell-toolbar-controls {
-    gap: var(--mb-s-2) var(--mb-s-3);
+    gap: var(--mb-space-2) var(--mb-space-3);
   }
 }
 
@@ -109,7 +109,7 @@
 .mb-shell-canvas.is-mobile {
   display: grid;
   place-items: start center;
-  padding: var(--mb-s-5);
+  padding: var(--mb-space-5);
   background: var(--mb-color-surface-sunken);
 }
 
@@ -117,7 +117,7 @@
 @media (max-width: 440px) {
   .mb-shell-canvas.is-mobile {
     place-items: start start;
-    padding: var(--mb-s-2);
+    padding: var(--mb-space-2);
   }
 }
 
@@ -140,8 +140,8 @@
 .mb-shell-phone {
   position: relative;
   flex: none;
-  width: var(--mb-mobile-w);
-  height: var(--mb-mobile-h);
+  width: var(--mb-preview-width);
+  height: 844px;
   overflow: hidden;
   border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border-strong);
   border-radius: var(--mb-radius-lg);

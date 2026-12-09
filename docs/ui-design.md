@@ -32,7 +32,26 @@
 
 - `--mantine-*` 由 Mantine 注入，业务 CSS 只读、不得自行覆盖（唯一例外是 resolver 统一注入的 `--mantine-color-error` 和 danger 的 filled / outline 派生变量）；`--ant-*` 已随 AntD 移除，引用数必须为 0。
 - **不定义纯转发 token**：值完全相同的语义别名一律删掉，业务侧直接引用 Mantine 变量。Mantine 扩展 `brand`（`primaryColor`）与 `danger` 两套 10 档色阶；危险文字 / 描边由 resolver 把 `--mantine-color-error`、`--mantine-color-danger-outline` 按明暗指向 `danger-9` / `danger-5`，实心由 resolver 把 `danger-filled` / `filled-hover` 指向 `danger-8` / `danger-9`，outline hover 指向 `--mb-color-danger-bg`。危险按钮自身不写任何状态色 CSS，全部交给 Mantine Button 的 `variant` 与 `--button-*` 派生。填充面读 `--mantine-primary-color-filled`，focus 环直接读 `--mb-color-accent`。只保留四个档位选择无法被 Mantine 派生规则表达的语义：`accent`（浅 `brand-8` / 深 `brand-5`，Mantine 的 text/filled 恒取 5 档）、`on-accent-fill`（`#0D1005` 不在 10 档内）、`accent-soft`、`danger-bg`（不透明浅底）。中性色只走 `--mb-*` 语义 token。同色系浅底由 `color-mix(in srgb, <语义色> 14%, var(--mb-color-surface-raised))` 派生，accent 交互态由 `--mantine-primary-color-filled` 派生，都不另设 token。
-- **字体单栈**：正文 / 标题 / 数字同族（`"Inter", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif`），数字靠 `body` 的 `tabular-nums` 对齐；字号只取 `--mb-fs-0…6` 七档（最小 12px），字重只取 400 / 500 / 600。不写 `font-family` 字面量，不用 10/11px。
+- **字体单栈**：正文 / 标题 / 数字同族，只有 `--mb-font` 一个字体栈；数字靠 `body` 的 `tabular-nums` 对齐，不再分 display / num 别名。字号只取 `--mb-font-size-0…6` 七档（12/13/14/16/20/28/40px，最小 12px），字重只取 400 / 500 / 600。不写 `font-family` 字面量，不用 10/11px。
+- **尺寸 token 命名**：统一为 `--mb-{主体}-{属性}[-{变体}]`，属性用完整单词（不用 `w/h/fs/s/lh` 缩写），变体放末尾且用 `xs/sm/md/lg/xl/pill` 或序号。已符合该结构的类别（`radius-*`、`border-width`、`layer-*`）不再另起命名。字间距与单组件专属尺寸（如进度条缺口 8px、Segmented 上限 480px、报表折叠槽 22px）保留局部 CSS 值，不进全局表。
+- **尺寸 token 全集（46 个，颜色 / 阴影 / 动效时长另计）**：
+
+  | 类别 | Token | 值 |
+  |---|---|---|
+  | 字体 | `--mb-font` | 单字体栈 |
+  | 字号 7 | `--mb-font-size-0…6` | 12/13/14/16/20/28/40px |
+  | 行高 2 | `--mb-line-height-tight/body` | 1.2 / 1.55 |
+  | 间距 7 | `--mb-space-1…7` | 4/8/12/16/24/32/48px |
+  | 圆角 5 | `--mb-radius-xs/sm/md/lg/pill` | 6/10/14/20/999px |
+  | 边框 1 | `--mb-border-width` | 1px |
+  | 语义内距 2 | `--mb-card-padding` / `--mb-page-padding-mobile` | 20 / 26px |
+  | 控件高度 3 | `--mb-control-height-sm/md/lg` | 32/38/44px |
+  | 触控导航 3 | `--mb-touch` / `--mb-mobile-nav-height` / `--mb-mobile-fab-bottom` | 44 / 68 / 76px |
+  | 行高底栏 3 | `--mb-table-row-height` / `--mb-dock-height` / `--mb-dock-batch-height` | 29 / 36 / 56px |
+  | 布局 6 | `--mb-sidebar-width` / `--mb-sidebar-rail-width` / `--mb-preview-width` / `--mb-overlay-width-sm/md/lg` | 236 / 64 / 390 / 380/440/640px |
+  | 层级 6 | `--mb-layer-dock/popover/fab/overlay/sheet/toast` | 50/60/110/160/300/600 |
+
+  新增尺寸必须先判断能否复用现有 token 或直接用局部值；只有跨组件复用且语义稳定的尺寸才进这张表。
 - **颜色只表达方向**：收入绿、支出红、转账蓝、退款黄、平账紫；分类色只用于图标与图表，不用于金额文字。金额一律带单位、右对齐、千分位、负号统一。
 - 一屏一个主数字（hero），其余降级；暗色不是反色，需单独校验对比度与图表色板。
 
@@ -89,7 +108,7 @@
 | 独立内容区导航 | `shared/Tabs`（含 `Tabs.Panel` 静态入口） | `Tabs`（`variant="default"`） |
 | Toast 动作 | `shared/ToastAction` | `UnstyledButton` |
 
-- Button 三档：`sm 32 / md 38 / lg 44`，字号 `12 / 13 / 14`，内距 `8 / 12 / 16`；圆角统一 `--mb-radius-sm`，图标间距统一 `--mb-s-1`。移动端只放大命中区到 44，不改视觉字号。
+- Button 三档：`sm 32 / md 38 / lg 44`，字号 `12 / 13 / 14`，内距 `8 / 12 / 16`；圆角统一 `--mb-radius-sm`，图标间距统一 `--mb-space-1`。移动端只放大命中区到 44，不改视觉字号。
 - `pressed` 是通用按压态（输出 `aria-pressed` + 共享激活样式），不再保留 `toggle` 变体；互斥选择用 `Segmented`（radio 语义），导航页签用 `Tabs`（tablist 语义），不再用按钮堆出第二套选择控件。
 - Button 与 IconButton 的 hover / active / focus / disabled / loading 全由 Mantine 管理；共享 CSS 只放几何、图标间距与通用按压态。Feature CSS 只允许布局 / 定位 / 业务指示条，不得写按钮的 background / border / color / font-size / height / padding / hover。
 - Danger 只有 `danger`（描边）和 `danger-solid`（实心）两档，均由 `theme-tokens.ts` 的 resolver 统一给色，业务侧零状态色 CSS。
@@ -97,7 +116,8 @@
 
 **Segmented / Tabs 使用边界（硬性）**：判断依据是交互语义，不是当前长相。
 
-- `Segmented` 用于**同一上下文内的互斥选项、模式与参数切换**（交易类型筛选、排序、时间粒度、预算周期、主题、账户分组、收支分类等）：底层 Mantine `SegmentedControl`，胶囊轨道 + 滑动选中背景，radio 语义。保留 `tone` / `fill` / `fillMobile` / `bordered` / `scrollable`，样式只在 `features/shared/segmented.css`。
+- `Segmented` 用于**同一上下文内的互斥选项、模式与参数切换**（交易类型筛选、排序、时间粒度、预算周期、主题、账户分组、收支分类等）：底层 Mantine `SegmentedControl`，按钮同圆角轨道 + 滑动选中背景，radio 语义。保留 `tone` / `fill` / `bordered` / `scrollable`，样式只在 `features/shared/segmented.css`。
+- Segmented **高度按端统一，不随 size 档位变化**：桌面一律 `32px`、移动端一律 `44px`（触控区）；`size` 三档只决定字号 `12 / 13 / 14` 与水平内距 `6 / 10 / 14`（信息密度），不得再让同一页里出现 28/32/44 的高度差。`bordered` 只换边框颜色，轨道用透明 border 占位，不额外抬高 2px。轨道与选中背景圆角统一 `--mb-radius-sm`（10px，与 Button 一致），不用 999px 胶囊。非铺满时宽度由内容决定，`fill` 才铺满并等分每段，上限统一 `480px`（局部值，Segmented 专属，无跨组件复用价值故不设 Token）；feature CSS 不得另设 `max-width` 兜底。滑动选中背景走 Mantine 原生过渡，时长 `--mb-dur-2`（280ms），不做第二套动画。
 - `Tabs` 用于**具有独立内容区域与导航语义的切换**（如报表视图）：底层 Mantine `Tabs`，统一 `variant="default"`，文字选中态 + 底部指示线，tablist 语义。保留 `Tabs.List` / `Tabs.Tab` / `Tabs.Panel` 与 Mantine 键盘导航；允许业务层只渲染 List，Panel 由业务组件自行管理。样式只在 `features/shared/tabs.css`，不实现 Segmented 的胶囊轨道、选中背景或滑动动画。
 - 禁止把简单互斥选择做成 Tabs，也禁止用 Segmented 承担页面导航；feature CSS 不得给 Tabs 补 Segmented 风格外观。
 
@@ -132,13 +152,14 @@ PC 与移动是**两套独立结构**，不是同一棵树的响应式缩放：�
 | 阈值 | 行为 |
 |---|---|
 | `< 768px` | 设备切换：移动组件树 + 底部导航；`DesignApp.tsx` 的 `(max-width: 767px)` 是唯一设备判定 |
-| `768–1023px` | 侧栏由 236px 收窄为 **64px 图标轨**（`--mb-sidebar-w-rail`），不是收起、不是单栏降级 |
+| `768–1023px` | 侧栏由 236px 收窄为 **64px 图标轨**（`--mb-sidebar-rail-width`），不是收起、不是单栏降级 |
 | `≥ 1024px` | 完整侧栏 236px + 多栏内容 |
 
 - 设备判定只有一个常量 + 一个 hook；CSS 媒体查询阈值不得各写各的裸数字（CSS 自定义属性在 `@media` 条件中不生效，需构建期解析或由单一选择器切换）。
 - **浮层宿主：一份内容，两处外壳**——按操作语义选外壳：查看详情 / 编辑详情 / 图表下钻一律用侧滑抽屉（`shared/Sheet.tsx` 的 `variant="report"`，`shared/sheet.css` 全局加载一次），PC 贴右、移动自底部升起；居中对话框只用于就地确认与短表单（批量操作、快速记账），由 `shared/Modal.tsx` 单一配置收口，feature 不再内联 classNames。全项目只有一份交易详情实现：总览最近交易、流水页与图表下钻点行都打开 `TransactionDetailPanel`；总览不再有只读详情弹窗。抽屉与对话框都必须常驻渲染、`opened` 由父级布尔受控——条件挂载 + `opened` 恒 true 会让 Mantine 跳过进入 / 退出动画。`variant="transaction"` 只供筛选 / 显示 / 批量条使用。
 - 移动端：表单一律底部 Sheet，保存按钮吸底并避让安全区；触控目标 ≥44×44、列表行高 ≥56；每屏只保留 1 个主图，其余折叠为数字；时间选择全站同一交互（底部抽屉 + 预设 chip）。
-- **Overlay 唯一结构契约**：Sheet 与 Modal 共用 `shared/overlay.css` 的 `frame > scroll + footer`，Header 固定 / Body 独立滚动 / Footer 固定右对齐。**`actions` prop 是唯一 Footer API**，业务组件不得在 children 内自建 footer / actions / sticky / absolute bottom bar。尺寸走语义档位 `--mb-overlay-sm/md/lg`（380 / 440 / 640），调用方用 `size="sm|md|lg"`，不散落裸数字。**桌面抽屉外观由容器统一**：Sheet 在桌面给 content 加 `is-desktop mb-overlay-shell`，`overlay.css` 一处定义满高（`height:100%; max-height:100vh`）与直角（`border-radius:0`），feature 不再自定桌面圆角 / max-height（预算抽屉曾因此底部被截断、设置抽屉曾留左圆角）。移动端保留底部升起的上圆角。Modal 与 Sheet 同样登记 overlay registry（浮层打开时禁用全局「记一笔」入口）。
+- **底部导航**：高度唯一走 `--mb-mobile-nav-height`（`--mb-touch + --mb-space-5` = 68px），44px 导航按钮在 nav 内垂直居中，图标与文字上下留白均衡、不贴顶。FAB 底距与滚动留白统一引用 `--mb-mobile-fab-bottom`（`nav-h + --mb-space-2`），保持 FAB 与导航 8px 固定间隙；报表页通道也引用同一基准，不散落裸 `44 + 24` 计算。
+- **Overlay 唯一结构契约**：Sheet 与 Modal 共用 `shared/overlay.css` 的 `frame > scroll + footer`，Header 固定 / Body 独立滚动 / Footer 固定右对齐。**`actions` prop 是唯一 Footer API**，业务组件不得在 children 内自建 footer / actions / sticky / absolute bottom bar。尺寸走语义档位 `--mb-overlay-width-sm/md/lg`（380 / 440 / 640），调用方用 `size="sm|md|lg"`，不散落裸数字；Modal 与 Sheet 共用这套档位，Modal 不再有独立宽度 token（原 600px 已合并到 lg 640px）。**桌面抽屉外观由容器统一**：Sheet 在桌面给 content 加 `is-desktop mb-overlay-shell`，`overlay.css` 一处定义满高（`height:100%; max-height:100vh`）与直角（`border-radius:0`），feature 不再自定桌面圆角 / max-height（预算抽屉曾因此底部被截断、设置抽屉曾留左圆角）。移动端保留底部升起的上圆角。Modal 与 Sheet 同样登记 overlay registry（浮层打开时禁用全局「记一笔」入口）。
 - 特殊交互允许 variant 但不得形成第二套结构：记账 PC Modal / Mobile Sheet 共用同一表单与 footer 语义；日期 PC Popover / Mobile Sheet 共用同一 `actions` 节点（Tab 循环范围随之覆盖 Footer）。表单内联的上下文操作（如预算详情的"按实际调整 / 保存限额"）属于表单内容，不是弹窗级 Footer，保留在内联位置。按钮顺序为次要操作（ghost）在前、主操作（primary / danger-solid）在后。
 - **交易 ⇄ 退款跳转只有一份视觉**：`shared/TxLink.tsx` + `txLink.css` 是「点此打开另一笔交易」的唯一实现，两个方向（退款→原交易、原交易→退款）必须共用。**不用 accent 黄绿表达可跳转**（与收入绿混淆且过于抢眼），改用中性文字（`--mb-color-text-secondary`）+ 虚线下划线 + 外链箭头，hover 转 primary、下划线转实线；箭头形状而非颜色表达"可跳转"。流水行的行内入口用同一组件，只保留 44px 命中区扩展。
 

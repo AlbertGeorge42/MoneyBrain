@@ -154,7 +154,7 @@ export function TimeBar({ device, time, today, scopeTag, onChange, onToast }: Ti
         <Segmented
           size="xs"
           bordered
-          fillMobile
+          fill
           className="mb-rp-gran"
           label="聚合粒度"
           value={time.gran}

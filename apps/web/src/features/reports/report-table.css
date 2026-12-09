@@ -19,7 +19,7 @@
   flex-direction: column;
   gap: 4px;
   min-width: 0;
-  padding: var(--mb-s-3) var(--mb-s-4);
+  padding: var(--mb-space-3) var(--mb-space-4);
 }
 
 .mb-rp-metric + .mb-rp-metric {
@@ -27,44 +27,44 @@
 }
 
 .mb-rp-metric-label {
-  font-size: var(--mb-fs-1);
+  font-size: var(--mb-font-size-1);
   color: var(--mb-color-text-secondary);
 }
 
 /* 回补标记：紧贴已有元素的极短口径角标，tertiary 小字、不占新增行 */
 .mb-rp-metric-hint {
-  margin-left: var(--mb-s-2);
+  margin-left: var(--mb-space-2);
   color: var(--mb-color-text-tertiary);
-  font-size: var(--mb-fs-0);
+  font-size: var(--mb-font-size-0);
   font-weight: 400;
 }
 
 .mb-rp-col-hint {
-  margin-left: var(--mb-s-1);
+  margin-left: var(--mb-space-1);
   color: var(--mb-color-text-tertiary);
   font-weight: 400;
 }
 
 .mb-rp-row-hint {
   flex: none;
-  margin-left: var(--mb-s-2);
+  margin-left: var(--mb-space-2);
   color: var(--mb-color-text-tertiary);
-  font-size: var(--mb-fs-0);
+  font-size: var(--mb-font-size-0);
   font-weight: 400;
   white-space: nowrap;
 }
 
 .mb-rp-metric-value {
-  font-family: var(--mb-font-num);
-  font-size: var(--mb-fs-3);
+  font-family: var(--mb-font);
+  font-size: var(--mb-font-size-3);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
 .mb-rp-metric.is-main .mb-rp-metric-value {
-  font-family: var(--mb-font-display);
-  font-size: var(--mb-fs-5);
+  font-family: var(--mb-font);
+  font-size: var(--mb-font-size-5);
   letter-spacing: -0.01em;
 }
 /* 820 主栏 528px：1.6fr 主格内容宽 151px，而 28px 的 +¥11,124.90 实宽 172px，
@@ -88,13 +88,13 @@
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: var(--mb-s-2);
-  margin-bottom: var(--mb-s-3);
+  gap: var(--mb-space-2);
+  margin-bottom: var(--mb-space-3);
 }
 
 .mb-rp-sec-desc {
   margin: 2px 0 0;
-  font-size: var(--mb-fs-0);
+  font-size: var(--mb-font-size-0);
   color: var(--mb-color-text-tertiary);
   /* 左右双表的表头必须等高，否则合计行会错开；长说明一律单行截断。 */
   white-space: nowrap;
@@ -106,7 +106,7 @@
 .mb-rp-cols {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: var(--mb-s-4);
+  gap: var(--mb-space-4);
   align-items: stretch;
 }
 
@@ -125,15 +125,15 @@
   width: 100%;
   border-collapse: collapse;
   table-layout: fixed;
-  font-size: var(--mb-fs-1);
+  font-size: var(--mb-font-size-1);
 }
 
 .mb-rp-table th {
   height: 32px;
-  padding: 0 var(--mb-s-2);
+  padding: 0 var(--mb-space-2);
   border-bottom: 1px solid var(--mb-color-border);
   color: var(--mb-color-text-tertiary);
-  font-size: var(--mb-fs-0);
+  font-size: var(--mb-font-size-0);
   font-weight: 500;
   text-align: left;
   white-space: nowrap;
@@ -149,14 +149,14 @@
    折叠按钮是 28px，若保留上下 padding 会把该行撑成 37px，
    与补齐行的 29px 不一致：两表折叠行数不同，合计行就会错开。 */
 .mb-rp-table tbody tr {
-  height: var(--mb-tbl-row-h);
+  height: var(--mb-table-row-height);
 }
 
 .mb-rp-table td {
-  height: var(--mb-tbl-row-h);
-  padding: 0 var(--mb-s-2);
+  height: var(--mb-table-row-height);
+  padding: 0 var(--mb-space-2);
   border-bottom: 1px solid color-mix(in srgb, var(--mb-color-border) 70%, transparent);
-  line-height: var(--mb-tbl-row-h);
+  line-height: var(--mb-table-row-height);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -170,20 +170,20 @@
 
 /* 子级文本 = 一级文本起点 + 16px；一级文本起点含固定折叠槽（见 .mb-rp-fold-space）。 */
 .mb-rp-table tr.is-child td:first-child {
-  padding-left: calc(var(--mb-s-2) + 22px + 2px + var(--mb-s-4));
+  padding-left: calc(var(--mb-space-2) + 22px + 2px + var(--mb-space-4));
   color: var(--mb-color-text-secondary);
 }
 
 /* 账户行 = 一级 / 二级文本起点 + 16px 再缩进一级。 */
 .mb-rp-table tr.is-child-2 td:first-child {
-  padding-left: calc(var(--mb-s-2) + 22px + 2px + var(--mb-s-4) + 16px);
+  padding-left: calc(var(--mb-space-2) + 22px + 2px + var(--mb-space-4) + 16px);
   color: var(--mb-color-text-tertiary);
 }
 
 /* 可折叠表：表头与合计行跳过折叠槽，和一级行文本同一起点。 */
 .mb-rp-table.is-foldable th:first-child,
 .mb-rp-table.is-foldable tfoot td:first-child {
-  padding-left: calc(var(--mb-s-2) + 22px + 2px);
+  padding-left: calc(var(--mb-space-2) + 22px + 2px);
 }
 
 .mb-rp-table tr.is-interactive {
@@ -208,7 +208,7 @@
 
 .mb-rp-table tr.is-pad td {
   border-bottom: 0;
-  height: var(--mb-tbl-row-h);
+  height: var(--mb-table-row-height);
 }
 
 /* 空态行与普通行同高，左右双表才能按同一行数补齐到合计行。 */
@@ -218,7 +218,7 @@
 }
 
 .mb-rp-table tfoot tr.is-total td {
-  height: var(--mb-tbl-row-h);
+  height: var(--mb-table-row-height);
   border-top: 1px solid var(--mb-color-border-strong);
   border-bottom: 0;
   background: var(--mb-color-surface-sunken);
@@ -252,8 +252,8 @@
 /* 无折叠按钮的一级行用等宽占位，保证同表内所有一级文本左缘一致。 */
 .mb-rp-fold-space {
   flex: none;
-  width: var(--mb-btn-h-sm);
-  height: var(--mb-btn-h-sm);
+  width: var(--mb-control-height-sm);
+  height: var(--mb-control-height-sm);
 }
 
 .mb-rp-fold::after {
@@ -264,8 +264,8 @@
 }
 
 .mb-rp-table-note {
-  margin: var(--mb-s-2) 0 0;
-  font-size: var(--mb-fs-0);
+  margin: var(--mb-space-2) 0 0;
+  font-size: var(--mb-font-size-0);
   color: var(--mb-color-text-tertiary);
 }
 
@@ -280,7 +280,7 @@
 .mb-rp-table--c4 col:nth-child(2) { width: 13%; }
 .mb-rp-table--c4 col:nth-child(3) { width: 33%; }
 .mb-rp-table--c4 col:nth-child(4) { width: 22%; }
-.mb-rp-table--c6 { font-size: var(--mb-fs-0); }
+.mb-rp-table--c6 { font-size: var(--mb-font-size-0); }
 .mb-rp-table--c6 col:nth-child(1) { width: 28%; }
 .mb-rp-table--c6 col:nth-child(2) { width: 14%; }
 .mb-rp-table--c6 col:nth-child(3) { width: 14%; }
@@ -297,7 +297,7 @@
 
 /* 移动端表格：所有列一屏内显示，不横滑、不吸顶。 */
 .mb-rp-table-card[data-device='mobile'] .mb-rp-table {
-  font-size: var(--mb-fs-0);
+  font-size: var(--mb-font-size-0);
 }
 
 /* 移动端数据行与合计行必须严格等高：显式压掉可能从 shared 组件继承来的
@@ -306,28 +306,28 @@
 .mb-rp-table-card[data-device='mobile'] .mb-rp-table tbody td,
 .mb-rp-table-card[data-device='mobile'] .mb-rp-table tfoot tr.is-total td {
   min-height: 0;
-  height: var(--mb-tbl-row-h);
-  line-height: var(--mb-tbl-row-h);
+  height: var(--mb-table-row-height);
+  line-height: var(--mb-table-row-height);
 }
 
 .mb-rp-table-card[data-device='mobile'] .mb-rp-table th,
 .mb-rp-table-card[data-device='mobile'] .mb-rp-table td {
-  padding-left: var(--mb-s-1);
-  padding-right: var(--mb-s-1);
+  padding-left: var(--mb-space-1);
+  padding-right: var(--mb-space-1);
 }
 
 /* 缩进层级沿用 PC：表头/合计与一级行同起点，子级与账户级各再进 16px；只把 8px 内距收到 4px。 */
 .mb-rp-table-card[data-device='mobile'] .mb-rp-table.is-foldable th:first-child,
 .mb-rp-table-card[data-device='mobile'] .mb-rp-table.is-foldable tfoot td:first-child {
-  padding-left: calc(var(--mb-s-1) + 22px + 2px);
+  padding-left: calc(var(--mb-space-1) + 22px + 2px);
 }
 
 .mb-rp-table-card[data-device='mobile'] .mb-rp-table tr.is-child td:first-child {
-  padding-left: calc(var(--mb-s-1) + 22px + 2px + 16px);
+  padding-left: calc(var(--mb-space-1) + 22px + 2px + 16px);
 }
 
 .mb-rp-table-card[data-device='mobile'] .mb-rp-table tr.is-child-2 td:first-child {
-  padding-left: calc(var(--mb-s-1) + 22px + 2px + 16px + 16px);
+  padding-left: calc(var(--mb-space-1) + 22px + 2px + 16px + 16px);
 }
 
 /* 移动端列宽重排：金额 / 占比给足，长名称由单元格自己省略。 */
@@ -365,7 +365,7 @@
   gap: 2px;
   box-sizing: border-box;
   min-height: 43px;
-  padding: var(--mb-s-1) var(--mb-s-3);
+  padding: var(--mb-space-1) var(--mb-space-3);
   border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border);
   border-radius: var(--mb-radius-md);
   background: var(--mb-color-surface-raised);
@@ -373,8 +373,8 @@
 }
 
 .mb-rp-page[data-device='mobile'] .mb-rp-metric-label {
-  font-size: var(--mb-fs-0);
-  line-height: var(--mb-lh-tight);
+  font-size: var(--mb-font-size-0);
+  line-height: var(--mb-line-height-tight);
   white-space: nowrap;
 }
 
@@ -387,21 +387,27 @@
 }
 
 .mb-rp-page[data-device='mobile'] .mb-rp-metric-value {
-  font-size: var(--mb-fs-2);
-  line-height: var(--mb-lh-tight);
+  font-size: var(--mb-font-size-2);
+  line-height: var(--mb-line-height-tight);
   white-space: nowrap;
 }
 
 /* 卡片内距由 shared/card.css 的移动端统一规则负责（16px）。 */
 .mb-rp-metric-split {
   color: var(--mb-color-text-tertiary);
-  font-family: var(--mb-font-num);
-  font-size: var(--mb-fs-0);
+  font-family: var(--mb-font);
+  font-size: var(--mb-font-size-0);
   line-height: 1.35;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+/* 主指标的拆分明细很长；移动端限两行，避免 2×2 指标卡被单格拉高，
+   全文仍可通过 title 查看；PC 本来就单行截断。 */
 .mb-rp-page[data-device='mobile'] .mb-rp-metric-split {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
   white-space: normal;
-  font-size: var(--mb-fs-0);
+  font-size: var(--mb-font-size-0);
 }

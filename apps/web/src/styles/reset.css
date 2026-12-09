@@ -17,7 +17,7 @@ html {
 body {
   min-height: 100%;
   margin: 0;
-  font-family: var(--mb-font-ui);
+  font-family: var(--mb-font);
   font-variant-numeric: tabular-nums;
   background: var(--mb-color-surface);
   color: var(--mb-color-text-primary);

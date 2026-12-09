@@ -1,4 +1,4 @@
-import { BatteryMedium, Plus, Search, Settings, Wifi } from 'lucide-react'
+import { Plus, Search, Settings } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { minor } from '@domain/index'
@@ -125,13 +125,6 @@ function MobileShell({
   const overlayOpen = useOverlayOpen()
   return (
     <div className="mb-shell-mobile-shell" data-page={page}>
-      <div className="mb-shell-status" aria-hidden="true">
-        <span>9:41</span>
-        <span className="mb-shell-status-icons">
-          <Wifi size={14} />
-          <BatteryMedium size={16} />
-        </span>
-      </div>
       <header className="mb-shell-mobile-head">
         <h1 className="mb-shell-mobile-title">{shellPageLabel(page)}</h1>
         <div className="mb-shell-head-actions">

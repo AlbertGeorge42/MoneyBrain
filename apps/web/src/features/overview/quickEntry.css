@@ -6,15 +6,15 @@
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: var(--mb-s-4);
+  gap: var(--mb-space-4);
   width: 100%;
 }
 
 .mb-ov-count {
   display: flex;
   align-items: center;
-  gap: var(--mb-s-2);
-  font-size: var(--mb-fs-0);
+  gap: var(--mb-space-2);
+  font-size: var(--mb-font-size-0);
   color: var(--mb-color-text-tertiary);
 }
 
@@ -28,14 +28,14 @@
 .mb-ov-amount-row {
   display: flex;
   align-items: baseline;
-  gap: var(--mb-s-2);
-  padding: var(--mb-s-2) 0;
+  gap: var(--mb-space-2);
+  padding: var(--mb-space-2) 0;
   border-bottom: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border);
 }
 
 .mb-ov-currency {
-  font-family: var(--mb-font-num);
-  font-size: var(--mb-fs-3);
+  font-family: var(--mb-font);
+  font-size: var(--mb-font-size-3);
   color: var(--mb-color-text-tertiary);
 }
 
@@ -45,11 +45,11 @@
   border: 0;
   background: transparent;
   color: var(--mb-color-text-primary);
-  font-family: var(--mb-font-num);
-  font-size: var(--mb-fs-6);
+  font-family: var(--mb-font);
+  font-size: var(--mb-font-size-6);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  line-height: var(--mb-lh-tight);
+  line-height: var(--mb-line-height-tight);
 }
 
 .mb-ov-amount-row.is-invalid {
@@ -71,16 +71,16 @@
 .mb-ov-amount-display {
   display: flex;
   align-items: center;
-  gap: var(--mb-s-2);
+  gap: var(--mb-space-2);
   min-height: 56px;
-  padding: 0 var(--mb-s-2);
+  padding: 0 var(--mb-space-2);
   border-bottom: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border);
 }
 
 .mb-ov-entry-amount {
   flex: 1 1 auto;
-  font-family: var(--mb-font-num);
-  font-size: var(--mb-fs-5);
+  font-family: var(--mb-font);
+  font-size: var(--mb-font-size-5);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: var(--mb-color-text-primary);
@@ -95,14 +95,14 @@
 
 .mb-ov-reconcile-hint {
   margin: 0;
-  font-size: var(--mb-fs-0);
+  font-size: var(--mb-font-size-0);
   color: var(--mb-color-text-secondary);
 }
 
 .mb-ov-entry-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: var(--mb-s-2);
+  gap: var(--mb-space-2);
 }
 
 .mb-ov-entry-grid:focus {
@@ -118,15 +118,15 @@
   position: absolute;
   top: 1px;
   right: 6px;
-  font-family: var(--mb-font-num);
-  font-size: var(--mb-fs-0);
+  font-family: var(--mb-font);
+  font-size: var(--mb-font-size-0);
   color: var(--mb-color-text-tertiary);
 }
 
 .mb-ov-accounts {
   display: flex;
   align-items: center;
-  gap: var(--mb-s-1);
+  gap: var(--mb-space-1);
   width: 100%;
   min-width: 0;
   overflow: hidden;
@@ -135,10 +135,10 @@
 .mb-ov-accounts-scroll {
   display: flex;
   flex: 1 1 0;
-  gap: var(--mb-s-2);
+  gap: var(--mb-space-2);
   min-width: 0;
   overflow-x: auto;
-  padding-bottom: var(--mb-s-1);
+  padding-bottom: var(--mb-space-1);
   scrollbar-width: none;
 }
 
@@ -169,8 +169,8 @@
 /* 记账表单的逐笔「不计收支」：默认可见，不藏进「更多」。 */
 .mb-ov-more {
   display: grid;
-  gap: var(--mb-s-3);
-  padding: var(--mb-s-3);
+  gap: var(--mb-space-3);
+  padding: var(--mb-space-3);
   border-radius: var(--mb-radius-sm);
   background: var(--mb-color-surface-sunken);
 }
@@ -178,31 +178,31 @@
 .mb-ov-more-field {
   display: flex;
   flex-direction: column;
-  gap: var(--mb-s-1);
+  gap: var(--mb-space-1);
 }
 
 .mb-ov-date {
-  padding: 0 var(--mb-s-2);
+  padding: 0 var(--mb-space-2);
   color-scheme: inherit;
 }
 
 .mb-ov-actions {
   display: flex;
   justify-content: flex-end;
-  gap: var(--mb-s-2);
+  gap: var(--mb-space-2);
   width: 100%;
 }
 
 .mb-ov-keypad {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: var(--mb-s-2);
+  gap: var(--mb-space-2);
 }
 
 /* 数字键盘只覆盖字形：功能语义是数字输入，不是新的按钮视觉体系。 */
 .mb-ov-key .mb-shared-btn-label {
-  font-family: var(--mb-font-num);
-  font-size: var(--mb-fs-4);
+  font-family: var(--mb-font);
+  font-size: var(--mb-font-size-4);
 }
 
 /* 记账键盘 Footer：定位 / 内距 / 分隔线 / safe-area 全由 .mb-overlay-footer 负责，
@@ -211,13 +211,13 @@
   display: flex;
   flex-direction: column;
   flex: 1 1 auto;
-  gap: var(--mb-s-3);
+  gap: var(--mb-space-3);
 }
 
 .mb-ov-mobile-actions {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: var(--mb-s-2);
+  gap: var(--mb-space-2);
 }
 
 .mb-ov-mobile-actions .mb-ov-continue {
@@ -230,7 +230,7 @@
   top: auto;
   bottom: 0;
   height: auto;
-  max-height: calc(var(--mb-mobile-h) - var(--mb-s-7));
+  max-height: calc(100% - var(--mb-space-7));
   overflow: hidden;
 }
 
@@ -247,13 +247,13 @@
 }
 
 .mb-ov-picker-body {
-  padding: var(--mb-s-4) var(--mb-s-5) var(--mb-s-5);
+  padding: var(--mb-space-4) var(--mb-space-5) var(--mb-space-5);
 }
 
 .mb-ov-picker {
   display: flex;
   flex-direction: column;
-  gap: var(--mb-s-3);
+  gap: var(--mb-space-3);
   max-height: 56vh;
   overflow-y: auto;
 }
@@ -264,8 +264,8 @@
 }
 
 .mb-ov-picker-label {
-  padding: var(--mb-s-2) 0 var(--mb-s-1);
-  font-size: var(--mb-fs-0);
+  padding: var(--mb-space-2) 0 var(--mb-space-1);
+  font-size: var(--mb-font-size-0);
   color: var(--mb-color-text-tertiary);
 }
 
@@ -278,7 +278,7 @@
 .mb-ov-picker-item .mb-shared-btn-label {
   width: 100%;
   justify-content: space-between;
-  gap: var(--mb-s-3);
+  gap: var(--mb-space-3);
 }
 
 .mb-ov-picker-name {
@@ -289,16 +289,16 @@
 
 .mb-ov-picker-meta {
   flex: none;
-  font-family: var(--mb-font-num);
-  font-size: var(--mb-fs-0);
+  font-family: var(--mb-font);
+  font-size: var(--mb-font-size-0);
   color: var(--mb-color-text-tertiary);
 }
 
 .mb-ov-picker-empty {
   margin: 0;
-  padding: var(--mb-s-5) 0;
+  padding: var(--mb-space-5) 0;
   text-align: center;
-  font-size: var(--mb-fs-1);
+  font-size: var(--mb-font-size-1);
   color: var(--mb-color-text-tertiary);
 }
 
@@ -306,16 +306,16 @@
    类型分段热区由 shared/segmented.css 统一提供。 */
 [data-device='mobile'] .mb-ov-account,
 [data-device='mobile'] .mb-ov-all {
-  min-height: var(--mb-btn-h-lg);
+  min-height: var(--mb-control-height-lg);
 }
 
 [data-device='mobile'] .mb-ov-cat {
-  min-height: var(--mb-btn-h-lg);
-  font-size: var(--mb-fs-1);
+  min-height: var(--mb-control-height-lg);
+  font-size: var(--mb-font-size-1);
 }
 
 [data-device='mobile'] .mb-ov-more-toggle {
-  min-height: var(--mb-btn-h-lg);
+  min-height: var(--mb-control-height-lg);
 }
 
 /* ===== 空账本记一笔：说明 + 去添加账户 ===== */
@@ -325,8 +325,8 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--mb-s-2);
-  padding: var(--mb-s-3);
+  gap: var(--mb-space-2);
+  padding: var(--mb-space-3);
   border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border-strong);
   border-radius: var(--mb-radius-sm);
   background: var(--mb-color-surface-sunken);
@@ -335,8 +335,8 @@
 .mb-ov-missing-account p {
   flex: 1 1 160px;
   margin: 0;
-  font-size: var(--mb-fs-1);
-  line-height: var(--mb-lh-body);
+  font-size: var(--mb-font-size-1);
+  line-height: var(--mb-line-height-body);
   color: var(--mb-color-text-secondary);
 }
 

@@ -2,27 +2,27 @@
    这里只统一三档尺寸、图标间距、行内链接与通用按压态，不再写任何变体状态色。 */
 
 .mb-shared-btn {
-  height: var(--mb-control-h);
-  padding-inline: var(--mb-s-3);
-  font-size: var(--mb-fs-1);
+  height: var(--mb-control-height-md);
+  padding-inline: var(--mb-space-3);
+  font-size: var(--mb-font-size-1);
   white-space: nowrap;
 }
 
 .mb-shared-btn--sm {
-  height: var(--mb-btn-h-sm);
-  padding-inline: var(--mb-s-2);
-  font-size: var(--mb-fs-0);
+  height: var(--mb-control-height-sm);
+  padding-inline: var(--mb-space-2);
+  font-size: var(--mb-font-size-0);
 }
 
 .mb-shared-btn--lg {
-  height: var(--mb-btn-h-lg);
-  padding-inline: var(--mb-s-4);
-  font-size: var(--mb-fs-2);
+  height: var(--mb-control-height-lg);
+  padding-inline: var(--mb-space-4);
+  font-size: var(--mb-font-size-2);
 }
 
 /* 图标与文字同处 Mantine 的 label flex 容器，间距只在这里给一次。 */
 .mb-shared-btn-label {
-  gap: var(--mb-s-1);
+  gap: var(--mb-space-1);
 }
 
 /* link：下划线给 label，避免被 Mantine 的 block 化 flex 子项截断。 */
@@ -44,7 +44,7 @@
 }
 
 .mb-shared-btn--inline {
-  margin-left: var(--mb-s-2);
+  margin-left: var(--mb-space-2);
 }
 
 /* 带状态文案的按压按钮：文案分列两端，状态色随按压态变化。 */
@@ -54,7 +54,7 @@
 
 .mb-shared-btn-state {
   color: var(--mb-color-text-tertiary);
-  font-size: var(--mb-fs-0);
+  font-size: var(--mb-font-size-0);
 }
 
 .mb-shared-btn[data-pressed='true'] .mb-shared-btn-state {

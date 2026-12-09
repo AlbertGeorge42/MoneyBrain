@@ -94,7 +94,7 @@ const VARIANTS: Record<SheetVariant, SheetVariantConfig> = {
     overlay: 'mb-ov-overlay',
     close: 'mb-ov-close',
     desktopSize: 380,
-    zIndex: 'var(--mb-z-sheet)',
+    zIndex: 'var(--mb-layer-sheet)',
     withCloseButton: true,
   },
   budget: {
@@ -177,9 +177,9 @@ export function Sheet({
 }) {
   const config = VARIANTS[variant]
   const SIZE_VAR = {
-    sm: 'var(--mb-overlay-sm)',
-    md: 'var(--mb-overlay-md)',
-    lg: 'var(--mb-overlay-lg)',
+    sm: 'var(--mb-overlay-width-sm)',
+    md: 'var(--mb-overlay-width-md)',
+    lg: 'var(--mb-overlay-width-lg)',
   } as const
   const resolvedDesktopSize = size ? SIZE_VAR[size] : desktopSize ?? config.desktopSize
   const isMobile = device === 'mobile'

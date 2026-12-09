@@ -2,27 +2,27 @@
 .mb-set-icon-grid {
   display: grid;
   grid-template-columns: repeat(5, minmax(var(--mb-touch), 1fr));
-  gap: var(--mb-s-2);
+  gap: var(--mb-space-2);
 }
 
 /* 图标按语义分组：标题只做分节说明，不改变图标格尺寸与行高。 */
 .mb-set-icon-sections {
   display: flex;
   flex-direction: column;
-  gap: var(--mb-s-3);
+  gap: var(--mb-space-3);
 }
 
 .mb-set-icon-section {
   display: flex;
   flex-direction: column;
-  gap: var(--mb-s-2);
+  gap: var(--mb-space-2);
 }
 
 .mb-set-icon-section-title {
   margin: 0;
-  font-size: var(--mb-fs-0);
+  font-size: var(--mb-font-size-0);
   font-weight: 500;
-  line-height: var(--mb-lh-body);
+  line-height: var(--mb-line-height-body);
   color: var(--mb-color-text-tertiary);
 }
 
@@ -30,16 +30,16 @@
 .mb-set-icon-current {
   display: flex;
   align-items: center;
-  gap: var(--mb-s-2);
+  gap: var(--mb-space-2);
   width: 100%;
   min-height: var(--mb-touch);
-  padding: 0 var(--mb-s-2);
+  padding: 0 var(--mb-space-2);
   border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border);
   border-radius: var(--mb-radius-sm);
   background: var(--mb-color-surface-raised);
   color: var(--mb-color-text-primary);
-  font-family: var(--mb-font-ui);
-  font-size: var(--mb-fs-1);
+  font-family: var(--mb-font);
+  font-size: var(--mb-font-size-1);
   text-align: left;
   cursor: pointer;
 }
@@ -77,13 +77,13 @@
 
 .mb-set-color-auto {
   min-height: 28px;
-  padding: 0 var(--mb-s-2);
+  padding: 0 var(--mb-space-2);
   border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border);
   border-radius: var(--mb-radius-xs);
   background: var(--mb-color-surface-raised);
   color: var(--mb-color-text-secondary);
-  font-family: var(--mb-font-ui);
-  font-size: var(--mb-fs-0);
+  font-family: var(--mb-font);
+  font-size: var(--mb-font-size-0);
   cursor: pointer;
 }
 
@@ -96,7 +96,7 @@
 .mb-set-color-grid {
   display: grid;
   grid-template-columns: repeat(8, 1fr);
-  gap: var(--mb-s-2);
+  gap: var(--mb-space-2);
   width: 100%;
 }
 
@@ -123,20 +123,20 @@
 }
 /* 报表专属补充项（数据范围）与分类管理同处一层，用细线分组，不另开弹窗。 */
 .mb-set-ledger-sheet-extra {
-  padding-bottom: var(--mb-s-4);
+  padding-bottom: var(--mb-space-4);
   border-bottom: 1px solid var(--mb-color-border);
 }
 .mb-set-field {
   display: flex;
   flex-direction: column;
-  gap: var(--mb-s-2);
+  gap: var(--mb-space-2);
 }
 
 .mb-set-static {
   display: flex;
   align-items: center;
   min-height: 36px;
-  font-size: var(--mb-fs-1);
+  font-size: var(--mb-font-size-1);
   color: var(--mb-color-text-secondary);
 }
 
@@ -150,15 +150,15 @@
 .mb-set-radio {
   display: flex;
   align-items: center;
-  gap: var(--mb-s-2);
-  min-height: var(--mb-btn-h-lg);
-  padding: 0 var(--mb-s-3);
+  gap: var(--mb-space-2);
+  min-height: var(--mb-control-height-lg);
+  padding: 0 var(--mb-space-3);
   border: 0;
   border-bottom: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border);
   background: transparent;
   color: var(--mb-color-text-primary);
   font-family: inherit;
-  font-size: var(--mb-fs-1);
+  font-size: var(--mb-font-size-1);
   text-align: left;
   cursor: pointer;
 }
@@ -187,7 +187,7 @@
 
 .mb-set-radio-now {
   margin-left: auto;
-  font-size: var(--mb-fs-0);
+  font-size: var(--mb-font-size-0);
   color: var(--mb-color-text-tertiary);
 }
 

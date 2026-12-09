@@ -11,7 +11,7 @@ import type { PartialTheme } from '@nivo/theming'
 export const nivoChartTheme: PartialTheme = {
   background: 'transparent',
   text: {
-    fontFamily: 'var(--mb-font-ui)',
+    fontFamily: 'var(--mb-font)',
     fontSize: 12,
     fill: 'var(--mb-color-text-secondary)',
   },

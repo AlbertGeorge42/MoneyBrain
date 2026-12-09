@@ -4,7 +4,7 @@
 .mb-rp-card,
 .mb-shared-coldstart,
 .mb-shared-errorpanel {
-  padding: var(--mb-card-pad);
+  padding: var(--mb-card-padding);
   border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border);
   border-radius: var(--mb-radius-md);
   background: var(--mb-color-surface-raised);
@@ -21,7 +21,7 @@
 .mb-shared-card {
   display: flex;
   flex-direction: column;
-  gap: var(--mb-s-3);
+  gap: var(--mb-space-3);
 }
 
 /* state：冷启动与错误面板顶部对齐。 */
@@ -30,14 +30,14 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--mb-s-3);
+  gap: var(--mb-space-3);
 }
 
 /* 移动端卡片内距 16、桌面 20：由 Card 自身按视口决定，不依赖 Shell 容器。 */
 @media (max-width: 767px) {
   .mb-shared-card,
   .mb-rp-card {
-    padding: var(--mb-s-4);
+    padding: var(--mb-space-4);
   }
 }
 

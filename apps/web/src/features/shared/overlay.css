@@ -41,7 +41,7 @@
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: var(--mb-s-4);
+  padding: var(--mb-space-4);
 }
 
 .mb-overlay-footer {
@@ -49,26 +49,26 @@
   flex: none;
   align-items: center;
   justify-content: flex-end;
-  gap: var(--mb-s-2);
-  padding: var(--mb-s-3) var(--mb-s-4);
+  gap: var(--mb-space-2);
+  padding: var(--mb-space-3) var(--mb-space-4);
   border-top: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border);
   background: var(--mb-color-surface-raised);
 }
 
 
 .mb-tx-sheet .mb-tx-sheet-body > .mb-overlay-scroll {
-  padding: 0 var(--mb-card-pad) var(--mb-card-pad);
+  padding: 0 var(--mb-card-padding) var(--mb-card-padding);
 }
 
 .mb-shared-sheet .mb-ov-body > .mb-overlay-scroll {
-  padding: var(--mb-s-4) var(--mb-s-5) var(--mb-s-5);
+  padding: var(--mb-space-4) var(--mb-space-5) var(--mb-space-5);
 }
 
 /* 移动端底部抽屉：Footer 需避让安全区。 */
 .mb-rp-sheet:not(.is-desktop) .mb-overlay-footer,
 .mb-shared-sheet .mb-overlay-footer,
 .mb-set-sheet .mb-overlay-footer {
-  padding-bottom: calc(var(--mb-s-4) + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(var(--mb-space-4) + env(safe-area-inset-bottom, 0px));
 }
 
 /* ===== 浮层通用外观：Modal / Sheet 各 variant 共享，单一来源 ===== */
@@ -77,8 +77,8 @@
 }
 
 .mb-shared-modal {
-  width: var(--mb-modal-w);
-  max-width: calc(100vw - var(--mb-s-6));
+  width: var(--mb-overlay-width-lg);
+  max-width: calc(100vw - var(--mb-space-6));
   border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border-strong);
   border-radius: var(--mb-radius-lg);
   background: var(--mb-color-surface-raised);
@@ -86,7 +86,7 @@
 }
 
 .mb-ov-overlay-head {
-  padding: var(--mb-s-4) var(--mb-s-5) 0;
+  padding: var(--mb-space-4) var(--mb-space-5) 0;
   border-bottom: 0;
   background: transparent;
 }
@@ -98,19 +98,19 @@
 .mb-ov-title-copy {
   display: flex;
   flex-direction: column;
-  gap: var(--mb-s-1);
+  gap: var(--mb-space-1);
 }
 
 .mb-ov-overlay-title {
-  font-family: var(--mb-font-display);
-  font-size: var(--mb-fs-4);
+  font-family: var(--mb-font);
+  font-size: var(--mb-font-size-4);
   font-weight: 600;
-  line-height: var(--mb-lh-tight);
+  line-height: var(--mb-line-height-tight);
   color: var(--mb-color-text-primary);
 }
 
 .mb-ov-sub {
-  font-size: var(--mb-fs-0);
+  font-size: var(--mb-font-size-0);
   color: var(--mb-color-text-tertiary);
 }
 
@@ -123,7 +123,7 @@
 }
 
 .mb-shared-sheet .mb-ov-overlay-head {
-  padding: var(--mb-s-3) var(--mb-page-pad-mobile) 0;
+  padding: var(--mb-space-3) var(--mb-page-padding-mobile) 0;
 }
 
 .mb-ov-close {
@@ -133,13 +133,13 @@
 .mb-ov-form {
   display: flex;
   flex-direction: column;
-  gap: var(--mb-s-4);
+  gap: var(--mb-space-4);
 }
 
 .mb-ov-field {
   display: flex;
   flex-direction: column;
-  gap: var(--mb-s-2);
+  gap: var(--mb-space-2);
   min-width: 0;
   margin: 0;
   padding: 0;
@@ -147,6 +147,6 @@
 }
 
 .mb-ov-error {
-  font-size: var(--mb-fs-0);
+  font-size: var(--mb-font-size-0);
   color: var(--mantine-color-error);
 }

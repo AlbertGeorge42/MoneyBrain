@@ -11,11 +11,11 @@
 }
 
 .mb-shared-tabs-tab {
-  min-height: var(--mb-btn-h-sm);
-  padding: 0 var(--mb-s-3);
+  min-height: var(--mb-control-height-sm);
+  padding: 0 var(--mb-space-3);
   color: var(--mb-color-text-secondary);
-  font-family: var(--mb-font-ui);
-  font-size: var(--mb-fs-1);
+  font-family: var(--mb-font);
+  font-size: var(--mb-font-size-1);
 }
 
 .mb-shared-tabs-tab:not([data-active]):hover {

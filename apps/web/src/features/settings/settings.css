@@ -5,7 +5,7 @@
 .mb-set-page {
   display: flex;
   flex-direction: column;
-  gap: var(--mb-section-gap);
+  gap: var(--mb-space-4);
   color: var(--mb-color-text-primary);
 }
 
@@ -15,16 +15,16 @@
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: var(--mb-s-3);
-  min-height: var(--mb-s-7);
+  gap: var(--mb-space-3);
+  min-height: var(--mb-space-7);
 }
 
 .mb-set-title {
   margin: 0;
-  font-family: var(--mb-font-display);
-  font-size: var(--mb-fs-4);
+  font-family: var(--mb-font);
+  font-size: var(--mb-font-size-4);
   font-weight: 600;
-  line-height: var(--mb-lh-tight);
+  line-height: var(--mb-line-height-tight);
   letter-spacing: -0.01em;
 }
 
@@ -33,26 +33,26 @@
 .mb-set-layout {
   display: grid;
   grid-template-columns: 236px minmax(0, 1fr);
-  gap: var(--mb-s-5);
+  gap: var(--mb-space-5);
   align-items: start;
 }
 
 .mb-set-nav {
   display: flex;
   flex-direction: column;
-  gap: var(--mb-s-5);
+  gap: var(--mb-space-5);
 }
 
 .mb-set-nav-group {
   display: flex;
   flex-direction: column;
-  gap: var(--mb-s-1);
+  gap: var(--mb-space-1);
 }
 
 .mb-set-group-title {
-  margin: 0 0 var(--mb-s-1);
-  padding: 0 var(--mb-s-1);
-  font-size: var(--mb-fs-0);
+  margin: 0 0 var(--mb-space-1);
+  padding: 0 var(--mb-space-1);
+  font-size: var(--mb-font-size-0);
   font-weight: 500;
   color: var(--mb-color-text-tertiary);
 }
@@ -68,8 +68,8 @@
 }
 
 .mb-set-nav-count {
-  font-family: var(--mb-font-num);
-  font-size: var(--mb-fs-0);
+  font-family: var(--mb-font);
+  font-size: var(--mb-font-size-0);
   font-weight: 500;
   color: var(--mb-color-text-tertiary);
 }
@@ -79,9 +79,9 @@
 .mb-set-panel {
   display: flex;
   flex-direction: column;
-  gap: var(--mb-s-4);
+  gap: var(--mb-space-4);
   min-width: 0;
-  padding: var(--mb-card-pad);
+  padding: var(--mb-card-padding);
   border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border);
   border-radius: var(--mb-radius-md);
   background: var(--mb-color-surface-raised);
@@ -91,17 +91,17 @@
 .mb-set-panel-head {
   display: flex;
   flex-direction: column;
-  gap: var(--mb-s-1);
+  gap: var(--mb-space-1);
 }
 /* ===== 列表显示 ===== */
 
 .mb-set-check {
   display: inline-flex;
   align-items: center;
-  gap: var(--mb-s-2);
+  gap: var(--mb-space-2);
   flex: none;
-  min-height: var(--mb-btn-h-sm);
-  font-size: var(--mb-fs-1);
+  min-height: var(--mb-control-height-sm);
+  font-size: var(--mb-font-size-1);
   color: var(--mb-color-text-secondary);
   cursor: pointer;
 }
@@ -120,11 +120,7 @@
 .mb-set-subblock {
   display: flex;
   flex-direction: column;
-  gap: var(--mb-s-2);
-}
-
-.mb-set-sort {
-  max-width: 480px;
+  gap: var(--mb-space-2);
 }
 
 /* ===== 移动端入口列表 ===== */
@@ -132,14 +128,14 @@
 .mb-set-mobile {
   display: flex;
   flex-direction: column;
-  gap: var(--mb-s-5);
-  padding-bottom: var(--mb-s-7);
+  gap: var(--mb-space-5);
+  padding-bottom: var(--mb-space-7);
 }
 
 .mb-set-mobile-group {
   display: flex;
   flex-direction: column;
-  gap: var(--mb-s-2);
+  gap: var(--mb-space-2);
 }
 
 /* 移动端设置入口：共享 Button 负责视觉，列表分隔线属于布局。 */
@@ -153,12 +149,12 @@
 }
 
 .mb-set-entry .mb-shared-btn-label {
-  gap: var(--mb-s-3);
+  gap: var(--mb-space-3);
 }
 
 .mb-set-entry .mb-set-meta {
-  font-family: var(--mb-font-ui);
-  font-size: var(--mb-fs-0);
+  font-family: var(--mb-font);
+  font-size: var(--mb-font-size-0);
   color: var(--mb-color-text-tertiary);
 }
 
@@ -172,7 +168,7 @@
 .mb-set-overlay {
   position: fixed;
   inset: 0;
-  z-index: var(--mb-z-overlay);
+  z-index: var(--mb-layer-overlay);
   display: flex;
   flex-direction: column;
   background: var(--mb-color-surface);
@@ -182,10 +178,10 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--mb-s-2);
+  gap: var(--mb-space-2);
   flex: none;
   min-height: 56px;
-  padding: 0 var(--mb-s-3);
+  padding: 0 var(--mb-space-3);
   border-bottom: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border);
   background: var(--mb-color-surface-raised);
 }
@@ -193,15 +189,15 @@
 .mb-set-back {
   display: inline-flex;
   align-items: center;
-  gap: var(--mb-s-1);
+  gap: var(--mb-space-1);
   min-width: 64px;
-  min-height: var(--mb-btn-h-lg);
-  padding: 0 var(--mb-s-1);
+  min-height: var(--mb-control-height-lg);
+  padding: 0 var(--mb-space-1);
   border: 0;
   background: transparent;
   color: var(--mb-color-accent);
   font-family: inherit;
-  font-size: var(--mb-fs-1);
+  font-size: var(--mb-font-size-1);
   cursor: pointer;
 }
 
@@ -212,8 +208,8 @@
 
 .mb-set-overlay-title {
   margin: 0;
-  font-family: var(--mb-font-display);
-  font-size: var(--mb-fs-3);
+  font-family: var(--mb-font);
+  font-size: var(--mb-font-size-3);
   font-weight: 600;
 }
 
@@ -226,8 +222,8 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: var(--mb-s-4);
-  padding: var(--mb-s-4) var(--mb-page-pad-mobile);
+  gap: var(--mb-space-4);
+  padding: var(--mb-space-4) var(--mb-page-padding-mobile);
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
 }
@@ -236,28 +232,21 @@
 .mb-set-appearance {
   display: flex;
   flex-direction: column;
-  gap: var(--mb-s-3);
-}
-
-.mb-set-theme-grid {
-  max-width: 520px;
+  gap: var(--mb-space-3);
 }
 
 .mb-set-theme-grid .mb-shared-seg-btn {
-  gap: var(--mb-s-2);
+  gap: var(--mb-space-2);
 }
 
 .mb-set-theme-status {
   margin: 0;
-  font-size: var(--mb-fs-1);
+  font-size: var(--mb-font-size-1);
   font-weight: 600;
   color: var(--mb-color-text-primary);
 }
 
-.mb-settings-host[data-device='mobile'] .mb-set-theme-grid {
-  grid-template-columns: minmax(0, 1fr);
-}
 /* 设置页自身的移动端控件尺寸 */
 .mb-settings-host[data-device='mobile'] .mb-set-check {
-  min-height: var(--mb-btn-h-lg);
+  min-height: var(--mb-control-height-lg);
 }

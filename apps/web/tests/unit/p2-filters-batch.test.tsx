@@ -181,11 +181,11 @@ describe('#17 批量混选列出异类', () => {
       'utf8',
     )
     const shell = readFileSync(resolve(WEB_ROOT, 'src/features/shell/shell.css'), 'utf8')
-    expect(variables).toMatch(/--mb-dock-batch-h:\s*56px/)
+    expect(variables).toMatch(/--mb-dock-batch-height:\s*56px/)
     expect(transactions).toMatch(/\.mb-tx-batchbar\s*\{[^}]*flex:\s*none/)
-    expect(transactions).toMatch(/\.mb-tx-batchbar\s*\{[^}]*height:\s*var\(--mb-dock-batch-h\)/)
+    expect(transactions).toMatch(/\.mb-tx-batchbar\s*\{[^}]*height:\s*var\(--mb-dock-batch-height\)/)
     expect(transactions).toMatch(
-      /\.mb-tx-batchbar\.is-mobile\s*\{[^}]*min-height:\s*var\(--mb-dock-batch-h\)/,
+      /\.mb-tx-batchbar\.is-mobile\s*\{[^}]*min-height:\s*var\(--mb-dock-batch-height\)/,
     )
     expect(transactions).toMatch(/\.mb-tx-batchbar\.is-mobile\s*\{[^}]*flex-direction:\s*column/)
     expect(transactions).toMatch(
@@ -202,7 +202,7 @@ describe('#17 批量混选列出异类', () => {
       /\.mb-tx-batchbar\.is-mobile \.mb-tx-batch-summary\s*\{[^}]*display:\s*none/,
     )
     // 侧栏页脚为贴底按钮预留 38px 按钮高 + 16px 间距，滚动到底不再被压住。
-    expect(shell).toMatch(/\.mb-shell-sidebar\s*\{[^}]*padding:[^;]*var\(--mb-control-h\)/)
+    expect(shell).toMatch(/\.mb-shell-sidebar\s*\{[^}]*padding:[^;]*var\(--mb-control-height-md\)/)
   })
 
   it('摘要固定一行：重复类型名只留一次，超出两项折叠成 +N', () => {

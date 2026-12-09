@@ -7,9 +7,7 @@
 
 :root {
   /* ===== 字体 ===== */
-  --mb-font-ui: 'Inter', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
-  --mb-font-display: var(--mb-font-ui);
-  --mb-font-num: var(--mb-font-ui);
+  --mb-font: 'Inter', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
 
   /* ===== 边框 ===== */
   --mb-border-width: 1px;
@@ -20,24 +18,24 @@
      Mantine 在 :root 注入 --mantine-font-size-* / -radius-* 等变量，值写的是 var(--mb-*)。
      CSS 自定义属性在声明处解析 var()，所以被它引用的 token 必须同样定义在 :root；
      放在 .mb-shell-root 上会在 :root 处解析失败，Mantine 组件拿到空值（如圆角变 0）。 */
-  --mb-fs-0: 12px;
-  --mb-fs-1: 13px;
-  --mb-fs-2: 14px;
-  --mb-fs-3: 16px;
-  --mb-fs-4: 20px;
-  --mb-fs-5: 28px;
-  --mb-fs-6: 40px;
+  --mb-font-size-0: 12px;
+  --mb-font-size-1: 13px;
+  --mb-font-size-2: 14px;
+  --mb-font-size-3: 16px;
+  --mb-font-size-4: 20px;
+  --mb-font-size-5: 28px;
+  --mb-font-size-6: 40px;
 
-  --mb-lh-tight: 1.2;
-  --mb-lh-body: 1.55;
+  --mb-line-height-tight: 1.2;
+  --mb-line-height-body: 1.55;
 
-  --mb-s-1: 4px;
-  --mb-s-2: 8px;
-  --mb-s-3: 12px;
-  --mb-s-4: 16px;
-  --mb-s-5: 24px;
-  --mb-s-6: 32px;
-  --mb-s-7: 48px;
+  --mb-space-1: 4px;
+  --mb-space-2: 8px;
+  --mb-space-3: 12px;
+  --mb-space-4: 16px;
+  --mb-space-5: 24px;
+  --mb-space-6: 32px;
+  --mb-space-7: 48px;
 
   --mb-radius-xs: 6px;
   --mb-radius-sm: 10px;
@@ -46,14 +44,12 @@
   --mb-radius-pill: 999px;
 
   /* ===== Z-index（design-tokens §9.2，业务 CSS 禁止裸数字）===== */
-  --mb-z-local-1: 1;
-  --mb-z-local-2: 2;
-  --mb-z-dock: 50;
-  --mb-z-popover: 60;
-  --mb-z-fab: 110;
-  --mb-z-overlay: 160;
-  --mb-z-sheet: 300;
-  --mb-z-toast: 600;
+  --mb-layer-dock: 50;
+  --mb-layer-popover: 60;
+  --mb-layer-fab: 110;
+  --mb-layer-overlay: 160;
+  --mb-layer-sheet: 300;
+  --mb-layer-toast: 600;
 }
 
 /**
@@ -64,30 +60,23 @@
 .mb-shell-root,
 .mb-shell-portal {
   /* 密度与组件尺寸 */
-  --mb-row-gap: 10px;
-  --mb-card-pad: 20px;
-  --mb-card-pad-compact: 12px;
-  /* 按钮尺寸 4 档（design-tokens §5.1）：档位只定视觉高度，移动端命中区另由 --mb-touch 兜底 */
-  --mb-btn-h-xs: 28px;
-  --mb-btn-h-sm: 32px;
-  --mb-btn-h-md: 38px;
-  --mb-btn-h-lg: 44px;
+  --mb-card-padding: 20px;
+  /* 按钮尺寸 3 档：档位只定视觉高度，移动端命中区另由 --mb-touch 兜底 */
+  --mb-control-height-sm: 32px;
+  --mb-control-height-md: 38px;
+  --mb-control-height-lg: 44px;
   /* 29px 固定行高只约束报表数据表；流水与总览最近交易用两段式行 */
-  --mb-tbl-row-h: calc(var(--mb-fs-1) + var(--mb-s-4));
-  /* 流水列表 / 总览最近交易：两段式行，不受表格 29px 约束 */
-  --mb-tx-row-h: 54px;
-  --mb-tx-icon: 26px;
-  --mb-control-h: var(--mb-btn-h-md);
-  /* 控件行内间距的唯一值（桌面与移动同为 8）：页面不得各自声明行内 gap */
-  --mb-control-gap: var(--mb-s-2);
-  --mb-section-gap: 16px;
-  --mb-page-pad: 28px;
-  --mb-page-pad-mobile: 26px;
-  --mb-touch: 44px;
-  --mb-bar-h: 6px;
+  --mb-table-row-height: 29px;
   /* 视口底部固定区：合计条高度 / 批量条高度（batch bar 不参与 flex 收缩） */
-  --mb-dock-h: 36px;
-  --mb-dock-batch-h: 56px;
+  --mb-dock-height: 36px;
+  --mb-dock-batch-height: 56px;
+  /* 触控命中区下限：与视觉档位解耦，移动端所有可点元素共用 */
+  --mb-touch: 44px;
+  /* 移动端底部导航高度：触控目标 + 上下呼吸空间；FAB 与滚动留白都引用它保持固定间隙 */
+  --mb-mobile-nav-height: calc(var(--mb-touch) + var(--mb-space-5));
+  --mb-mobile-fab-bottom: calc(var(--mb-mobile-nav-height) + var(--mb-space-2));
+  /* 移动端页面左右留白：跨页面共享的分端边距 */
+  --mb-page-padding-mobile: 26px;
 
   /* 动效 */
   --mb-dur-1: 150ms;
@@ -100,15 +89,12 @@
   --mb-collapse-dur: var(--mb-collapse-dur-normal);
 
   /* 布局 */
-  --mb-sidebar-w: 236px;
+  --mb-sidebar-width: 236px;
   /* 768–1023 窄桌面把侧栏收成图标轨：只留图标，标签走 tooltip */
-  --mb-sidebar-w-rail: 64px;
-  --mb-content-max: 1120px;
-  --mb-mobile-w: 390px;
-  --mb-mobile-h: 844px;
-  --mb-modal-w: 600px;
-  /* Overlay 尺寸档位：Small / Medium / Large，仅容器宽度，不含内容内距。 */
-  --mb-overlay-sm: 380px;
-  --mb-overlay-md: 440px;
-  --mb-overlay-lg: 640px;
+  --mb-sidebar-rail-width: 64px;
+  --mb-preview-width: 390px;
+  /* Overlay 宽度档位：Small / Medium / Large，Modal 与 Sheet 共用。 */
+  --mb-overlay-width-sm: 380px;
+  --mb-overlay-width-md: 440px;
+  --mb-overlay-width-lg: 640px;
 }

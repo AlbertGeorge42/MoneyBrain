@@ -13,13 +13,13 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--mb-s-3);
+  gap: var(--mb-space-3);
   min-height: var(--mb-touch);
-  padding: 0 var(--mb-s-3);
+  padding: 0 var(--mb-space-3);
 }
 
 .mb-shared-setting-row--indented {
-  padding-left: var(--mb-s-5);
+  padding-left: var(--mb-space-5);
 }
 
 .mb-shared-setting-row--flush {
@@ -31,15 +31,15 @@
   display: flex;
   min-width: 0;
   flex-direction: column;
-  gap: var(--mb-s-1);
+  gap: var(--mb-space-1);
 }
 
 .mb-set-row-label {
-  font-size: var(--mb-fs-1);
+  font-size: var(--mb-font-size-1);
 }
 
 .mb-set-row-desc {
-  font-size: var(--mb-fs-0);
+  font-size: var(--mb-font-size-0);
   color: var(--mb-color-text-tertiary);
 }
 
@@ -50,28 +50,28 @@
 }
 
 .mb-shared-setting-row--stack .mb-set-row-copy {
-  gap: var(--mb-s-1);
+  gap: var(--mb-space-1);
 }
 
 .mb-shared-setting-row--stack .mb-set-row-label,
 .mb-shared-setting-row--stack .mb-set-row-desc {
-  font-size: var(--mb-fs-0);
+  font-size: var(--mb-font-size-0);
   color: var(--mb-color-text-tertiary);
 }
 
 .mb-set-row-value {
-  font-family: var(--mb-font-num);
-  font-size: var(--mb-fs-4);
-  line-height: var(--mb-lh-tight);
+  font-family: var(--mb-font);
+  font-size: var(--mb-font-size-4);
+  line-height: var(--mb-line-height-tight);
 }
 
 @media (max-width: 767px) {
   .mb-shared-setting-row {
-    min-height: calc(var(--mb-touch) + var(--mb-s-3));
+    min-height: calc(var(--mb-touch) + var(--mb-space-3));
   }
 
   .mb-shared-setting-row--indented {
-    padding-left: calc(var(--mb-touch) + var(--mb-s-5) + 2px);
+    padding-left: calc(var(--mb-touch) + var(--mb-space-5) + 2px);
   }
 }
 

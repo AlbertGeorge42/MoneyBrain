@@ -322,7 +322,7 @@ function GroupSection({
                       {row.categoryName} · {BUDGET_PERIOD_LABEL[row.period]} · {row.accountName}
                     </span>
                     <span className="mb-bg-row-money">
-                      `${moneyText(row.used)} / ${moneyText(row.limit)}`
+                      {moneyText(row.used)} / {moneyText(row.limit)}
                     </span>
                   </div>
                 </Button>
