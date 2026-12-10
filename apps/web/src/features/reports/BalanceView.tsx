@@ -54,7 +54,6 @@ export function BalanceView({
   side,
   onSide,
   onDrill,
-  trendDesc,
   colorUniverse,
 }: {
   device: DeviceMode
@@ -63,8 +62,6 @@ export function BalanceView({
   side: 'assets' | 'liabilities'
   onSide: (next: 'assets' | 'liabilities') => void
   onDrill: (target: DrillTarget) => void
-  /** 走势图说明；自动展开到细粒度时给出轻量提示。 */
-  trendDesc?: string
   /** 账户分类最终槽位表；环图与设置页图标共用同一身份色。 */
   colorUniverse?: CategoryColorUniverse
 }) {
@@ -114,7 +111,6 @@ export function BalanceView({
     <ReportLineChart
       device={device}
       title="资产负债走势"
-      desc={trendDesc}
       series={[
         {
           label: '总资产',
@@ -146,22 +142,13 @@ export function BalanceView({
       device={device}
       onOpen={openAccount}
       colorUniverse={colorUniverse}
-      note={
-        <p className="mb-rp-chart-note">
-          资产环仅含正余额账户
-          {report.negativeAssetCount > 0
-            ? `（已排除 ${report.negativeAssetCount} 个负余额账户 ${currency(report.negativeAssetTotal)}，资产合计 ${currency(report.assetTotal)}）`
-            : ''}
-          。
-        </p>
-      }
+      note={<p className="mb-rp-chart-note">仅正余额账户</p>}
     />
   )
 
   return (
     <>
       <MetricStrip device={device} metrics={report.metrics} />
-      {report.predictionNote && <p className="mb-rp-predict-note">{report.predictionNote}</p>}
       {/* PC 双环留在图表区（走势在上、构成在下）；移动端构成环移到分段下、表格上。 */}
       {chartGrid(device, <>{trend}{device === 'desktop' && composition}</>)}
       {device === 'desktop' ? (

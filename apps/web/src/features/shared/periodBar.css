@@ -33,3 +33,26 @@
   color: var(--mb-color-text-tertiary);
   white-space: nowrap;
 }
+
+/* 320px 级窄屏：说明文字整行下沉，把整个容器宽度让给「上一期 / 当前值 / 下一期」。
+   不能让 bar 自身换行——那会把右箭头挤到第二行。月份文字保持不换行。 */
+@media (max-width: 359px) {
+  .mb-shared-period {
+    flex-wrap: wrap;
+  }
+
+  .mb-shared-bar-note {
+    flex-basis: 100%;
+    white-space: normal;
+  }
+
+  .mb-shared-bar-label {
+    white-space: nowrap;
+  }
+
+  /* flex item 默认 min-width:auto 会按内容最小宽撑开，抵消上面子元素的收缩。 */
+  .mb-rp-time-picker {
+    min-width: 0;
+    width: 100%;
+  }
+}

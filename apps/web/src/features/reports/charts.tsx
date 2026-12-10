@@ -21,13 +21,11 @@ export { DonutChart, type DonutKind, type DonutNode } from '@/features/shared/Do
 
 export function ChartCard({
   title,
-  desc,
   control,
   children,
   className,
 }: {
   title: string
-  desc?: string
   /** 图表卡右上角的轻量切换控件，只影响图表绘制。 */
   control?: ReactNode
   children: ReactNode
@@ -38,7 +36,6 @@ export function ChartCard({
       <div className="mb-rp-sec-head">
         <div>
           <h3 className="mb-shared-sec-title">{title}</h3>
-          {desc && <p className="mb-rp-sec-desc">{desc}</p>}
         </div>
         {control}
       </div>
@@ -64,7 +61,6 @@ export function ReportLineChart({
   series,
   device,
   title,
-  desc,
   ariaLabel,
   switchable = false,
 }: {
@@ -73,7 +69,6 @@ export function ReportLineChart({
   series?: LineSeries[]
   device: DeviceMode
   title: string
-  desc?: string
   ariaLabel: string
   /** 资产负债三线可切换资产 / 负债 / 全部，只影响图表绘制。 */
   switchable?: boolean
@@ -104,7 +99,7 @@ export function ReportLineChart({
   }))
 
   return (
-    <ChartCard title={title} desc={desc} control={switchControl}>
+    <ChartCard title={title} control={switchControl}>
       {shown.length > 1 && (
         <div className="mb-rp-chart-legend">
           {shown.map((item) => (
@@ -136,14 +131,12 @@ export function ReportBarChart({
   series,
   device,
   title,
-  desc,
   ariaLabel,
   switchable = false,
 }: {
   series: { label: string; income: number; expense: number }[]
   device: DeviceMode
   title: string
-  desc?: string
   ariaLabel: string
   /** 收支可切换支出 / 收入 / 全部，只影响图表绘制。 */
   switchable?: boolean
@@ -166,7 +159,7 @@ export function ReportBarChart({
   ) : undefined
 
   return (
-    <ChartCard title={title} desc={desc} control={switchControl}>
+    <ChartCard title={title} control={switchControl}>
       <div className="mb-rp-chart-legend">
         {shown.includes('income') && (
           <>

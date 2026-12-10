@@ -170,7 +170,7 @@ PC 与移动是**两套独立结构**，不是同一棵树的响应式缩放：�
 | 原语 | 职责 | 关键数值 |
 |---|---|---|
 | `PageShell` | 页面三段（页头 / 控件行 / 内容）的存在与段间距 | 内容左右内距 28（移动 26）、上内距 28（移动 8）、底部留白 28（移动 116）、最大宽 1120；段间距 16 |
-| `ControlRow` | 页面级控件唯一容身处，紧跟页头 | 时间器 / 分段控件 / 筛选器；**页级动作（新增、设置、导出）只能在 Head 右侧** |
+| `ControlRow` | 页面级控件唯一容身处，紧跟页头 | 行内控件间距 `--mb-space-3`（12px），与 44px 触控高度约 3.7:1；时间器 / 分段控件 / 筛选器；**页级动作（新增、设置、导出）只能在 Head 右侧** |
 | `SettingRow` | label 左、控件右 | 行高与对齐以组件实现为准；侧栏信息块复用 `stack` 变体 |
 | `SectionBlock` | 分区标题 + 卡片 / 设置行 | 标题字号、间距、卡片内距以组件实现为准 |
 
@@ -284,7 +284,7 @@ PC 与移动是**两套独立结构**，不是同一棵树的响应式缩放：�
 
 - 投资账户：任何真实或已排定现金流事件都进入余额，只是不推演市值涨跌（`valuationNote='transfer_schedule_only'`）；**不为「非 transfer 事件打到投资账户」加过滤开关**，分红记为收入进余额是正确行为。
 - 转账按类型默认不计收支、无开关；普通收入/支出/退款继续由 `excludeFromIncomeExpense` 逐笔控制。不新增 `incomeExpenseSide` 三态字段、不引入第二套口径规则。
-- 预测编码统一由 `features/reports/prediction.tsx` 产出：含预测的行常驻「预测」文字标记、指标构成文案「已发生 … · 按预算计划 … · 已排定 … · 合计 …」四个数字全来自后端；不新增颜色、不靠透明度编码。
+- 预测编码统一由 `features/reports/prediction.tsx` 产出：含预测的行常驻「预测」文字标记；三来源拆解只作为标记的 hover 详情，不在指标卡里常驻说明行，也不在页面里铺口径说明。不新增颜色、不靠透明度编码。
 - 验证：`apps/api/tests/integration/projection.route.test.ts`（26 条）、`projection-detail.route.test.ts`（5 条）、`apps/web/tests/unit/future-reports.test.tsx`（15 条）。
 
 ## 5. 反模式（UI 侧）

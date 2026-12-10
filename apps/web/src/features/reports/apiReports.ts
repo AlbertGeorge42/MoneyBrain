@@ -191,7 +191,6 @@ export function mapFlowReport(
     expenseTrees: treeOf(data.expenseCategoryDetails, expense),
     series: normalizedSeries,
     includeExcluded,
-    predictionNote: data.predictionNote,
     metrics: [
       {
         label: '本期结余',
@@ -283,7 +282,6 @@ export function mapBalanceReport(
       liabilities: liabilities ?? 0,
       netWorth,
     })),
-    predictionNote: data.predictionNote,
     metrics: [
       {
         label: '净资产',
@@ -439,7 +437,6 @@ export function mapCashReport(data: CashFlowReportData, ledger: Ledger, from: st
     correctionsIncluded: true,
     inflowGross,
     outflowGross,
-    predictionNote: data.predictionNote,
     metrics: [
       {
         label: '期末现金总量',
@@ -524,9 +521,6 @@ function projectionTreeOf(
         .map(childOf),
     }))
 }
-
-const PROJECTION_BALANCE_NOTE =
-  '预测区间：已发生 + 按预算计划 + 已排定 = 合计；投资账户只按买卖（转账）排期推演，不含市值涨跌。'
 
 /** 资产负债预测：账户明细来自 asset-projection 的账户层，投资账户保留买卖排期说明。 */
 export function mapProjectionBalanceReport(
@@ -616,7 +610,6 @@ export function mapProjectionBalanceReport(
       liabilities: point.total.liabilities,
       netWorth: point.total.netWorth,
     })),
-    predictionNote: last && last.end > projection.asOf ? PROJECTION_BALANCE_NOTE : undefined,
     metrics: [
       metricOf('净资产', netWorth, (balance) => balance.netWorth),
       metricOf('总资产', assetTotal, (balance) => balance.assets),
@@ -661,7 +654,6 @@ export function mapProjectionFlowReport(
       expense: Math.abs(point.expense.total),
     })),
     includeExcluded,
-    predictionNote: data.predictionNote,
     metrics: [
       metric('本期结余', signedCurrency(balance), data.balance, 'net', balance >= 0 ? 'income' : 'expense'),
       metric('本期收入', `+${currency(income)}`, data.income, 'income', 'income'),
@@ -765,7 +757,6 @@ export function mapProjectionCashReport(
     correctionsIncluded: true,
     inflowGross: Math.abs(data.cashInflow.total),
     outflowGross: Math.abs(data.cashOutflow.total),
-    predictionNote: data.predictionNote,
     metrics: [
       { label: '期末现金总量', value: currency(data.endCash) },
       metric(

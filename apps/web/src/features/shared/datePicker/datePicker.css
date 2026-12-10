@@ -383,3 +383,18 @@
 .mb-dp-clear {
   margin-right: auto;
 }
+
+/* 320px 级窄屏：inline 区间默认给每个日期固定宽，会把两侧翻页箭头挤出容器。
+   允许区间收缩并把日期降到辅助字号，超长部分由 zone-value 的省略号处理。 */
+@media (max-width: 359px) {
+  .mb-dp--inline,
+  .mb-dp--inline .mb-dp-control,
+  .mb-dp--inline .mb-dp-zone {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .mb-dp--inline .mb-dp-zone-value {
+    font-size: var(--mb-font-size-0);
+  }
+}

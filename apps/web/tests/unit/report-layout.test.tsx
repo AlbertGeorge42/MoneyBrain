@@ -298,6 +298,19 @@ describe('账户分类与构成环口径', () => {
     }
   })
 
+  it('移动端单张图表卡占满容器宽，多张才留横滑预览', () => {
+    const css = reportCss()
+    expect(css).toMatch(/\.mb-rp-chart-scroll \.mb-rp-chart-card\s*\{[^}]*flex:\s*0 0 calc\(100% - var\(--mb-space-7\)\)/)
+    // 只有一张图时没有下一张可预览，48px 留白只会挤窄图表与切换控件。
+    expect(css).toMatch(/\.mb-rp-chart-scroll \.mb-rp-chart-card:only-child\s*\{[^}]*flex-basis:\s*100%/)
+    // 资产负债 / 收支视图移动端只传一张图；投资视图仍传两张，保留横滑。
+    for (const file of ['BalanceView.tsx', 'FlowView.tsx']) {
+      const text = source(`features/reports/${file}`)
+      expect(text, file).toContain("device === 'desktop' &&")
+    }
+    expect(source('features/reports/InvestView.tsx')).toContain('<ChartCard title="资产分布">')
+  })
+
   it('移动端构成环在分段下、表格上，且随 side 切换一侧', () => {
     for (const file of ['BalanceView.tsx', 'FlowView.tsx', 'CashView.tsx']) {
       const text = source(`features/reports/${file}`)

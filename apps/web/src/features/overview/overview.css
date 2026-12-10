@@ -234,6 +234,8 @@
   font-size: var(--mb-font-size-0);
   line-height: var(--mb-line-height-tight);
   color: var(--mb-color-text-tertiary);
+  /* Mantine Button 的 label 默认 nowrap；不覆盖会让长摘要溢出到右侧头像堆叠上。 */
+  white-space: normal;
   overflow-wrap: anywhere;
 }
 
@@ -394,4 +396,11 @@
 [data-mantine-color-scheme='dark'] .mb-ov-entry,
 [data-mantine-color-scheme='dark'] .mb-ov-snapshot {
   border-color: transparent;
+}
+
+/* 320px 级窄屏：装饰性头像堆叠会压住账户摘要（摘要文字本身已含完整信息），让位给文字。 */
+@media (max-width: 359px) {
+  .mb-ov-stack {
+    display: none;
+  }
 }

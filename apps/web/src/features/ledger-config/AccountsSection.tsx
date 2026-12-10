@@ -499,7 +499,6 @@ export function AccountsSection({
         </div>
       </div>
 
-      <p className="mb-set-hint">拖动每行左侧手柄可调整顺序。</p>
 
       <DndContext
         sensors={sensors}

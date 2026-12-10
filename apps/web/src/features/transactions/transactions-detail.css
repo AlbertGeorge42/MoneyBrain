@@ -147,7 +147,6 @@
   gap: var(--mb-space-3);
 }
 
-.mb-tx-edit-hint,
 .mb-tx-refund-create-hint {
   margin: 0;
   font-size: var(--mb-font-size-0);

@@ -67,8 +67,10 @@ export function buildChartLayout(
   containerWidth?: number,
   axisLabels: readonly string[] = [],
 ): ChartLayout {
+  // fallback 已由 FALLBACK_WIDTH 给出；下限只防 0/负值，不能高于真实容器宽，
+  // 否则窄屏（如 320px）下 SVG 会比容器宽出若干像素并横向溢出。
   const width = Math.max(
-    240,
+    1,
     Math.round(containerWidth && containerWidth > 0 ? containerWidth : FALLBACK_WIDTH[device]),
   )
   const longest = axisLabels.reduce(

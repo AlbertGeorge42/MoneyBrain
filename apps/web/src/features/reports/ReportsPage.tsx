@@ -48,7 +48,6 @@ import {
   type DrillTarget,
 } from './reportsModel'
 import {
-  GRANULARITY_LABELS,
   bucketEndOf,
   bucketStartOf,
   clampAsOfPoint,
@@ -59,7 +58,6 @@ import {
   presetRange,
   rangeState,
   resolveRange,
-  type ChartDisplay,
   type Granularity,
   type ReportTab,
   type ReportTime,
@@ -90,13 +88,6 @@ function periodWindow(from: string, to: string, today: string, gran: Granularity
 }
 
 type DrillState = DrillTarget
-
-/** 自动细化只影响图表，给一行轻量说明，不改变统计粒度与汇总。 */
-function refineNote(statGran: Granularity, display: ChartDisplay): string | undefined {
-  return display.refined
-    ? `单个${GRANULARITY_LABELS[statGran]}已自动展开为${GRANULARITY_LABELS[display.gran]}展示，汇总口径不变`
-    : undefined
-}
 
 function initialReportTime(anchor: string): ReportTime {
   return {
@@ -434,7 +425,6 @@ export function ReportsPage({
               side={balanceSide}
               onSide={setBalanceSide}
               onDrill={setDrill}
-              trendDesc={refineNote(time.gran, chartDisplay)}
               colorUniverse={accountUniverse}
             />
           )}
@@ -447,8 +437,7 @@ export function ReportsPage({
                 side={balanceSide}
                 onSide={setBalanceSide}
                 onDrill={setDrill}
-                trendDesc={refineNote(time.gran, chartDisplay)}
-                colorUniverse={accountUniverse}
+                  colorUniverse={accountUniverse}
               />
             ) : (
               <EmptyState
@@ -462,7 +451,6 @@ export function ReportsPage({
             <FlowView
               device={device}
               report={flowWithChart}
-              chartDesc={refineNote(time.gran, chartDisplay)}
               side={flowSide}
               onSide={setFlowSide}
               expanded={expandedFlow}
@@ -478,8 +466,7 @@ export function ReportsPage({
               <FlowView
                 device={device}
                 report={flowProjectionWithChart}
-                chartDesc={refineNote(time.gran, chartDisplay)}
-                side={flowSide}
+                  side={flowSide}
                 onSide={setFlowSide}
                 expanded={expandedFlow}
                 onFold={toggleFlowFold}
@@ -579,7 +566,7 @@ export function ReportsPage({
                 <span className="mb-shared-btn-state">{includeExcluded ? '已含' : '不含'}</span>
               </Button>
               <p className="mb-set-hint">
-                开启后收支明细、指标与分类合计并入标记为「不计收支」的流水；不影响其他报表。
+                并入「不计收支」流水，仅影响当前报表。
               </p>
             </>
           ) : undefined

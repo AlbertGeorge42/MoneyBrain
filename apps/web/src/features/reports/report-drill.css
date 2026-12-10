@@ -118,13 +118,15 @@
   display: inline-flex;
   align-items: center;
   margin-left: var(--mb-space-1);
-  padding: 0 4px;
+  padding: 0 3px;
   border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border-strong);
   border-radius: var(--mb-radius-xs);
   color: var(--mb-color-text-secondary);
   font-size: var(--mb-font-size-0);
   font-weight: 500;
-  line-height: 1.4;
+  /* 与指标标签同一行盒：line-height 1 + 细边框后高度 14px，
+     低于移动端标签的 12px×1.2=14.4px，预测态不会把 43px 指标卡撑到 48px。 */
+  line-height: 1;
   vertical-align: baseline;
   white-space: nowrap;
 }
@@ -136,9 +138,3 @@
 
 
 /* 区间状态：已发生 / 混合 / 全未来；不靠颜色，文字直读。 */
-.mb-rp-predict-note {
-  margin: 0;
-  color: var(--mb-color-text-tertiary);
-  font-size: var(--mb-font-size-0);
-  line-height: 1.45;
-}

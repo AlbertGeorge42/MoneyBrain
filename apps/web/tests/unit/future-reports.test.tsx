@@ -191,7 +191,6 @@ function incomeExpenseFixture(): IncomeExpenseProjectionResult {
         covered: [],
       },
     ],
-    predictionNote: '含预算预测数据',
   }
 }
 
@@ -274,7 +273,6 @@ function cashFixture(): CashFlowProjectionResult {
       ],
     },
     covered: [],
-    predictionNote: '含预算预测数据',
     points: [
       {
         granularity: 'month',
@@ -743,6 +741,24 @@ describe('时间条：未来统一、无视图级禁用', () => {
     )
     expect(screen.getByText('全未来')).toBeTruthy()
   })
+
+  it('粒度切换只更新状态，不弹复述状态的提示', () => {
+    const changes: ReportTime[] = []
+    const toasts: string[] = []
+    renderWrapped(
+      <TimeBar
+        device="desktop"
+        time={futureTime}
+        today={TODAY}
+        onChange={(next) => changes.push(next)}
+        onToast={(message) => toasts.push(message)}
+      />,
+    )
+    fireEvent.click(screen.getByText('周'))
+    expect(changes).toHaveLength(1)
+    expect(changes[0].gran).toBe('week')
+    expect(toasts).toEqual([])
+  })
 })
 
 describe('资产负债预测映射：账户明细与三来源', () => {
@@ -758,7 +774,6 @@ describe('资产负债预测映射：账户明细与三来源', () => {
     expect(report.assetTotal).toBe(4_600_00)
     expect(report.netWorth).toBe(4_500_00)
     expect(report.trend.map((point) => point.label)).toEqual(['2026-12'])
-    expect(report.predictionNote).toContain('投资账户只按买卖')
   })
 
   it('指标行按三来源拆开，不用 0 冒充预算来源', () => {
@@ -788,7 +803,6 @@ describe('收支预测映射：分类明细与无预算标注', () => {
     expect(food?.noBudget).toBe(true)
     expect(food?.predicted).toBe(80_00)
     expect(food?.count).toBe(0)
-    expect(report.predictionNote).toBe('含预算预测数据')
   })
 
   it('逐桶走势按桶内发生额输出，不累计', () => {
@@ -810,7 +824,6 @@ describe('现金流预测映射：活动分组、三来源与桑基直译', () =
     expect(report.operatingNet).toBe(260_00)
     expect(report.investingNet).toBe(-80_00)
     expect(report.closingCash).toBe(5_180_00)
-    expect(report.predictionNote).toBe('含预算预测数据')
   })
 
   it('窗口级桑基直接消费后端 link，不再用账本回放校验', () => {

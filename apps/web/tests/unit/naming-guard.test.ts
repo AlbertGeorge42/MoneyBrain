@@ -591,7 +591,7 @@ describe('前端命名规范守卫（§4 / §10 / §11 / §13）', () => {
     expect(src('features/budgets/BudgetPage.tsx')).not.toContain('`${moneyText(row.used)}')
 
     const reportCss = src('features/reports/report-table.css')
-    expect(reportCss).toMatch(/\.mb-rp-page\[data-device='mobile'\] \.mb-rp-metric-split \{[^}]*-webkit-line-clamp: 2/s)
+    expect(reportCss).not.toContain('.mb-rp-metric-split')
     expect(src('features/reports/ReportTable.tsx')).toContain('title={metric.prediction.split}')
   })
 

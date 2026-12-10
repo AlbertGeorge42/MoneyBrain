@@ -128,7 +128,6 @@ describe('预算编辑器：daily 与 transactionTime', () => {
     fireEvent.click(screen.getByRole('button', { name: '新增' }))
     fireEvent.click(await screen.findByRole('radio', { name: '每日' }))
     expect(screen.queryByLabelText(/发生日/)).toBeNull()
-    expect(screen.getByText('每日预算按日历日展开，无需设置发生日。')).toBeInTheDocument()
 
     await fillRequired()
     fireEvent.click(screen.getByRole('button', { name: '保存' }))

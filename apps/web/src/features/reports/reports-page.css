@@ -55,7 +55,7 @@
 .mb-rp-time-main {
   display: flex;
   align-items: center;
-  gap: var(--mb-space-2);
+  gap: var(--mb-space-3);
   /* 桌面固定单行：空间不足时只收缩统计范围标记，不换行、不改变控件行高度。 */
   flex-wrap: nowrap;
 }
@@ -69,18 +69,28 @@
 .mb-rp-page[data-device='mobile'] .mb-rp-mobile-head {
   display: flex;
   flex-direction: column;
-  gap: var(--mb-space-2);
+  gap: var(--mb-space-3);
 }
 
-/* 页签 + 设置图标同一行：页签可横向滚动，设置固定在右侧。 */
+/* 页签 + 设置图标同一行：页签可横向滚动，设置固定在右侧。
+   页签区必须可收缩，否则四个页签的固定宽会把设置图标顶出页面内距。 */
 .mb-rp-mobile-head-row {
   display: flex;
   align-items: center;
   gap: var(--mb-space-2);
 }
 
+.mb-rp-mobile-head-row > .mb-shared-tabs {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.mb-rp-mobile-head-row > .mb-shared-iconbtn {
+  flex: none;
+}
+
 .mb-rp-page[data-device='mobile'] .mb-rp-time-main {
-  gap: var(--mb-space-2);
+  gap: var(--mb-space-3);
   flex-wrap: wrap;
 }
 

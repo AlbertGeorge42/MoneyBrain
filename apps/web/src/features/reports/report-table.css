@@ -92,14 +92,15 @@
   margin-bottom: var(--mb-space-3);
 }
 
-.mb-rp-sec-desc {
-  margin: 2px 0 0;
-  font-size: var(--mb-font-size-0);
-  color: var(--mb-color-text-tertiary);
-  /* 左右双表的表头必须等高，否则合计行会错开；长说明一律单行截断。 */
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+/* 标题区必须可收缩：否则长说明会把右侧切换控件顶出卡片（移动端卡片内容宽仅约 294px）。
+   说明自身的单行省略号只有父级 min-width:0 时才生效。 */
+.mb-rp-sec-head > div:first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.mb-rp-sec-head > .mb-shared-seg {
+  flex: none;
 }
 
 /* 左右双表：两卡等高，行数由 ReportTablePair 统一补齐，tfoot 合计行严格同 y。 */
@@ -110,7 +111,7 @@
   align-items: stretch;
 }
 
-/* 表头固定高度：一侧的说明缺席 / 截断时，另一侧的表头不能把它往下推。 */
+/* 表头固定高度：双表标题行等高，tfoot 合计行严格同 y。 */
 .mb-rp-cols > .mb-rp-table-card > .mb-rp-sec-head {
   min-height: 40px;
 }
@@ -136,7 +137,10 @@
   font-size: var(--mb-font-size-0);
   font-weight: 500;
   text-align: left;
-  white-space: nowrap;
+  /* 窄表（320px 手机 / 768px 平板）里「分类 / 账户」「账户数」放不进列宽，
+     允许两行显示；32px 表头高度固定，双表合计行仍严格同 y。 */
+  white-space: normal;
+  line-height: 1.1;
 }
 
 .mb-rp-table th.is-num,
@@ -393,21 +397,3 @@
 }
 
 /* 卡片内距由 shared/card.css 的移动端统一规则负责（16px）。 */
-.mb-rp-metric-split {
-  color: var(--mb-color-text-tertiary);
-  font-family: var(--mb-font);
-  font-size: var(--mb-font-size-0);
-  line-height: 1.35;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-/* 主指标的拆分明细很长；移动端限两行，避免 2×2 指标卡被单格拉高，
-   全文仍可通过 title 查看；PC 本来就单行截断。 */
-.mb-rp-page[data-device='mobile'] .mb-rp-metric-split {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
-  white-space: normal;
-  font-size: var(--mb-font-size-0);
-}

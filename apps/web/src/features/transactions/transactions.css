@@ -31,7 +31,7 @@
 
 .mb-tx-actions {
   display: flex;
-  gap: var(--mb-space-2);
+  gap: var(--mb-space-3);
   margin-left: auto;
 }
 

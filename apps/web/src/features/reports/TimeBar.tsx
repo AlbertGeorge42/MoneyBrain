@@ -21,7 +21,6 @@ import {
   RANGE_STATE_LABEL,
   futureHorizon,
   normalizeSelection,
-  presetLabel,
   presetRange,
   presetSupported,
   rangeState,
@@ -85,11 +84,6 @@ export function TimeBar({ device, time, today, scopeTag, onChange, onToast }: Ti
       return
     }
     onChange({ ...time, selectionRange: selection, preset: id })
-    onToast(
-      id
-        ? `预设「${presetLabel(id)}」已生效`
-        : `期间已切换至 ${selection.from} ~ ${selection.to}`,
-    )
   }
 
   const changeGran = (next: Granularity) => {
@@ -104,13 +98,9 @@ export function TimeBar({ device, time, today, scopeTag, onChange, onToast }: Ti
     const clamped = natural.to > nextHorizon
     const matched = matchedPresetOf(next, today, time.selectionRange)
     onChange({ ...time, gran: next, preset: matched })
-    onToast(
-      clamped
-        ? `按${GRANULARITY_LABELS[next]}粒度，未来最多查看至 ${nextHorizon}，显示范围已裁剪`
-        : matched
-          ? `粒度已切换为${GRANULARITY_LABELS[next]}，期间为「${presetLabel(matched)}」`
-          : `粒度已切换为${GRANULARITY_LABELS[next]}，已按原选择对齐自然周期`,
-    )
+    if (clamped) {
+      onToast(`按${GRANULARITY_LABELS[next]}粒度，未来最多查看至 ${nextHorizon}，显示范围已裁剪`)
+    }
   }
 
   const step = (delta: number) => {

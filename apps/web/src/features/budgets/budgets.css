@@ -14,12 +14,12 @@
 }
 
 /* 月份器控件行：页头下方的唯一控件槽位，与报表时间器同一位置。
-   行内间距取规范单值（8），不再用页头内的右对齐排布。 */
+   行内间距取控件行单值（12），与 44px 触控高度保持约 3.7:1 的比例。 */
 .mb-bg-controls {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: var(--mb-space-2);
+  gap: var(--mb-space-3);
 }
 
 .mb-bg-add {

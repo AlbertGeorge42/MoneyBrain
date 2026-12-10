@@ -1000,7 +1000,7 @@ function TransactionTimeField({
   onChange: (next: EditorState) => void
 }) {
   if (state.period === 'daily') {
-    return <p className="mb-bg-hint">每日预算按日历日展开，无需设置发生日。</p>
+    return null
   }
   if (state.period === 'weekly' || state.period === 'monthly') {
     const weekly = state.period === 'weekly'
@@ -1028,7 +1028,6 @@ function TransactionTimeField({
                 </option>
               ))}
         </select>
-        {!weekly && <span className="mb-bg-hint">当月没有该日期时，该月不生成预算点位。</span>}
       </div>
     )
   }

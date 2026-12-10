@@ -211,3 +211,16 @@
   justify-content: flex-end;
 }
 
+/* 320px 级窄屏：环形图与文字并排会把标题压成竖排，改上下堆叠。 */
+@media (max-width: 359px) {
+  .mb-bg-page[data-device='mobile'] .mb-bg-hero {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--mb-space-3);
+  }
+
+  .mb-bg-page[data-device='mobile'] .mb-bg-ring {
+    align-self: center;
+  }
+}
+

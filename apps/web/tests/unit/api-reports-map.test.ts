@@ -200,14 +200,12 @@ describe('mapFlowReport 预测口径', () => {
       income: { actual: 5_000, predicted: 2_000 },
       expense: { actual: -2_800, predicted: -1_200 },
       balance: { actual: 2_200, predicted: 800 },
-      predictionNote: '含预算预测数据',
     }
     const report = mapFlowReport(predictedData, [])
 
     expect(report.income).toBe(7_000)
     expect(report.expense).toBe(4_000)
     expect(report.balance).toBe(3_000)
-    expect(report.predictionNote).toBe('含预算预测数据')
     expect(report.metrics.map((metric) => Boolean(metric.prediction))).toEqual([true, true, true, false])
     expect(report.metrics[1].prediction?.split).toContain('实际 +¥50.00')
     expect(report.metrics[1].prediction?.split).toContain('预测 +¥20.00')

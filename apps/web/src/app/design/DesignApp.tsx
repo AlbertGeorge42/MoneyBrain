@@ -197,8 +197,8 @@ function PreviewBody({
       action: action ? { label: '撤销', run: action } : undefined,
     })
 
-  const createAccount = () => notify('创建账户将在设置批次开放，本次只验证冷启动引导。')
-  const importLedger = () => notify('导入账单将在流水批次开放，本次只验证冷启动引导。')
+  const createAccount = () => notify('请到「设置 → 账户分类」新增账户')
+  const importLedger = () => notify('请到「设置 → 数据」导入账单')
   const retry = () => {
     onState('normal')
     onRetry()
@@ -302,7 +302,7 @@ function PreviewBody({
         }}
         onSaved={(_transactionId, undoToken) => {
           notify(
-            '已保存 · 账本与总览数字已同步',
+            '已保存',
             undoToken
               ? () => {
                   void undo(undoToken).then((result) =>

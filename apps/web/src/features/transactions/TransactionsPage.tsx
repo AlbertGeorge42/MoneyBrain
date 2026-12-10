@@ -121,6 +121,7 @@ function Toolbar({
 
         <Segmented
           label="类型筛选"
+          scrollable
           value={type}
           options={TYPE_OPTIONS.map((option) => ({ id: option.value, label: option.label }))}
           onChange={onType}

@@ -497,10 +497,6 @@ function EditForm({
           </select>
         </label>
       )}
-      {nextType === 'transfer' && (
-        <p className="mb-tx-edit-hint">转账分类按账户性质自动判定，无需选择。</p>
-      )}
-
       <label className="mb-tx-field" htmlFor="mb-tx-edit-account">
         <FieldLabel>账户</FieldLabel>
         <select

@@ -69,8 +69,6 @@ export interface FlowReport {
   expenseTrees: FlowTreeNode[]
   series: { label: string; income: number; expense: number }[]
   metrics: ReportMetric[]
-  /** 后端口径说明（含预算预测时给出）。 */
-  predictionNote?: string
   /** 当前口径是否计入「不计收支」流水；表说明与开关保持一致。 */
   includeExcluded?: boolean
 }
@@ -128,8 +126,6 @@ export interface BalanceReport {
   negativeAssetCount: number
   trend: BalanceTrendPoint[]
   metrics: ReportMetric[]
-  /** 后端口径说明（含预算预测时给出）。 */
-  predictionNote?: string
 }
 
 /**
@@ -291,8 +287,6 @@ export interface CashReport {
   inflowGross?: number
   outflowGross?: number
   metrics: ReportMetric[]
-  /** 后端口径说明（含预算预测时给出）。 */
-  predictionNote?: string
 }
 
 export interface InvestmentAllocation {

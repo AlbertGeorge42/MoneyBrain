@@ -80,6 +80,12 @@ progress.mb-rp-flow-progress--out::-moz-progress-bar {
   scroll-snap-align: start;
 }
 
+/* 只有一张图时没有「下一张」可预览，留白只会让图表和切换控件被挤窄；
+   占满容器宽，图表实测宽度与页内其它卡片对齐。多图仍保留上面的预览宽度。 */
+.mb-rp-chart-scroll .mb-rp-chart-card:only-child {
+  flex-basis: 100%;
+}
+
 .mb-rp-chart-card {
   display: flex;
   flex-direction: column;
