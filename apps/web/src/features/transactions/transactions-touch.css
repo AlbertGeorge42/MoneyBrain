@@ -1,5 +1,5 @@
 /* 窄屏下的流水专属控件与布局。
-   Shared Button 的 44px 命中区由 shared/button.css 自己负责，这里不再覆盖。 */
+   Shared Button 双端同高，这里只处理流水专属控件。 */
 
 @media (max-width: 767px) {
   .mb-tx-actions {

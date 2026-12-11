@@ -210,11 +210,13 @@
   gap: 6px;
 }
 
-.mb-dp-preset {
+/* 预设是密集筛选标签，固定小控件高度。 */
+.mb-dp-presets .mb-shared-btn.mb-dp-preset {
+  height: var(--mb-control-height-sm);
   min-height: var(--mb-control-height-sm);
   padding: 0 10px;
   border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border);
-  border-radius: var(--mb-radius-pill);
+  border-radius: var(--mb-radius-sm);
   background: var(--mb-color-surface-raised);
   color: var(--mb-color-text-secondary);
   font-family: var(--mb-font);
@@ -222,18 +224,18 @@
   cursor: pointer;
 }
 
-.mb-dp-preset:hover:not(:disabled) {
+.mb-dp-presets .mb-dp-preset:hover:not(:disabled):not(.is-active) {
   border-color: var(--mb-color-border-strong);
   color: var(--mb-color-text-primary);
 }
 
-.mb-dp-preset.is-active {
+.mb-dp-presets .mb-dp-preset.is-active {
   border-color: var(--mb-color-accent);
   background: var(--mb-color-accent-soft);
   color: var(--mb-color-accent);
 }
 
-.mb-dp-preset:disabled {
+.mb-dp-presets .mb-dp-preset:disabled {
   opacity: 0.4;
   cursor: not-allowed;
 }
@@ -371,11 +373,10 @@
 }
 
 .mb-dp-sheet .mb-dp-preset {
-  min-height: var(--mb-touch);
-  padding: 0 var(--mb-space-3);
+  padding: 0 var(--mb-space-2);
 }
 
-/* Footer 布局由 overlay.css 统一；日期选择只要求按钮吃满触控高度。 */
+/* Footer 布局由 overlay.css 统一；日期选择只要求按钮等分宽度。 */
 .mb-dp-actions .mb-shared-btn {
   flex: 1;
 }

@@ -12,7 +12,6 @@ export type SectionId =
   | 'appearance'
   | 'display'
   | 'data'
-  | 'trash'
 
 export interface SectionMeta {
   id: SectionId
@@ -29,7 +28,6 @@ export const GENERAL_SECTIONS: readonly SectionMeta[] = [
   { id: 'appearance', label: '外观主题' },
   { id: 'display', label: '列表显示' },
   { id: 'data', label: '数据' },
-  { id: 'trash', label: '回收站' },
 ]
 
 export function sectionMeta(id: SectionId): SectionMeta {

@@ -8,7 +8,6 @@ import {
   Database,
   Sun,
   Tag,
-  Trash2,
   TrendingUp,
   Wallet,
   type LucideIcon,
@@ -39,22 +38,15 @@ function sectionIcon(id: SectionId): LucideIcon {
       return Tag
     case 'data':
       return Database
-    default:
-      return Trash2
   }
 }
 
 interface SettingsDesktopNavProps {
   active: SectionId
   onSelect: (id: SectionId) => void
-  trashCount: number
 }
 
-export function SettingsDesktopNav({
-  active,
-  onSelect,
-  trashCount,
-}: SettingsDesktopNavProps) {
+export function SettingsDesktopNav({ active, onSelect }: SettingsDesktopNavProps) {
   return (
     <nav className="mb-set-nav" aria-label="设置分区">
       {GROUPS.map((group) => (
@@ -70,9 +62,6 @@ export function SettingsDesktopNav({
               onClick={() => onSelect(item.id)}
             >
               <span>{item.label}</span>
-              <span className="mb-set-nav-count">
-                {item.id === 'trash' ? String(trashCount) : ''}
-              </span>
             </Button>
           ))}
         </div>

@@ -242,7 +242,7 @@ grep -rn "symbolName" apps packages scripts --include="*.ts" --include="*.tsx"
 
 `GET /api/resources`（列表）/ `GET /api/resources/:id` / `POST` / `PUT /:id` / `DELETE /:id`。路由只做参数解析、校验、调用 service，禁止算钱；错误由 `errorHandler` 统一映射，业务错误抛 `AppError` 子类。**破坏性接口必须带确认值**：请求体带 `packages/contracts/constants.ts` 的 `CLEAR_CONFIRM`。`transactions` 只删交易行与失效的交易审计事件（账户 / 分类审计事件保留），`all` 清空全部业务表；两者不得互相代劳。
 
-**导入导出日期范围**：`startDate` / `endDate` 由 `parseOptionalDataDateRange` 一处校验（Domain `isLocalDate`，闭区间），契约是 `DataDateRange`；导出落到 `dayStart/dayEnd`，导入在 CSV 解析层按本地日历日筛行，预览与正式导入共用 `runImport`，不得各算一套。完整备份不接受范围；覆盖导入带范围直接拒绝。可读导出走 `/data/export-custom`（明文 CSV / JSON / `.zip`）；完整备份只有 `services/internal-backup.service.ts` 内部调用 `exportFullBackup()` 生成 `.mbx`，不提供用户端点，两条路径不得混用文件名或恢复语义。
+**导入导出日期范围**：`startDate` / `endDate` 由 `parseOptionalDataDateRange` 一处校验（Domain `isLocalDate`，闭区间），契约是 `DataDateRange`；导出落到 `dayStart/dayEnd`，导入在 CSV / xlsx 共用的行解析层按本地日历日筛行，预览与正式导入共用 `runImport`，不得各算一套。完整备份不接受范围；覆盖导入带范围直接拒绝。可读导出走 `/data/export-custom`（明文 CSV / JSON / `.zip`），`/data/export-preview` 复用同一批导出函数统计条数与交易日期跨度、与正式导出共用参数校验；完整备份只有 `services/internal-backup.service.ts` 内部调用 `exportFullBackup()` 生成 `.mbx`，不提供用户端点，两条路径不得混用文件名或恢复语义。
 
 ## 8. 数据库
 
@@ -252,9 +252,9 @@ grep -rn "symbolName" apps packages scripts --include="*.ts" --include="*.tsx"
 - **连接串必须显式**：`schema.prisma` 用 `env("DATABASE_URL")`，npm 入口经 `scripts/with-database-url.mjs` 注入默认开发库绝对路径；绕过 npm 直接运行时缺变量直接报错退出。脚本写真实库需 `--allow-real`（先自动备份并打印 SHA256）。
 - **改 schema 一律走版本化迁移**：`npm run db:migrate`（SQL 提交进仓库），禁止只用 `prisma db push`。迁移名以时间戳开头 `YYYYMMDDHHMMSS_描述`；`db:status` 看差异、`db:deploy` 只应用已有迁移。测试库在系统临时目录按运行唯一创建，`tests/global-setup.ts` 用迁移重建模板、各文件复制独占副本。
 - **`db:drill` 恢复演练**：导出 → 导入临时库 → 用领域层重算两边余额并对比。库内按 id 聚合、跨库按稳定键（账户名、分类路径、交易内容指纹）；导入会重建 id，不做 id 字节相等判定。改动导出/导入/余额逻辑后必须跑。
-- **内部备份（不暴露给用户）**：固定写数据库同级 `auto-backups/`，每 24 小时一次、保留最近 7 份；`backup-state.json` 只记 `lastRunAt` / `lastAttemptAt` / `lastRunError`，不承载任何可配置策略，也没有 GET/PUT 配置端点或前端设置面板。判定顺序：未到期 / 长任务锁占用 / 失败后 10 分钟退避都等待，否则执行（30 秒评估一次）；与导入/导出/回滚共用同一把长任务锁。清空交易与清空账本在长任务锁内先写 `moneybrain-before-clear-*.mbx`，失败则中止清空。输出是加密容器，与同步共用 `packages/sync` 的容器实现。
+- **内部备份**：固定写数据库同级 `auto-backups/`，每 24 小时一次、保留最近 7 份；`backup-state.json` 只记 `lastRunAt` / `lastAttemptAt` / `lastRunError`，不承载任何可配置策略，也没有 GET/PUT 配置端点。启动立即评估一次，之后按 `lastRunAt + 24h` 挂一次性定时器，不轮询；到期时长任务锁占用则 1 分钟后重试，失败后按 10 分钟退避，判定与下一次延迟共用同一组纯函数。清理按文件落盘时间 `mtimeMs` 从旧到新删除，始终保留本次写入文件。与导入/导出/回滚共用同一把长任务锁。清空交易与清空账本在长任务锁内先写 `moneybrain-before-clear-*.mbx`，失败则中止清空。输出是加密容器，与同步共用 `packages/sync` 的容器实现。设置页「近期备份」卡片默认只显示最近一份摘要，双端都点摘要横条：桌面卡片内折叠展开、移动端进入备份子页（文件名前缀区分定时 / 清空前 / 手动），手动备份走 `createManualBackup()`，恢复走 `readBackup()` + `importBackupWithRollback()`（覆盖导入同一条链路，含回滚点，`ROLLBACK_CONFIRM.backup` 确认值）。UI 不暴露间隔 / 份数 / 目录等配置。
 - **不持久化余额、预算百分比、收益率**；投资快照 `previous_snapshot_id` 是写入顺序产物、继续持久化，但不进同步记录，应用后按本地规则重算（§3.4）。重链统一走 `snapshot-chain.repository.ts` 的 `relinkSnapshots`，禁止读取时绕开快照链另算一套推导。
-- **软删除**：`deletedAt` 过滤只允许出现在 `transaction.repository.ts`；撤销与回收站恢复依据 `audit_events` 反向写入，不另建撤销表。存在退款的原交易禁止删除；导出与备份必须排除已删除交易。
+- **软删除**：`deletedAt` 过滤只允许出现在 `transaction.repository.ts`；6 秒撤销依据 `audit_events` 反向写入，不另建撤销表（无回收站列表入口，过窗即不可逐条恢复，需走近期备份）。存在退款的原交易禁止删除；导出与备份必须排除已删除交易。
 - **超退与跨账户退款合法**：退款无累计上限，不展示可退余额；`db:verify` 对超退只做信息性提示。
 - CSV 导入用 `Transaction.importKey` 去重，支持 `includes` 范围过滤；覆盖模式只清空所选范围，必须二次确认且在单事务内先清空再写入。
 

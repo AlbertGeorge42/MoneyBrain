@@ -13,6 +13,7 @@ import * as transactionCategoryRepo from '../db/repositories/transaction-categor
 import * as transactionRepo from '../db/repositories/transaction.repository.js'
 import { BACKUP_DATA_TYPES, type BackupDataType } from '../../../../packages/contracts/constants.js'
 import type { DataDateRange } from '../../../../packages/contracts/types/index.js'
+import { readXlsxTables, xlsxIncludes } from './import/shared.js'
 
 // ─── 备份文件格式常量与类型 ───
 
@@ -197,11 +198,14 @@ export async function assertBackupVersion(manifest: ManifestData | undefined): P
 
 // ─── 文件类型检测 ───
 
-export function detectFileType(filename: string): 'zip' | 'csv' | 'json' {
+export type ImportFileType = 'zip' | 'csv' | 'json' | 'xlsx'
+
+export function detectFileType(filename: string): ImportFileType {
   const lower = filename.toLowerCase()
   if (lower.endsWith('.zip')) return 'zip'
   if (lower.endsWith('.csv')) return 'csv'
   if (lower.endsWith('.json')) return 'json'
+  if (lower.endsWith('.xlsx')) return 'xlsx'
   throw new ValidationError('不支持的文件格式')
 }
 
@@ -210,7 +214,11 @@ export function detectFileType(filename: string): 'zip' | 'csv' | 'json' {
 const SNAPSHOT_CSV_FIELDS = new Set(['账户名称', '快照日期', '账户余额'])
 const TRANSACTION_CSV_FIELDS = new Set(['ID', '时间', '分类', '类型', '金额'])
 
-export async function detectFileIncludes(file: Buffer, fileType: 'zip' | 'csv' | 'json'): Promise<DataType[]> {
+export async function detectFileIncludes(file: Buffer, fileType: ImportFileType): Promise<DataType[]> {
+  if (fileType === 'xlsx') {
+    return xlsxIncludes(await readXlsxTables(file))
+  }
+
   if (fileType === 'csv') {
     // 区分交易记录和投资快照（使用 papaparse 解析 header，自动处理 BOM）
     const result = Papa.parse(file.toString('utf-8'), {

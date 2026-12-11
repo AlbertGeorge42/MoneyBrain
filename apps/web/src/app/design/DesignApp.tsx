@@ -387,12 +387,12 @@ export default function DesignApp({ preview = true }: { preview?: boolean }) {
 
   const api = useApiLedger()
   const queryClient = useQueryClient()
-  // 写操作成功后统一刷新真实数据：总览、流水列表、回收站、报表/预算。
+  // 写操作成功后统一刷新真实数据：总览、流水列表、近期备份、报表/预算。
   const refreshRemote = useCallback(async () => {
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: ['hf', 'overview', 'ledger'] }),
       queryClient.invalidateQueries({ queryKey: ['hf', 'transactions'] }),
-      queryClient.invalidateQueries({ queryKey: ['hf', 'recycle-bin'] }),
+      queryClient.invalidateQueries({ queryKey: ['hf', 'backups'] }),
       queryClient.invalidateQueries({ queryKey: ['hf', 'report'] }),
     ])
   }, [queryClient])

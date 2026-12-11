@@ -4,6 +4,7 @@ import { formatAmount } from '../../../../../packages/domain/src/index.js'
 import { toMinor } from '../../common/index.js'
 import * as snapshotRepo from '../../db/repositories/investment-allocation-snapshot.repository.js'
 import { SNAPSHOT_ITEMS_RELATIONS } from '../../db/repositories/investment-allocation-snapshot.repository.js'
+import { SNAPSHOT_CSV_HEADER } from '../import/shared.js'
 
 /**
  * 导出投资快照为 CSV 格式
@@ -19,20 +20,7 @@ export async function exportInvestmentSnapshotsCSV(): Promise<string> {
     orderBy: [{ accountId: 'asc' }, { date: 'asc' }]
   })
 
-  // CSV 表头
-  const headers = [
-    '账户名称',
-    '快照日期',
-    '账户余额',
-    '上次快照日期',
-    '备注',
-    '资产类别',
-    '市值',
-    '期内净流入',
-    '排序'
-  ]
-
-  const rows: string[] = [headers.join(',')]
+  const rows: string[] = [SNAPSHOT_CSV_HEADER.join(',')]
 
   for (const s of snapshots) {
     const commonFields = [

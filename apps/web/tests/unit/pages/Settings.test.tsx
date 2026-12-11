@@ -16,17 +16,17 @@ import { CONFIG_SECTIONS, GENERAL_SECTIONS } from '@/features/settings/settingsM
 import { appTheme } from '@/styles/theme/theme-tokens'
 
 const mocks = vi.hoisted(() => ({
-  getRecycleBin: vi.fn(),
   dataApi: {
     previewImport: vi.fn().mockResolvedValue({
       data: { success: true, data: { created: 0, updated: 0, transactions: 0 } },
     }),
     importBackup: vi.fn().mockResolvedValue({ data: { success: true, data: {} } }),
     clearAll: vi.fn().mockResolvedValue({ data: { success: true, data: {} } }),
+    listBackups: vi.fn().mockResolvedValue({ data: { success: true, data: [] } }),
   },
 }))
 vi.mock('@/services/api', () => ({
-  transactionApi: { getRecycleBin: mocks.getRecycleBin, delete: vi.fn() },
+  transactionApi: { delete: vi.fn() },
   dataApi: mocks.dataApi,
   accountApi: {},
   accountCategoryApi: {},
@@ -36,7 +36,6 @@ vi.mock('@/services/api', () => ({
 }))
 
 function renderSettings() {
-  mocks.getRecycleBin.mockResolvedValue({ data: { list: [], accounts: [], categories: [] } })
   return render(
     <QueryClientProvider client={new QueryClient()}>
       <MantineProvider theme={appTheme} defaultColorScheme="auto">
@@ -59,6 +58,16 @@ describe('Settings Page 入口', () => {
         within(nav).getByRole('button', { name: new RegExp(section.label) }),
       ).toBeInTheDocument()
     }
+  })
+
+  it('近期备份在数据分区内，导航里不再有回收站', async () => {
+    renderSettings()
+    const nav = screen.getByRole('navigation', { name: '设置分区' })
+    expect(within(nav).queryByRole('button', { name: /回收站/ })).toBeNull()
+
+    fireEvent.click(within(nav).getByRole('button', { name: /^数据$/ }))
+    const card = await screen.findByTestId('recent-backups')
+    expect(card.textContent).toContain('近期备份')
   })
 
   it('外观主题是真实单选控件', () => {

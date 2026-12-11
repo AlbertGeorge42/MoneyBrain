@@ -13,9 +13,14 @@
   padding: 0 var(--mb-space-1) var(--mb-space-1);
 }
 
+/* 数据区三张卡（导出导入 / 近期备份 / 危险操作）共用同一份间距。 */
 .mb-set-data {
   display: grid;
   gap: var(--mb-space-4);
+}
+
+.mb-settings-host[data-device='mobile'] .mb-set-data {
+  gap: var(--mb-space-3);
 }
 
 .mb-set-block {
@@ -50,6 +55,11 @@
   font-weight: 600;
 }
 
+/* 合并卡内的面板小标题。 */
+.mb-set-exchange-card .mb-set-block-title h4 {
+  font-size: var(--mb-font-size-1);
+}
+
 .mb-set-clear-item p {
   margin: 0;
   font-size: var(--mb-font-size-0);
@@ -64,10 +74,30 @@
   color: var(--mb-color-text-primary);
 }
 
+/* 卡内两栏：桌面并排、窄屏上下；用分隔线而不是两张嵌套卡片。 */
 .mb-set-exchange-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--mb-space-4);
+}
+
+.mb-set-exchange-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mb-space-3);
+  min-width: 0;
+}
+
+.mb-set-exchange-grid > .mb-set-exchange-panel + .mb-set-exchange-panel {
+  padding-left: var(--mb-space-4);
+  border-left: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border);
+}
+
+.mb-settings-host[data-device='mobile'] .mb-set-exchange-grid > .mb-set-exchange-panel + .mb-set-exchange-panel {
+  padding-top: var(--mb-space-4);
+  padding-left: 0;
+  border-top: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border);
+  border-left: 0;
 }
 
 .mb-set-export-kinds {
@@ -91,15 +121,11 @@
   width: 100%;
 }
 
-/* 日期是导出与导入共用的配置：单独一条窄带，不塞进任何一张卡。 */
+/* 日期是导出与导入共用的配置：卡内普通配置行，不再单独套框。 */
 .mb-set-range-band {
   display: flex;
   align-items: center;
   min-width: 0;
-  padding: var(--mb-space-3) var(--mb-space-4);
-  border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border);
-  border-radius: var(--mb-radius-sm);
-  background: var(--mb-color-surface-raised);
 }
 
 .mb-set-range-band .mb-dp {
@@ -114,7 +140,62 @@
   line-height: var(--mb-line-height-body);
 }
 
-/* 两种清空按严重程度递进：清空账本更重，按钮也用实心态。 */
+/* 近期备份卡片：最近一份摘要横条本身就是入口，桌面点开折叠列表 / 移动进入备份管理子页。 */
+.mb-set-block .mb-set-backup-summary {
+  width: 100%;
+  height: auto;
+  padding: var(--mb-space-3);
+  border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border-strong);
+  border-radius: var(--mb-radius-sm);
+  background: var(--mb-color-surface-raised);
+  text-align: left;
+}
+
+.mb-set-backup-summary .mb-shared-btn-label {
+  width: 100%;
+  gap: var(--mb-space-3);
+  justify-content: flex-start;
+}
+
+.mb-set-backup-summary-text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  white-space: normal;
+  line-height: var(--mb-line-height-body);
+}
+
+.mb-set-backup-summary-text strong {
+  color: var(--mb-color-text-primary);
+  font-size: var(--mb-font-size-1);
+  font-weight: 600;
+}
+
+.mb-set-backup-summary-text > span {
+  color: var(--mb-color-text-secondary);
+  font-size: var(--mb-font-size-0);
+}
+
+.mb-set-backup-count {
+  flex: none;
+  color: var(--mb-color-text-secondary);
+  font-size: var(--mb-font-size-0);
+}
+
+.mb-set-backup-chevron {
+  flex: none;
+  color: var(--mb-color-text-tertiary);
+}
+
+.mb-set-backup-page .mb-set-block {
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+}
+
+/* 两种清空按严重程度递进：清空账本更重，按钮也用实心态；说明与按钮同行，按钮靠右。 */
 .mb-set-clear-list {
   display: grid;
   gap: var(--mb-space-2);
@@ -137,6 +218,10 @@
   flex-direction: column;
   gap: 2px;
   min-width: 0;
+}
+
+.mb-set-clear-item > .mb-shared-btn {
+  justify-self: end;
 }
 
 /* 数据区：预览 / 错误提示 */
@@ -264,10 +349,9 @@
   line-height: var(--mb-line-height-body);
 }
 
-/* 窄屏：每段内部不再并排，按钮与说明改为上下排列。 */
+/* 窄屏：导出导入内部不再并排；列表项仍保持说明 + 右侧按钮同行（按钮为 sm，触控区不缩水）。 */
 .mb-settings-host[data-device='mobile'] .mb-set-exchange-grid,
-.mb-settings-host[data-device='mobile'] .mb-set-export-kinds,
-.mb-settings-host[data-device='mobile'] .mb-set-clear-item {
+.mb-settings-host[data-device='mobile'] .mb-set-export-kinds {
   grid-template-columns: minmax(0, 1fr);
 }
 

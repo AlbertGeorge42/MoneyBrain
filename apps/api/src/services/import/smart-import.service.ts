@@ -1,4 +1,4 @@
-// ─── 智能导入（ZIP / CSV / JSON） ───
+// ─── 智能导入（ZIP / CSV / XLSX / JSON） ───
 //
 // 导入的唯一编排入口。预览与正式导入走**同一个 runImport**：
 // 预览只是把事务回滚掉，让调用方先看到数字。
@@ -28,7 +28,7 @@ import { ValidationError } from '../../common/index.js'
 import { importConfig } from './config-import.service.js'
 import { importBudgets } from './budget-import.service.js'
 import { importSnapshotsFromCsv } from './snapshot-import.service.js'
-import { importTransactionsFromCsv } from './transaction-import.service.js'
+import { importTransactionsFromCsv, importTransactionsFromXlsx } from './transaction-import.service.js'
 import {
   type ImportFullResult,
   type ImportSnapshotsResult,
@@ -149,6 +149,30 @@ async function importCsvBackup(
   return result
 }
 
+// ─── XLSX 交易导入（钱迹账单） ───
+
+async function importXlsxTransactions(
+  file: Buffer,
+  mode: ImportMode,
+  result: ImportFullResult,
+  includes: DataType[] | undefined,
+  tx: TransactionClient,
+  summary?: ImportSummaryCollector,
+  dateRange: DataDateRange = {}
+): Promise<ImportFullResult> {
+  const kind: DataType = 'transactions'
+  if (includes && !includes.includes(kind)) return result
+
+  if (mode === 'overwrite') {
+    await clearSelectedDataForImport(tx, [kind])
+  }
+
+  const transactionResult = await importTransactionsFromXlsx(file, tx, summary, { dateRange })
+  result.imported.transactions = transactionResult.imported
+  result.skipped.transactions = transactionResult.skipped
+  return result
+}
+
 // ─── JSON 单文件导入（config / budgets） ───
 
 async function importJsonBackup(
@@ -230,6 +254,9 @@ export async function runImport(
       break
     case 'csv':
       await importCsvBackup(file, mode, result, includes, tx, summary, dateRange)
+      break
+    case 'xlsx':
+      await importXlsxTransactions(file, mode, result, includes, tx, summary, dateRange)
       break
     case 'json':
       await importJsonBackup(file, mode, result, includes, tx, summary)
@@ -376,6 +403,10 @@ export async function resolveOverwriteScope(
       ? 'snapshots'
       : 'transactions'
     return includes && !includes.includes(kind) ? [] : [kind]
+  }
+
+  if (fileType === 'xlsx') {
+    return includes && !includes.includes('transactions') ? [] : ['transactions']
   }
 
   if (fileType === 'json') {

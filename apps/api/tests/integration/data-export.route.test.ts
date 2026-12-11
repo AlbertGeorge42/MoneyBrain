@@ -45,4 +45,26 @@ describe('A6 导出范围与最早日期（本地日历日）', () => {
     expect(res.status).toBe(200)
     expect(res.body.data.date).toBe('2026-03-01')
   })
+
+  it('导出预览按日期范围统计条数，与实际导出的行数一致', async () => {
+    await createExpense(new Date(2026, 2, 1, 10, 0, 0), '范围内')
+    await createExpense(new Date(2026, 3, 1, 10, 0, 0), '范围外')
+    const params = { includes: ['transactions', 'config'], startDate: '2026-03-01', endDate: '2026-03-31' }
+
+    const preview = await request(app).post('/api/data/export-preview').send(params)
+    expect(preview.status).toBe(200)
+    expect(preview.body.data.counts.transactions).toBe(1)
+    expect(preview.body.data.counts.accounts).toBe(1)
+    expect(preview.body.data.dateFrom).toBe('2026-03-01')
+    expect(preview.body.data.dateTo).toBe('2026-03-01')
+
+    const exported = await request(app).post('/api/data/export-custom').send({
+      includes: ['transactions'],
+      startDate: params.startDate,
+      endDate: params.endDate,
+    })
+    expect(exported.status).toBe(200)
+    const rows = exported.text.replace(/^\uFEFF/, '').trim().split('\n')
+    expect(rows.length - 1).toBe(preview.body.data.counts.transactions)
+  })
 })

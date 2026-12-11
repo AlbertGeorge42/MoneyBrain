@@ -172,15 +172,6 @@ export async function findByIdIncludingDeleted(id: string, tx?: TransactionClien
   return db(tx).transaction.findUnique({ where: { id } })
 }
 
-/** 回收站：已删除交易，按删除时间倒序。 */
-export async function listDeleted(): Promise<TransactionWithRelations[]> {
-  return prisma.transaction.findMany({
-    where: { deletedAt: { not: null } },
-    include: TRANSACTION_RELATIONS,
-    orderBy: { deletedAt: 'desc' },
-  })
-}
-
 /** 不过滤软删除的计数（防孤儿校验：含回收站里的行，判定从保守）。 */
 export async function countIncludingDeleted(
   where: Prisma.TransactionWhereInput,

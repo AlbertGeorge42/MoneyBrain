@@ -135,10 +135,8 @@ describe('左右双表合计行强制对齐', () => {
     // 移动端不再 blanket 放大所有按钮（会二次覆盖折叠按钮 / 图标按钮的尺寸与 padding），
     // 只对空态操作按钮补 44px 触控高度，且不改 padding。
     expect(css).not.toMatch(/\.mb-rp-page\[data-device='mobile'\] \.mb-shared-btn:not\(/)
-    // 触控高度由 shared Button 唯一实现，报表不再复制一份空态按钮规则。
-    expect(source('features/shared/button.css')).toMatch(
-      /@media \(max-width: 767px\)\s*\{[^}]*\.mb-shared-btn:not\(\.mb-shared-btn--text\)\s*\{[^}]*min-height:\s*var\(--mb-touch\)/,
-    )
+    // 共享 Button 双端同高，报表不再复制一份空态按钮规则。
+    expect(source('features/shared/button.css')).not.toContain('--mb-touch')
     // 移动端数据行 / 补齐行 / 合计行显式等高，并压掉继承来的 min-height。
     expect(css).toMatch(/\.mb-rp-table-card\[data-device='mobile'\] \.mb-rp-table tbody tr[\s\S]{0,300}?min-height:\s*0[\s\S]{0,80}?height:\s*var\(--mb-table-row-height\)/)
   })

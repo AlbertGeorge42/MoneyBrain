@@ -1,7 +1,8 @@
 // ─── 通用类型定义 ───
 
+import ExcelJS from 'exceljs'
 import Papa from 'papaparse'
-import { formatDateLocal, rootLogger } from '../../common/index.js'
+import { formatDateLocal, rootLogger, ValidationError } from '../../common/index.js'
 import { type Minor } from '../../../../../packages/domain/src/index.js'
 import type {
   ImportFileSummary,
@@ -37,8 +38,6 @@ export interface AccountCache {
 export interface ImportSummaryCollector {
   /** 可解析的流水笔数（含重复跳过的） */
   total: number
-  /** 金额绝对值合计（分） */
-  amountTotal: number
   dateFrom: Date | null
   dateTo: Date | null
   unknownAccounts: Set<string>
@@ -55,7 +54,6 @@ export interface ImportSummaryCollector {
 export function createImportSummaryCollector(): ImportSummaryCollector {
   return {
     total: 0,
-    amountTotal: 0,
     dateFrom: null,
     dateTo: null,
     unknownAccounts: new Set(),
@@ -94,12 +92,10 @@ export function compactCsvRaw(record: Record<string, string>): Record<string, st
 
 export function recordRowSummary(
   summary: ImportSummaryCollector | undefined,
-  date: Date,
-  amount: Minor
+  date: Date
 ): void {
   if (!summary) return
   summary.total += 1
-  summary.amountTotal += Math.abs(amount)
   if (!summary.dateFrom || date < summary.dateFrom) summary.dateFrom = date
   if (!summary.dateTo || date > summary.dateTo) summary.dateTo = date
 }
@@ -107,7 +103,6 @@ export function recordRowSummary(
 export function toImportFileSummary(summary: ImportSummaryCollector): ImportFileSummary {
   return {
     total: summary.total,
-    amountTotal: summary.amountTotal,
     dateFrom: summary.dateFrom ? formatDateLocal(summary.dateFrom) : null,
     dateTo: summary.dateTo ? formatDateLocal(summary.dateTo) : null,
     unknownAccounts: [...summary.unknownAccounts].sort(),
@@ -356,7 +351,7 @@ export interface ImportSnapshotsResult {
   errors: string[]
 }
 
-// ─── 智能导入（ZIP/CSV/JSON）总结果 ───
+// ─── 智能导入（ZIP / CSV / XLSX / JSON）总结果 ───
 //
 // 结果结构定义在 packages/contracts——前后端共用一份，
 // 预览与正式导入返回同一结构，预览数字才能直接和实际结果对照。
@@ -455,6 +450,12 @@ export function stripBom(text: string): string {
   return text.charCodeAt(0) === 0xfeff ? text.slice(1) : text
 }
 
+// ─── 错误文本（CSV / xlsx 共用） ───
+
+export function errorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error)
+}
+
 // ─── 交易 CSV 表头（导出与导入共用的唯一来源）───
 // 列名与顺序逐字固定：导出端按 `join(',')` 输出，导入端按此数组映射字段。
 export const TRANSACTION_CSV_HEADER = [
@@ -462,5 +463,158 @@ export const TRANSACTION_CSV_HEADER = [
   '账户1', '账户2', '备注', '已报销', '手续费', '优惠券',
   '记账者', '账单标记', '标签', '账单图片', '关联账单',
 ] as const
+
+/** 投资快照 CSV 表头：导入、导出与预览共用的唯一来源。 */
+export const SNAPSHOT_CSV_HEADER = [
+  '账户名称', '快照日期', '账户余额', '上次快照日期', '备注',
+  '资产类别', '市值', '期内净流入', '排序',
+] as const
+
+// ─── 通用 xlsx 记录读取（钱迹账单 → 交易 CSV 契约字段名） ───
+// 与 readCsvRecords 同类：只把表格归一成记录，金额、日期、转账口径仍由导入 service 处理。
+
+export interface XlsxTable {
+  name: string
+  headers: string[]
+  rows: Array<Record<string, string>>
+}
+
+/** 钱迹导出列名 → 交易 CSV 契约列名；刻意不映射「交易类型」，它常是商户子类而非收支方向。 */
+const XLSX_HEADER_ALIASES: Record<string, string> = {
+  交易ID: 'ID',
+  账单ID: 'ID',
+  流水ID: 'ID',
+  账单编号: 'ID',
+  交易时间: '时间',
+  记账时间: '时间',
+  日期: '时间',
+  一级分类: '分类',
+  交易分类: '分类',
+  收支: '类型',
+  收支类型: '类型',
+  '金额(元)': '金额',
+  '金额（元）': '金额',
+  账户: '账户1',
+  资产: '账户1',
+  转入账户: '账户2',
+  目标账户: '账户2',
+  转入资产: '账户2',
+  说明: '备注',
+  '手续费(元)': '手续费',
+  '手续费（元）': '手续费',
+  '优惠券(元)': '优惠券',
+  '优惠券（元）': '优惠券',
+  关联账单ID: '关联账单',
+  关联ID: '关联账单',
+}
+
+const XLSX_RECOGNIZED_FIELDS = new Set<string>(TRANSACTION_CSV_HEADER)
+const XLSX_TRANSACTION_FIELDS = ['时间', '类型', '金额']
+
+function canonicalXlsxHeader(header: string): string {
+  const key = header.replace(/^\uFEFF/, '').trim()
+  return XLSX_HEADER_ALIASES[key] ?? key
+}
+
+function xlsxCellText(value: unknown): string {
+  if (value === null || value === undefined) return ''
+  if (typeof value === 'string') return value.trim()
+  if (typeof value === 'number') return Number.isFinite(value) ? String(value) : ''
+  if (typeof value === 'boolean') return value ? 'true' : 'false'
+  if (value instanceof Date) {
+    // Excel 日期按「表内墙上时间」解释：用 UTC 取值，避免跑批机器时区把日期挪一天。
+    const pad = (part: number) => String(part).padStart(2, '0')
+    return `${value.getUTCFullYear()}-${pad(value.getUTCMonth() + 1)}-${pad(value.getUTCDate())} ` +
+      `${pad(value.getUTCHours())}:${pad(value.getUTCMinutes())}:${pad(value.getUTCSeconds())}`
+  }
+  if (Array.isArray(value)) return value.map(xlsxCellText).join('')
+  if (typeof value === 'object') {
+    const cell = value as Record<string, unknown>
+    if (Array.isArray(cell.richText)) {
+      return (cell.richText as Array<{ text?: string }>).map((part) => part.text ?? '').join('')
+    }
+    if ('result' in cell) return xlsxCellText(cell.result)
+    if ('text' in cell) return xlsxCellText(cell.text)
+  }
+  return ''
+}
+
+/**
+ * 读取工作簿中所有可识别的表格：
+ * - 表头不固定在第一行（钱迹导出可能带标题/说明行），按「至少两个已知列名」定位；
+ * - 列名先归一到交易 CSV 契约名，未知列原样保留；
+ * - 每行按列位置拼回记录，空行跳过。
+ */
+export async function readXlsxTables(file: Buffer): Promise<XlsxTable[]> {
+  let workbook: ExcelJS.Workbook
+  try {
+    workbook = new ExcelJS.Workbook()
+    // exceljs 自带旧版 @types/node，其 Buffer 声明与当前 Node 类型不兼容；传 ArrayBuffer 绕过。
+    const data = file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength) as ArrayBuffer
+    await workbook.xlsx.load(data)
+  } catch (error) {
+    throw new ValidationError(`xlsx 文件解析失败：${errorMessage(error)}`)
+  }
+
+  const tables: XlsxTable[] = []
+  workbook.eachSheet((worksheet) => {
+    const lines: string[][] = []
+    worksheet.eachRow({ includeEmpty: false }, (row) => {
+      const cells: string[] = []
+      // cellCount 是最大列号；actualCellCount 只数有值的格子，会漏掉稀疏表头的中间空列。
+      for (let col = 1; col <= row.cellCount; col++) {
+        cells[col - 1] = xlsxCellText(row.getCell(col).value)
+      }
+      while (cells.length > 0 && cells[cells.length - 1] === '') cells.pop()
+      if (cells.some((cell) => cell !== '')) lines.push(cells)
+    })
+
+    const headerIndex = lines.findIndex((cells) =>
+      cells.filter((cell) => XLSX_RECOGNIZED_FIELDS.has(canonicalXlsxHeader(cell))).length >= 2,
+    )
+    if (headerIndex < 0) return
+
+    const rawHeaders = lines[headerIndex]!.map((header) => header.replace(/^\uFEFF/, '').trim())
+    const headers = rawHeaders.map(canonicalXlsxHeader)
+    // 契约原名优先、别名兜底；两列同时出现时与列顺序无关。
+    const columns = [
+      ...rawHeaders.map((raw, index) => index).filter((index) => rawHeaders[index] === headers[index]),
+      ...rawHeaders.map((raw, index) => index).filter((index) => rawHeaders[index] !== headers[index]),
+    ]
+    const rows: Array<Record<string, string>> = []
+    for (const cells of lines.slice(headerIndex + 1)) {
+      const record: Record<string, string> = {}
+      for (const index of columns) {
+        const header = headers[index]
+        if (!header) continue
+        const value = cells[index] ?? ''
+        if (rawHeaders[index] !== headers[index] && record[header] !== undefined) continue
+        if (value === '' && record[header] !== undefined) continue
+        record[header] = value
+      }
+      if (Object.values(record).some((value) => value !== '')) rows.push(record)
+    }
+    tables.push({ name: worksheet.name, headers, rows })
+  })
+  return tables
+}
+
+/** 文件识别用：xlsx 只承载交易账单；投资快照仍走 CSV / ZIP 容器。 */
+export function xlsxIncludes(tables: XlsxTable[]): Array<'transactions'> {
+  const hasTransactions = tables.some((table) =>
+    XLSX_TRANSACTION_FIELDS.every((field) => table.headers.includes(field))
+  )
+  return hasTransactions ? ['transactions'] : []
+}
+
+/** 交易导入用：取第一张带「时间 + 类型 + 金额」表头的工作表。 */
+export async function readXlsxTransactionRecords(file: Buffer): Promise<Record<string, string>[]> {
+  const tables = await readXlsxTables(file)
+  const table = tables.find((item) => XLSX_TRANSACTION_FIELDS.every((field) => item.headers.includes(field)))
+  if (!table) {
+    throw new ValidationError('xlsx 中未找到钱迹账单表头（需包含「时间」「类型」「金额」列）')
+  }
+  return table.rows
+}
 
 

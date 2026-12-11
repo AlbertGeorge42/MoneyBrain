@@ -1,6 +1,8 @@
 // ─── 导出编排（完整/自定义备份） ───
 
+import Papa from 'papaparse'
 import { createBackupZip, createManifest } from '../backup.service.js'
+import { stripBom } from '../import/shared.js'
 import { exportTransactionsCSV } from './transaction-export.service.js'
 import { exportConfig } from './config-export.service.js'
 import { exportBudgets } from './budget-export.service.js'
@@ -13,7 +15,11 @@ import {
   generateReadableExportFilename,
 } from '../backup.service.js'
 import { rootLogger } from '../../common/index.js'
-import type { DataDateRange } from '../../../../../packages/contracts/types/index.js'
+import type {
+  DataDateRange,
+  ExportCounts,
+  ExportPreview,
+} from '../../../../../packages/contracts/types/index.js'
 import { sealBackupArchive } from '../sync/container.service.js'
 
 const logger = rootLogger.child({ module: 'export' })
@@ -105,4 +111,78 @@ export async function exportCustomBackup(includes: DataType[], range: DataDateRa
     filename: generateReadableExportFilename(),
     contentType: 'application/zip'
   }
+}
+
+// ─── 导出预览条数（与导出内容同源） ───
+
+function parseCsvRows(csv: string): Array<Record<string, string>> {
+  const result = Papa.parse<Record<string, string>>(stripBom(csv), {
+    header: true,
+    skipEmptyLines: true,
+  })
+  return result.data
+}
+
+function countTreeNodes(nodes: unknown): number {
+  if (!Array.isArray(nodes)) return 0
+  return nodes.reduce<number>((sum, node) =>
+    sum + 1 + countTreeNodes((node as { children?: unknown }).children), 0)
+}
+
+function countArray(value: unknown): number {
+  return Array.isArray(value) ? value.length : 0
+}
+
+/**
+ * 导出预览：直接跑导出函数再数行/节点，避免预览与落地文件各算一套口径。
+ * 只统计条数，不落盘、不返回文件内容。
+ */
+export async function previewExport(
+  includes: DataType[],
+  range: DataDateRange = {}
+): Promise<ExportPreview> {
+  const counts: ExportCounts = {
+    transactions: 0,
+    accounts: 0,
+    accountCategories: 0,
+    transactionCategories: 0,
+    investmentAssetClasses: 0,
+    budgets: 0,
+    investmentSnapshots: 0,
+    investmentItems: 0,
+  }
+
+  let dateFrom: string | null = null
+  let dateTo: string | null = null
+  if (includes.includes('transactions')) {
+    const rows = parseCsvRows(await exportTransactionsCSV(range))
+    counts.transactions = rows.length
+    for (const row of rows) {
+      // 期间跨度取交易实际发生的本地日历日，与导出内容同源。
+      const day = row['时间'].slice(0, 10)
+      if (day && (!dateFrom || day < dateFrom)) dateFrom = day
+      if (day && (!dateTo || day > dateTo)) dateTo = day
+    }
+  }
+  if (includes.includes('config')) {
+    const config = JSON.parse(await exportConfig()) as { data?: Record<string, unknown> }
+    const data = config.data ?? {}
+    counts.accounts = countArray(data.accounts)
+    counts.accountCategories = countTreeNodes(data.accountCategories)
+    counts.transactionCategories = countTreeNodes(data.transactionCategories)
+    counts.investmentAssetClasses = countArray(data.investmentAssetClasses)
+  }
+  if (includes.includes('budgets')) {
+    const budgets = JSON.parse(await exportBudgets()) as { data?: Record<string, unknown> }
+    counts.budgets = countArray(budgets.data?.budgets)
+  }
+  if (includes.includes('snapshots')) {
+    const rows = parseCsvRows(await exportInvestmentSnapshotsCSV())
+    counts.investmentSnapshots = new Set(
+      rows.map((row) => `${row['账户名称']}|${row['快照日期']}`),
+    ).size
+    counts.investmentItems = rows.filter((row) => row['资产类别']).length
+  }
+
+  return { counts, dateFrom, dateTo }
 }

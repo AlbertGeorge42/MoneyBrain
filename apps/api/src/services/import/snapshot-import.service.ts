@@ -13,21 +13,10 @@ import {
   incImported,
   incUpdated,
   incSkipped,
+  SNAPSHOT_CSV_HEADER,
 } from './shared.js'
 
 // ─── CSV Header 映射 ───
-
-const SNAPSHOT_CSV_HEADER = [
-  '账户名称',
-  '快照日期',
-  '账户余额',
-  '上次快照日期',
-  '备注',
-  '资产类别',
-  '市值',
-  '期内净流入',
-  '排序',
-] as const
 
 type SnapshotCsvField = typeof SNAPSHOT_CSV_HEADER[number]
 

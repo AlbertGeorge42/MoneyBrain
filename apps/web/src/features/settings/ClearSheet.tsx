@@ -36,8 +36,8 @@ export function ClearSheet({
   const clearWordExpected = CLEAR_WORD[mode]
   const description =
     mode === 'transactions'
-      ? '删除所有交易（含回收站），账户、分类、预算与快照保留。'
-      : '删除全部数据，含回收站与审计记录。'
+      ? '删除所有交易，账户、分类、预算与快照保留。'
+      : '删除全部数据，含审计记录。'
 
   return (
     <Sheet

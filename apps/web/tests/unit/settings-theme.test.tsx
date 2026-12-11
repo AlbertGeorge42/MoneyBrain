@@ -15,15 +15,13 @@ import { SettingsPage } from '@/features/settings/SettingsPage'
 import type { Ledger } from '@/features/overview/model'
 
 vi.mock('@/services/api', () => ({
-  dataApi: {},
+  dataApi: {
+    listBackups: vi.fn().mockResolvedValue({ data: { success: true, data: [] } }),
+  },
   accountApi: {},
   transactionCategoryApi: {},
   auditEventApi: {},
-  transactionApi: {
-    getRecycleBin: vi.fn().mockResolvedValue({
-      data: { success: true, data: { list: [], accounts: [], categories: [] } },
-    }),
-  },
+  transactionApi: {},
 }))
 
 const ledger: Ledger = {

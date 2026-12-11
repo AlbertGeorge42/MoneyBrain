@@ -23,17 +23,17 @@ const mocks = vi.hoisted(() => ({
   getStats: vi.fn(),
   deleteCategory: vi.fn(),
   undo: vi.fn(),
-  getRecycleBin: vi.fn(),
   dataApi: {
     previewImport: vi.fn().mockResolvedValue({
       data: { success: true, data: { created: 0, updated: 0, transactions: 0 } },
     }),
     importBackup: vi.fn().mockResolvedValue({ data: { success: true, data: {} } }),
     clearAll: vi.fn().mockResolvedValue({ data: { success: true, data: {} } }),
+    listBackups: vi.fn().mockResolvedValue({ data: { success: true, data: [] } }),
   },
 }))
 vi.mock('@/services/api', () => ({
-  transactionApi: { getRecycleBin: mocks.getRecycleBin, delete: vi.fn() },
+  transactionApi: { delete: vi.fn() },
   transactionCategoryApi: { getStats: mocks.getStats, delete: mocks.deleteCategory },
   auditEventApi: { undo: mocks.undo },
   dataApi: mocks.dataApi,
@@ -103,9 +103,6 @@ describe('#12 转移并删除分类后的 6 秒撤销', () => {
     mocks.getStats.mockResolvedValue({ data: { success: true, data: { transactionCount: 1 } } })
     mocks.deleteCategory.mockResolvedValue({ data: { success: true, data: { auditEventId: 'evt-1' } } })
     mocks.undo.mockResolvedValue({ data: { success: true, data: {} } })
-    mocks.getRecycleBin.mockResolvedValue({
-      data: { success: true, data: { list: [], accounts: [], categories: [] } },
-    })
 
     render(<Harness />)
     const ownership = screen.getByTestId('ownership')

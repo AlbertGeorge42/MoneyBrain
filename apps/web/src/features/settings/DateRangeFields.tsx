@@ -29,7 +29,7 @@ export function DateRangeFields({ device, value, onChange, readOnly = false }: D
   const today = todayLocal()
   return (
     <div className="mb-set-date-fields">
-      <FieldLabel as="span">交易日期范围（留空为全部）</FieldLabel>
+      <FieldLabel as="span">交易日期范围</FieldLabel>
       {readOnly ? (
         <p className="mb-set-date-readonly">{rangeLabel(value)}</p>
       ) : (

@@ -28,6 +28,8 @@ export const ROLLBACK_CONFIRM = {
   restore: 'restore-snapshot',
   /** 撤销指定导入批次（只删该批新建的行） */
   import: 'rollback-import',
+  /** 从近期备份恢复（会用备份覆盖当前账本） */
+  backup: 'restore-backup',
 } as const
 
 // ===== 分类图标（受控枚举） =====

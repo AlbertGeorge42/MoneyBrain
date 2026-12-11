@@ -2,7 +2,7 @@
 .mb-bg-badge {
   flex: none;
   padding: var(--mb-space-1) var(--mb-space-2);
-  border-radius: var(--mb-radius-pill);
+  border-radius: var(--mb-radius-sm);
   background: var(--mb-color-accent-soft);
   color: var(--mb-color-accent);
   font-size: var(--mb-font-size-0);

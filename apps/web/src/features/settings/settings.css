@@ -67,13 +67,6 @@
   justify-content: space-between;
 }
 
-.mb-set-nav-count {
-  font-family: var(--mb-font);
-  font-size: var(--mb-font-size-0);
-  font-weight: 500;
-  color: var(--mb-color-text-tertiary);
-}
-
 /* ===== 面板 ===== */
 
 .mb-set-panel {

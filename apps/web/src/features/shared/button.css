@@ -77,14 +77,6 @@
   box-shadow: inset 0 0 0 var(--mb-border-width) var(--mb-color-accent);
 }
 
-/* 移动端只提升命中区，不改视觉字号 / 图标尺寸；行内文字按钮排除。 */
-@media (max-width: 767px) {
-  .mb-shared-btn:not(.mb-shared-btn--text) {
-    height: var(--mb-touch);
-    min-height: var(--mb-touch);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .mb-shared-btn {
     transition: none;

@@ -134,6 +134,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       type={type}
       variant={config.mantineVariant}
       color={config.color}
+      // 危险色填充档是亮红，theme 的 autoContrast 会误判成黑字；危险按钮固定白字。
+      autoContrast={variant === 'danger' || variant === 'danger-solid' ? false : undefined}
       size={size}
       radius="sm"
       fw={config.fw}

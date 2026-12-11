@@ -1,6 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { importTransactionsFromCsv } from '../../src/services/import/transaction-import.service.js'
-import { createImportSummaryCollector, toImportFileSummary } from '../../src/services/import/shared.js'
+import {
+  createImportSummaryCollector,
+  readXlsxTables,
+  readXlsxTransactionRecords,
+  toImportFileSummary,
+} from '../../src/services/import/shared.js'
 
 vi.mock('../../src/prisma.js', () => {
   const mockPrisma = {
@@ -45,6 +50,7 @@ vi.mock('../../src/prisma.js', () => {
 
 import { prisma } from '../../src/prisma.js'
 import { csvBuffer } from '../helpers/csv.js'
+import { xlsxBuffer } from '../helpers/xlsx.js'
 
 const mockPrisma = prisma as any
 
@@ -1067,5 +1073,64 @@ describe('import.service', () => {
       expect(result.skipped).toBe(1)
       expect(mockPrisma.transaction.createMany).not.toHaveBeenCalled()
     })
+  })
+})
+
+describe('钱迹 xlsx 交易记录归一', () => {
+  const QIANJI_HEADER = [
+    '账单ID', '交易时间', '一级分类', '二级分类', '收支', '金额(元)',
+    '账户', '转入账户', '说明', '手续费(元)', '优惠券(元)', '账单标记',
+  ]
+
+  it('别名表头归一到交易 CSV 契约名，单元格按列位置还原', async () => {
+    const file = await xlsxBuffer([{
+      name: '账单',
+      rows: [
+        QIANJI_HEADER,
+        ['qj-1', new Date(Date.UTC(2026, 0, 15, 10, 30, 0)), '餐饮', '三餐', '支出', 12.34, '支付宝', '', '午饭', 0.5, '', ''],
+      ],
+    }])
+
+    const [table] = await readXlsxTables(file)
+    expect(table!.headers.slice(0, 9)).toEqual([
+      'ID', '时间', '分类', '二级分类', '类型', '金额', '账户1', '账户2', '备注',
+    ])
+    expect(table!.rows[0]).toMatchObject({
+      ID: 'qj-1',
+      时间: '2026-01-15 10:30:00',
+      类型: '支出',
+      金额: '12.34',
+      账户1: '支付宝',
+      备注: '午饭',
+      手续费: '0.5',
+    })
+  })
+
+  it('CSV 契约原名优先，别名只在缺列时兜底', async () => {
+    const file = await xlsxBuffer([{
+      name: '账单',
+      rows: [
+        ['时间', '类型', '收支', '金额', '账户1'],
+        ['2026-01-16 08:00:00', '收入', '支出', '9.99', '微信'],
+      ],
+    }])
+
+    const records = await readXlsxTransactionRecords(file)
+    expect(records[0]).toMatchObject({ 类型: '收入', 金额: '9.99', 账户1: '微信' })
+  })
+
+  it('跳过说明页，定位到带交易表头的工作表', async () => {
+    const file = await xlsxBuffer([
+      { name: '说明', rows: [['导出口径'], ['钱迹导出账单']] },
+      { name: '账单', rows: [QIANJI_HEADER, ['qj-2', '2026-02-01 09:00:00', '交通', '', '支出', '6', '现金', '', '地铁', '', '', '']] },
+    ])
+
+    const records = await readXlsxTransactionRecords(file)
+    expect(records).toHaveLength(1)
+    expect(records[0]?.ID).toBe('qj-2')
+  })
+
+  it('损坏文件给出明确错误', async () => {
+    await expect(readXlsxTransactionRecords(Buffer.from('not a workbook'))).rejects.toThrow(/xlsx 文件解析失败/)
   })
 })

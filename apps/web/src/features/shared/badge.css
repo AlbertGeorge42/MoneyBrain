@@ -4,7 +4,7 @@
   display: inline-flex;
   align-items: center;
   padding: var(--mb-space-1) var(--mb-space-2);
-  border-radius: var(--mb-radius-pill);
+  border-radius: var(--mb-radius-sm);
   font-size: var(--mb-font-size-0);
   font-weight: 600;
 }

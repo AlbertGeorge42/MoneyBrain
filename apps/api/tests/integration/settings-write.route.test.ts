@@ -92,7 +92,7 @@ describe('设置页账户 / 分类真实读写', () => {
     ])
   })
 
-  it('账户删除返回 auditEventId；撤销后回收站清空、账户复原', async () => {
+  it('账户删除返回 auditEventId；撤销后账户复原', async () => {
     const account = await prisma.account.create({
       data: { name: '待撤销账户', type: 'asset', initialBalance: 0, categoryId: accountCategoryId },
     })
@@ -100,24 +100,13 @@ describe('设置页账户 / 分类真实读写', () => {
     const del = await request(app).delete(`/api/accounts/${account.id}`)
     expect(del.status).toBe(200)
     expect(del.body.data.auditEventId).toBeTruthy()
-
-    const bin = await request(app).get('/api/transactions/recycle-bin')
-    expect(bin.body.data.accounts).toHaveLength(1)
-    expect(bin.body.data.accounts[0]).toMatchObject({
-      entity: 'account',
-      entityId: account.id,
-      name: '待撤销账户',
-      canRestore: true,
-    })
+    expect(await prisma.account.findUnique({ where: { id: account.id } })).toBeNull()
 
     const undo = await request(app).post(
       `/api/audit-events/${del.body.data.auditEventId}/undo`,
     )
     expect(undo.status).toBe(200)
     expect(await prisma.account.findUnique({ where: { id: account.id } })).not.toBeNull()
-
-    const after = await request(app).get('/api/transactions/recycle-bin')
-    expect(after.body.data.accounts).toHaveLength(0)
   })
 
   it('账户有交易时删除被拒，原因可读', async () => {
@@ -133,7 +122,7 @@ describe('设置页账户 / 分类真实读写', () => {
     expect(del.body.error.message).toContain('交易')
   })
 
-  it('分类删除返回 auditEventId；回收站列表与恢复可用', async () => {
+  it('分类删除返回 auditEventId；撤销后分类复原', async () => {
     const created = await request(app)
       .post('/api/transaction-categories')
       .send({ name: '临时分类', type: 'expense' })
@@ -143,13 +132,7 @@ describe('设置页账户 / 分类真实读写', () => {
     const del = await request(app).delete(`/api/transaction-categories/${categoryId}`)
     expect(del.status).toBe(200)
     expect(del.body.data.auditEventId).toBeTruthy()
-
-    const bin = await request(app).get('/api/transactions/recycle-bin')
-    const item = bin.body.data.categories.find(
-      (category: { entityId: string }) => category.entityId === categoryId,
-    )
-    expect(item).toBeTruthy()
-    expect(item.name).toBe('临时分类')
+    expect(await prisma.transactionCategory.findUnique({ where: { id: categoryId } })).toBeNull()
 
     const undo = await request(app).post(`/api/audit-events/${del.body.data.auditEventId}/undo`)
     expect(undo.status).toBe(200)
@@ -392,16 +375,9 @@ describe('设置页账户 / 分类真实读写', () => {
     expect(del.status).toBe(200)
     expect(del.body.data.deletedTransactions).toBe(1)
 
-    const bin = await request(app).get('/api/transactions/recycle-bin')
-    const item = bin.body.data.categories.find(
-      (category: { entityId: string }) => category.entityId === source.id,
-    )
-    expect(item?.canRestore).toBe(false)
-
     const undo = await request(app).post(`/api/audit-events/${del.body.data.auditEventId}/undo`)
     expect(undo.status).toBe(400)
     expect(undo.body.error.message).toContain('已级联删除 1 笔交易')
-    expect(undo.status).not.toBe(200)
     expect(await prisma.transactionCategory.findUnique({ where: { id: source.id } })).toBeNull()
   })
 

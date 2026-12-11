@@ -83,7 +83,7 @@ export function LedgerProvider({
   children: ReactNode
   /** 初始账本必须由调用方提供：生产来自 API，测试用测试夹具构造。 */
   initialLedger: Ledger
-  /** 写成功后刷新真实数据（总览 / 流水 / 回收站）。 */
+  /** 写成功后刷新真实数据（总览 / 流水 / 近期备份）。 */
   onRemoteChange?: () => Promise<void>
 }) {
   const [ledger, setLedger] = useState<Ledger>(initialLedger)
@@ -110,7 +110,7 @@ export function LedgerProvider({
 
   const undo = useCallback(async (token: string): Promise<LedgerMutationOutcome> => {
     const run = undoRegistry.current.get(token)
-    if (!run) return { ok: false, error: '撤销已过期，请到设置页回收站恢复' }
+    if (!run) return { ok: false, error: '撤销已过期或已完成，无法重复撤销' }
     undoRegistry.current.delete(token)
     return run()
   }, [])

@@ -51,8 +51,8 @@ describe('B2 软删除 / 审计事件 / 撤销 / 回收站', () => {
     accountId = account.id
   })
 
-  it('场景一：删除 → 回收站可见 → 恢复 → 余额复原', async () => {
-    const created = await createExpense(10000, '回收站场景')
+  it('场景一：删除 → 详情不可见 → 撤销 → 余额复原', async () => {
+    const created = await createExpense(10000, '撤销场景')
     expect(created.status).toBe(201)
     const txId = created.body.data.id
     expect((await balanceAt()).body.data.balance).toBe(-10000)
@@ -61,28 +61,17 @@ describe('B2 软删除 / 审计事件 / 撤销 / 回收站', () => {
     expect(del.status).toBe(200)
     expect(del.body.data.auditEventId).toBeTruthy()
 
-    // 软删除后：余额复原、列表不可见、回收站可见
+    // 软删除后：余额复原、列表不可见
     expect((await balanceAt()).body.data.balance).toBe(0)
     const list = await request(app).get('/api/transactions')
     expect(list.body.data.total).toBe(0)
-    const bin = await request(app).get('/api/transactions/recycle-bin')
-    expect(bin.body.data.list).toHaveLength(1)
-    expect(bin.body.data.list[0].transaction.id).toBe(txId)
-    expect(bin.body.data.list[0].transaction.deletedAt).not.toBeNull()
-    expect(bin.body.data.list[0].deleteEventId).toBeTruthy()
 
-    // 恢复 = 撤销最近一条 deleted 事件（与提示条撤销同一条路径）
-    const undo = await request(app).post(
-      `/api/audit-events/${bin.body.data.list[0].deleteEventId}/undo`,
-    )
+    // 撤销 = 反向写入删除时的审计事件（与提示条撤销同一条路径）
+    const undo = await request(app).post(`/api/audit-events/${del.body.data.auditEventId}/undo`)
     expect(undo.status).toBe(200)
     expect(undo.body.data.deletedAt).toBeNull()
 
-    // 余额复原，回收站清空，历史可见删除与恢复事件
     expect((await balanceAt()).body.data.balance).toBe(-10000)
-    const binAfter = await request(app).get('/api/transactions/recycle-bin')
-    expect(binAfter.body.data.list).toHaveLength(0)
-
     const history = await request(app).get(`/api/transactions/${txId}/history`)
     const actions = history.body.data.list.map((event: { action: string }) => event.action)
     expect(actions).toContain('deleted')

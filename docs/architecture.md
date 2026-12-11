@@ -136,8 +136,8 @@ adjustment  账户 +amount      权益 −amount
 | `services/projection.service.ts`、`services/projection-events.ts` | 推演取数、BalanceCache、Prisma→领域映射、occurrence 装载与 20,000 事件阈值、DTO 序列化；分桶 / 三来源 / 资产与现金流推演全部走 `domain/projection/` |
 | `services/analytics.service.ts` | 首页汇总、趋势、分类占比（走 `summarizeFlows` / `flowByCategory`） |
 | `services/report/*` | 四张报表；`report/bucket.ts` 只留未来上限的 HTTP 校验与文案，分桶算法在 `domain/projection/`；资产负债表走 `domain/statements/balance-sheet.ts`，收支表与三来源投影走 `domain/statements/{category-tree,income-expense,income-expense-projection}.ts`，现金流量表四活动桶 / 平账 / 报表主体 / 桑基走 `domain/statements/cash-flow/`。`report/prediction-source.ts` 只承载预测取数窗口、提示文案与 DTO→领域事件映射，无金额算法；service 只留查库、Prisma→领域映射、余额快照与 DTO |
-| `services/import/*`、`services/export/*` | 备份/CSV 导入导出；幂等键、范围过滤、覆盖保护 |
-| `services/internal-backup.service.ts`、`services/long-task.ts` | 内部备份固定策略（数据库同级 `auto-backups/`、24 小时、保留 7 份、清空前额外留一份）+ 长任务串行队列；`backup-state.json` 只记运行状态，不提供配置端点 |
+| `services/import/*`、`services/export/*` | 备份/CSV/钱迹 xlsx 导入导出；xlsx 在 `import/shared.ts` 与 `readCsvRecords` 并列做表格归一，`transaction-import.service` 沿用 CSV 的解析与入库，幂等键、范围过滤、覆盖保护共用一套；导出预览条数在 `export/index.ts` 复用同一批导出函数统计 |
+| `services/internal-backup.service.ts`、`services/long-task.ts` | 内部备份固定策略（数据库同级 `auto-backups/`、24 小时、保留 7 份、按落盘时间清理、清空前额外留一份）+ 长任务串行队列；启动评估后按到期时间挂一次性定时器，不轮询；`backup-state.json` 只记运行状态，不提供配置端点 |
 | `services/ledger.adapter.ts` | Prisma `BigInt` 分 ↔ 领域类型适配 |
 | `common/` | 错误、HTTP 信封、请求 ID、日期、校验器、日志、树工具 |
 
@@ -153,11 +153,11 @@ features/<domain>/Page → api<Domain>.ts（或 LedgerContext）
 |---|---|
 | `app/design/DesignApp.tsx` | 唯一页面装配：路由（`/design` 与 `*` 均渲染它）、设备判定、全局 Provider |
 | `features/overview/` | 总览、快速记账、`LedgerContext` / `apiLedger.ts`（共享账本状态与写操作） |
-| `features/transactions/` | 流水、详情、批量、回收站；`apiTransactions.ts`；`TransactionDetailPanel.tsx` 是全项目唯一的交易详情（`useDetailActions.ts` 收口写动作），`shared/Modal.tsx` 是居中对话框唯一配置 |
+| `features/transactions/` | 流水、详情、批量；`apiTransactions.ts`；`TransactionDetailPanel.tsx` 是全项目唯一的交易详情（`useDetailActions.ts` 收口写动作），`shared/Modal.tsx` 是居中对话框唯一配置 |
 | `features/reports/` | 四张报表、图表、下钻；`apiReports.ts`；`reportRows.ts` 的 `flattenTreeRows` 是分类树到表格行的唯一展开实现；左右双表统一由 `ReportTable.tsx` 的 `ReportTablePair` 补齐行数并对齐合计行；`reportsModel.ts` 的 `buildDrillFor` + `DrillDrawer.tsx` 是四条环下钻链路（收支 / 资产负债 / 现金流 / 总览）的唯一数据与抽屉实现，统一为「环 → 抽屉 → 可编辑详情」：抽屉用 `shared/TxRow` 渲染相关流水、点行复用 `transactions/TransactionDetailPanel`，写动作统一走 `transactions/useDetailActions.ts` |
 | `features/budgets/` | 预算列表/编辑、状态、推演；`budgetModel.ts` |
 | `features/ledger-config/` | 账户分组 / 收支分类 / 现金流分类的共享配置抽屉与 controller（设置页与报表页同源）；`LedgerConfigSection.tsx` 是两处共用的唯一内容组件，宿主只换外壳；`drag.ts` 提供竖直拖拽传感器、官方 sortable 行样式与同级碰撞检测 |
-| `features/settings/` | 7 分区设置；数据页含共用日期范围 / 可读导出 / 导入 / 危险区，备份由后端内部管理不出现在 UI，另有回收站 |
+| `features/settings/` | 6 分区设置；数据页含「导出与导入」合并卡（共用日期范围在卡内顶部，两端分栏）/ 近期备份（最近摘要 + 桌面折叠列表 / 移动子页、手动备份、恢复）/ 危险区；备份策略由后端固定，UI 不暴露间隔 / 份数 / 目录 |
 | `features/shell/` | 桌面侧栏 / 移动底栏与浮层宿主 |
 | `features/shared/` | Button、Sheet、Segmented、Switch、Tabs、HeadAction、Card、toast、StateViews、chartLayout、datePicker；`foldState.ts` 是全仓折叠列表的唯一默认口径（默认收起） |
 | `services/api.ts` | Axios 实例 + 响应拦截器（统一归一化错误） |

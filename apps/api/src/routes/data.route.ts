@@ -4,7 +4,7 @@ import { requireClearConfirm } from '../common/validators.js'
 import { CLEAR_CONFIRM, ROLLBACK_CONFIRM } from '../../../../packages/contracts/constants.js'
 import multer from 'multer'
 import { clearAllData, clearTransactionsOnly } from '../services/clear-data.service.js'
-import { exportCustomBackup } from '../services/export/index.js'
+import { exportCustomBackup, previewExport } from '../services/export/index.js'
 import {
   ALL_DATA_TYPES,
   type DataType,
@@ -24,7 +24,12 @@ import {
   restoreSnapshot,
   deleteSnapshot,
 } from '../services/rollback.service.js'
-import { createPreClearBackup } from '../services/internal-backup.service.js'
+import {
+  createPreClearBackup,
+  createManualBackup,
+  listBackups,
+  readBackup,
+} from '../services/internal-backup.service.js'
 import { runExclusiveLongTask } from '../services/long-task.js'
 
 const router = Router()
@@ -33,6 +38,14 @@ const upload = multer({ storage: multer.memoryStorage() })
 
 function isDataType(value: unknown): value is DataType {
   return typeof value === 'string' && ALL_DATA_TYPES.some((type) => type === value)
+}
+
+/** 解析导出范围；预览与正式导出共用，避免两条路径各自校验。 */
+function parseExportIncludes(value: unknown): DataType[] {
+  if (!Array.isArray(value) || !value.every(isDataType)) {
+    throw new ValidationError('includes 缺失或包含不支持的数据类型')
+  }
+  return value
 }
 
 /** 解析导入范围；未传时表示按文件声明全量导入。 */
@@ -114,17 +127,21 @@ router.post('/detect-file', upload.single('file'), validateRequest(validateFileU
   return success(res, { includes, encrypted: input.encrypted })
 }))
 
+// 导出预览：只读统计条数，与正式导出共用参数校验和内容生成逻辑
+router.post('/export-preview', validateRequest((req: Request) => {
+  parseExportIncludes(req.body.includes)
+}), asyncHandler(async (req, res) => {
+  const includes = parseExportIncludes(req.body.includes)
+  const range = parseOptionalDataDateRange(req.body as Record<string, unknown>)
+  const result = await runExclusiveLongTask(() => previewExport(includes, range))
+  return success(res, result)
+}))
+
 // 自定义导出
 router.post('/export-custom', validateRequest((req: Request) => {
-  if (!req.body.includes || !Array.isArray(req.body.includes)) {
-    throw new ValidationError('缺少includes参数或格式错误')
-  }
-  const invalid = req.body.includes.filter((item: unknown) => !ALL_DATA_TYPES.includes(item as DataType))
-  if (invalid.length > 0) {
-    throw new ValidationError(`包含不支持的数据类型: ${invalid.join(', ')}`)
-  }
+  parseExportIncludes(req.body.includes)
 }), asyncHandler(async (req, res) => {
-  const includes = req.body.includes as DataType[]
+  const includes = parseExportIncludes(req.body.includes)
   const range = parseOptionalDataDateRange(req.body as Record<string, unknown>)
   const result = await runExclusiveLongTask(() => exportCustomBackup(includes, range))
   res.setHeader('Content-Type', result.contentType)
@@ -132,7 +149,7 @@ router.post('/export-custom', validateRequest((req: Request) => {
   res.send(result.buffer)
 }))
 
-// 智能导入（支持ZIP、CSV、JSON）
+// 智能导入（支持 ZIP、CSV、XLSX、JSON）
 router.post('/import-backup', upload.single('file'), validateRequest(validateFileUploaded), asyncHandler(async (req, res) => {
   const mode = parseImportMode(req)
   const includes = parseImportIncludes(req.body.includes)
@@ -169,6 +186,35 @@ router.post('/import-preview', upload.single('file'), validateRequest(validateFi
     ? await resolveOverwriteScope(req.file!.buffer, req.file!.originalname, includes, options)
     : []
   return success(res, { result, willOverwrite })
+}))
+
+// ─── 近期备份（展示 / 手动备份 / 恢复） ───
+
+/** 当前保留的备份列表（新→旧），供设置页展示。 */
+router.get('/backups', asyncHandler(async (_req, res) => {
+  return success(res, await listBackups())
+}))
+
+/** 手动备份：与定时/清空前备份共用同一套加密容器与保留策略。 */
+router.post('/backups', asyncHandler(async (_req, res) => {
+  const info = await runExclusiveLongTask(() => createManualBackup())
+  return success(res, info)
+}))
+
+/**
+ * 从指定备份恢复：用备份内容覆盖当前账本，不可逆，必须带确认值。
+ * 复用覆盖导入的回滚点机制，恢复前先留一份快照。
+ */
+router.post('/backups/:filename/restore', validateRequest((req: Request) => {
+  requireClearConfirm(req, ROLLBACK_CONFIRM.backup)
+}), asyncHandler(async (req, res) => {
+  const filename = req.params.filename
+  if (!filename) throw new ValidationError('缺少备份文件名')
+  const result = await runExclusiveLongTask(async () => {
+    const buffer = await readBackup(filename)
+    return importBackupWithRollback(buffer, filename)
+  })
+  return success(res, result)
 }))
 
 // 回滚点列表

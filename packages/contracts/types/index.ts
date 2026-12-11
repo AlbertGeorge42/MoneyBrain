@@ -284,7 +284,7 @@ export interface TransactionDeleteResult {
   auditEventId: string
 }
 
-// ===== 审计事件与回收站（B2） =====
+// ===== 审计事件（B2：6 秒撤销依据） =====
 
 export type AuditEventAction = 'updated' | 'deleted' | 'restored'
 
@@ -299,33 +299,9 @@ export interface AuditEvent {
   at: string
 }
 
-/** 回收站条目：交易 + 最近一条 deleted 事件 id（恢复 = 撤销它）。 */
-export interface RecycleBinItem {
-  transaction: Transaction
-  deleteEventId: string | null
-}
-
-/** 回收站里的硬删除实体（账户 / 交易分类），恢复 = 撤销 deleted 事件。 */
-export interface RecycleBinEntityItem {
-  deleteEventId: string
-  entity: 'account' | 'transaction_category'
-  entityId: string
-  name: string
-  detail: string
-  deletedAt: string
-  canRestore: boolean
-}
-
 /** 交易修改历史（详情页时间线）。 */
 export interface AuditEventHistoryResult {
   list: AuditEvent[]
-}
-
-/** 回收站列表。 */
-export interface RecycleBinResult {
-  list: RecycleBinItem[]
-  accounts?: RecycleBinEntityItem[]
-  categories?: RecycleBinEntityItem[]
 }
 
 // ===== 预算 =====
@@ -880,8 +856,6 @@ export interface DataDateRange {
 export interface ImportFileSummary {
   /** 文件里可解析的流水笔数（含被重复跳过的） */
   total: number
-  /** 这些流水的金额绝对值合计（分） */
-  amountTotal: number
   /** 期间跨度（YYYY-MM-DD） */
   dateFrom: string | null
   dateTo: string | null
@@ -957,6 +931,27 @@ export interface ImportPreview {
   resultingCounts: ImportCounts
 }
 
+/** 可读导出的条数：由同一批导出函数生成内容后统计，与落地文件一致。 */
+export interface ExportCounts {
+  transactions: number
+  accounts: number
+  accountCategories: number
+  transactionCategories: number
+  investmentAssetClasses: number
+  budgets: number
+  investmentSnapshots: number
+  investmentItems: number
+}
+
+/** 导出预览：配置 → 预览 → 确认三步中的第二步，只读不生成文件。 */
+export interface ExportPreview {
+  counts: ExportCounts
+  /** 导出交易的最早本地日历日 */
+  dateFrom: string | null
+  /** 导出交易的最晚本地日历日 */
+  dateTo: string | null
+}
+
 /**
  * 一个回滚点：覆盖导入前自动留下的整库快照。
  */
@@ -979,6 +974,26 @@ export interface RollbackResult {
   restoredTables: string[]
   /** 快照各表的行数统计 */
   stats: Record<string, number>
+}
+
+/** 近期备份的来源分类。 */
+export type BackupKind = 'scheduled' | 'before-clear' | 'manual'
+
+/** 一份保留中的备份（设置页「近期备份」卡片展示用）。 */
+export interface BackupFileInfo {
+  /** 纯文件名，恢复时作为路由参数回传 */
+  filename: string
+  kind: BackupKind
+  /** 落盘时间（ISO 字符串） */
+  createdAt: string
+  /** 文件大小（字节） */
+  sizeBytes: number
+}
+
+/** 从近期备份恢复的结果：与覆盖导入同源，附带恢复前的回滚点。 */
+export interface BackupRestoreResult {
+  result: ImportBackupResult
+  rollbackPointId: string
 }
 
 // ===== 预算推演（资产 / 现金流） =====

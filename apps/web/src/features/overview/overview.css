@@ -29,7 +29,7 @@
 .mb-ov-change {
   padding: var(--mb-space-1) var(--mb-space-2);
   border: var(--mb-border-width) var(--mb-border-style) var(--mb-color-hero-line);
-  border-radius: var(--mb-radius-pill);
+  border-radius: var(--mb-radius-sm);
   background: var(--mb-color-income-bg);
   color: var(--mb-color-income);
   font-size: var(--mb-font-size-0);
@@ -195,7 +195,7 @@
 .mb-ov-trend-card .mb-ov-trend-delta {
   flex: none;
   padding: var(--mb-space-1) var(--mb-space-2);
-  border-radius: var(--mb-radius-pill);
+  border-radius: var(--mb-radius-sm);
   font-family: var(--mb-font);
   font-size: var(--mb-font-size-0);
 }

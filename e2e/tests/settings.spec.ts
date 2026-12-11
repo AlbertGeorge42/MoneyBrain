@@ -45,7 +45,7 @@ test.describe('设置页面', () => {
     await expect(page.locator('#mb-set-panel-title')).toContainText('数据')
 
     await expect(page.getByRole('button', { name: '预览导出' })).toBeVisible()
-    await expect(page.getByRole('button', { name: '解析并预览' })).toBeVisible()
+    await expect(page.getByRole('button', { name: '预览导入' })).toBeVisible()
     await expect(page.getByRole('button', { name: '选择文件' })).toBeVisible()
     // 导出与导入共用一份统一期间选择器，不再是原生 date input。
     await expect(page.getByRole('button', { name: /起始日期/ })).toHaveCount(1)
@@ -79,7 +79,7 @@ test.describe('设置页面', () => {
     await openSettings(page)
 
     await page.locator('.mb-set-nav-item', { hasText: '数据' }).click()
-    await expect(page.getByText('交易日期范围（留空为全部）')).toHaveCount(1)
+    await expect(page.getByText('交易日期范围')).toHaveCount(1)
     await page.getByRole('button', { name: /起始日期/ }).click()
     await expect(page.getByRole('dialog', { name: '选择日期区间' })).toBeVisible()
     await expect(page.getByRole('button', { name: '本月' })).toBeVisible()

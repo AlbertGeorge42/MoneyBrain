@@ -75,13 +75,12 @@ describe('导入预览摘要 / 批次回滚 / 全成或全不成', () => {
     await truncateAll()
   })
 
-  it('预览给出期间跨度、笔数、金额合计、未知账户分类与重复项', async () => {
+  it('预览给出期间跨度、笔数、未知账户分类与重复项', async () => {
     const preview = await previewImport(sampleCsv(), 'sample.csv', 'merge')
 
     expect(preview.imported.transactions).toBe(5)
     expect(preview.summary).toMatchObject({
       total: 5,
-      amountTotal: 5 * 10000,
       dateFrom: '2026-03-01',
       dateTo: '2026-03-05',
       duplicates: 0,
@@ -127,7 +126,7 @@ describe('导入预览摘要 / 批次回滚 / 全成或全不成', () => {
     await importBackup(sampleCsv(), 'sample.csv', 'merge')
     const second = await previewImport(sampleCsv(), 'sample.csv', 'merge')
 
-    expect(second.summary).toMatchObject({ total: 5, duplicates: 5, amountTotal: 5 * 10000 })
+    expect(second.summary).toMatchObject({ total: 5, duplicates: 5 })
     // 账户/分类已经由第一次导入建立，不再是未知
     expect(second.summary?.unknownAccounts).toEqual([])
     expect(second.summary?.unknownCategories).toEqual([])

@@ -80,7 +80,7 @@
   align-items: center;
   gap: 4px;
   padding: 2px var(--mb-space-2);
-  border-radius: var(--mb-radius-pill);
+  border-radius: var(--mb-radius-sm);
   background: var(--mb-color-surface-sunken);
   color: var(--mb-color-accent);
   font-size: var(--mb-font-size-0);

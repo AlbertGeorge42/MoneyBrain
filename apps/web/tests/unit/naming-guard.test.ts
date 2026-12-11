@@ -169,6 +169,9 @@ describe('前端命名规范守卫（§4 / §10 / §11 / §13）', () => {
     }
     expect(button).not.toContain("'toggle'")
     expect(button).not.toContain("'clear'")
+    expect(button).toContain(
+      "autoContrast={variant === 'danger' || variant === 'danger-solid' ? false : undefined}",
+    )
     expect(button).toContain('radius="sm"')
     expect(button).toContain('loading={loading}')
     expect(button).toContain('aria-pressed={pressed ?? ariaPressed}')
@@ -441,11 +444,10 @@ describe('前端命名规范守卫（§4 / §10 / §11 / §13）', () => {
       .join('\n')
     expect(reports).not.toMatch(/\.mb-rp-page\[data-device='mobile'\] \.mb-shared-btn:not\(/)
     expect(reports).not.toMatch(/\.mb-rp-page\[data-device='mobile'\] \.mb-shared-btn\s*\{/)
-    // 触控高度由 shared Button 唯一实现；行内文字按钮不占控件高度。
+    // 共享 Button 双端同高，移动端不再 blanket 放大命中区。
     const sharedButton = files.find((entry) => rel(entry.file).endsWith('features/shared/button.css'))?.source ?? ''
-    expect(sharedButton).toMatch(
-      /@media \(max-width: 767px\)\s*\{[^}]*\.mb-shared-btn:not\(\.mb-shared-btn--text\)\s*\{[^}]*min-height:\s*var\(--mb-touch\)/,
-    )
+    expect(sharedButton).not.toContain('.mb-shared-btn:not(.mb-shared-btn--text)')
+    expect(sharedButton).not.toContain('--mb-touch')
     // 流水页的全局触控规则不得用 .mb-shell-scroll .mb-shared-btn 误伤报表折叠按钮。
     const tx = files.find((entry) => rel(entry.file).endsWith('features/transactions/transactions.css'))?.source ?? ''
     expect(tx).not.toContain('.mb-shell-scroll .mb-shared-btn,')
@@ -593,6 +595,25 @@ describe('前端命名规范守卫（§4 / §10 / §11 / §13）', () => {
     const reportCss = src('features/reports/report-table.css')
     expect(reportCss).not.toContain('.mb-rp-metric-split')
     expect(src('features/reports/ReportTable.tsx')).toContain('title={metric.prediction.split}')
+  })
+
+  it('文字标签不用椭圆胶囊：预设与徽标统一方角，预设固定 32px', () => {
+    const rel = (file: string) => relative(WEB_ROOT, file).split('\\').join('/')
+    const src = (name: string) => files.find((entry) => rel(entry.file).endsWith(name))?.source ?? ''
+
+    for (const name of [
+      'features/shared/datePicker/datePicker.css',
+      'features/shared/badge.css',
+      'features/budgets/budgets.css',
+      'features/budgets/budgets-card.css',
+      'features/overview/overview.css',
+    ]) {
+      expect(src(name), `${name} 不应使用胶囊椭圆标签`).not.toContain('--mb-radius-pill')
+    }
+
+    const preset = src('features/shared/datePicker/datePicker.css')
+    expect(preset).toMatch(/\.mb-dp-presets \.mb-shared-btn\.mb-dp-preset \{[^}]*height: var\(--mb-control-height-sm\)/s)
+    expect(preset).not.toMatch(/\.mb-dp-sheet \.mb-dp-preset \{[^}]*min-height/s)
   })
 
   it('移动端底部导航：高度走 token、按钮垂直居中、FAB 引用同一基准', () => {

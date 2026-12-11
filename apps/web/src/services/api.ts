@@ -12,6 +12,8 @@ import type {
   AssetProjectionResult,
   ApiResponse,
   AuditEventHistoryResult,
+  BackupFileInfo,
+  BackupRestoreResult,
   BalanceSheetReportData,
   Budget,
   BudgetPeriodPlanResult,
@@ -23,6 +25,7 @@ import type {
   DashboardSummaryData,
   DataDateRange,
   EarliestTransactionDateResult,
+  ExportPreview,
   ImportBackupResult,
   ImportPreview,
   IncomeExpenseProjectionResult,
@@ -32,7 +35,6 @@ import type {
   Minor,
   PaginatedResponse,
   ProjectionGranularity,
-  RecycleBinResult,
   Transaction,
   TransactionCategory,
   TransactionCategoryDeleteResult,
@@ -42,7 +44,7 @@ import type {
   TransactionStats,
 } from '@contracts/types'
 import { normalizeApiError } from './apiError'
-import { CLEAR_CONFIRM } from '@contracts/constants'
+import { CLEAR_CONFIRM, ROLLBACK_CONFIRM } from '@contracts/constants'
 
 const api = axios.create({
   baseURL: '/api',
@@ -120,11 +122,10 @@ export const transactionApi = {
   // 软删除：返回审计事件 id，前端提示「已删除 · 撤销」
   delete: (id: string) => api.delete<ApiResponse<TransactionDeleteResult>>(`/transactions/${id}`),
   getHistory: (id: string) => api.get<ApiResponse<AuditEventHistoryResult>>(`/transactions/${id}/history`),
-  getRecycleBin: () => api.get<ApiResponse<RecycleBinResult>>('/transactions/recycle-bin'),
 }
 
 export const auditEventApi = {
-  // 撤销 = 审计事件反向写入；回收站的「恢复」与删除提示条的「撤销」共用此端点
+  // 撤销 = 审计事件反向写入；删除提示条的「撤销」走此端点
   undo: (id: string) => api.post<ApiResponse<Transaction>>(`/audit-events/${id}/undo`),
 }
 
@@ -219,6 +220,13 @@ export const analyticsApi = {
 }
 
 export const dataApi = {
+  // 近期备份：展示 / 手动备份 / 从备份恢复（与定时、清空前备份共用同一目录）
+  listBackups: () => api.get<ApiResponse<BackupFileInfo[]>>('/data/backups'),
+  createBackup: () => api.post<ApiResponse<BackupFileInfo>>('/data/backups'),
+  restoreBackup: (filename: string) =>
+    api.post<ApiResponse<BackupRestoreResult>>(`/data/backups/${encodeURIComponent(filename)}/restore`, {
+      confirm: ROLLBACK_CONFIRM.backup,
+    }),
   // 清空数据不可逆：必须带确认值，服务端会校验
   clearAll: () => api.delete<ApiResponse<MessageResult>>('/data/all', {
     data: { confirm: CLEAR_CONFIRM.all },
@@ -231,6 +239,9 @@ export const dataApi = {
       responseType: 'blob',
     })
   },
+  // 导出预览：与正式导出共用 includes / 日期范围，只返回条数
+  previewExport: (params: { includes: string[] } & DataDateRange) =>
+    api.post<ApiResponse<ExportPreview>>('/data/export-preview', params),
   importBackup: (
     file: File,
     params: { mode: 'merge' | 'overwrite'; includes?: string[] } & DataDateRange,

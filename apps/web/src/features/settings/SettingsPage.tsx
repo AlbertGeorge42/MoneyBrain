@@ -16,13 +16,12 @@ import { ChevronLeft, Plus, Wallet } from 'lucide-react'
 import type { ThemeMode } from '@/features/shared/types'
 import { downloadBlob, todayFilename } from '@/utils/download'
 import { dataApi } from '@/services/api'
-import type { DataDateRange, ImportBackupResult, ImportPreview } from '@contracts/types'
+import type { DataDateRange, ExportPreview, ImportBackupResult, ImportPreview } from '@contracts/types'
 import type { BackupDataType } from '@contracts/constants'
 import { getApiErrorMessage } from '@/services/apiError'
 import { unwrapApiData } from '@/services/apiResult'
 import { useLedger } from '@/features/overview/ledgerStore'
 import type { TxType } from '@/features/overview/model'
-import { RecycleBinCountProbe, RecycleBinPanel } from './RecycleBinSection'
 import { ErrorPanel, LoadingSkeleton } from '@/features/shared/StateViews'
 import { PageShell } from '@/features/shared/skeleton/PageShell'
 import type { DataState, DeviceMode } from '@/features/shared/types'
@@ -56,7 +55,6 @@ function countByType(categories: readonly { type: TxType }[], type: TxType): num
 
 export function SettingsPage({ device, dataState, onRetry }: SettingsPageProps) {
   const { ledger } = useLedger()
-  const [trashCount, setTrashCount] = useState(0)
   const [active, setActive] = useState<SectionId>('accounts')
   const [openSection, setOpenSection] = useState<SectionId | null>(null)
   const { notify: pushToast } = useToast()
@@ -76,6 +74,7 @@ export function SettingsPage({ device, dataState, onRetry }: SettingsPageProps) 
   // 导出与导入同构：配置 → 预览 → 确认，共用一份交易日期范围。
   const [exportKinds, setExportKinds] = useState<BackupDataType[]>(['transactions'])
   const [exportReviewed, setExportReviewed] = useState(false)
+  const [exportPreview, setExportPreview] = useState<ExportPreview | null>(null)
   const [exportError, setExportError] = useState<string | null>(null)
   const [exchangeRange, setExchangeRange] = useState<DataDateRange>({})
   const [importFile, setImportFile] = useState<File | null>(null)
@@ -96,6 +95,23 @@ export function SettingsPage({ device, dataState, onRetry }: SettingsPageProps) 
     writeDisplaySettings(display)
   }, [display])
 
+  /** 导出预览与正式导出共用 includes / 日期范围；条数由后端按导出内容统计。 */
+  const runExportPreview = async () => {
+    if (dataBusy || exportKinds.length === 0) return
+    setDataBusy('preview')
+    setExportError(null)
+    setExportPreview(null)
+    try {
+      const response = await dataApi.previewExport({ includes: exportKinds, ...exchangeRange })
+      setExportPreview(unwrapApiData(response))
+      setExportReviewed(true)
+    } catch (error) {
+      setExportError(getApiErrorMessage(error, '导出预览失败，请重试'))
+    } finally {
+      setDataBusy(null)
+    }
+  }
+
   /** 可读导出：明文 CSV / JSON / ZIP，日期只筛交易，不能替代备份。 */
   const exportReadable = async (includes: BackupDataType[], range: DataDateRange) => {
     if (dataBusy || includes.length === 0) return
@@ -109,6 +125,7 @@ export function SettingsPage({ device, dataState, onRetry }: SettingsPageProps) 
       await downloadBlob(response.data, filename)
       notify(`已导出 ${filename}`)
       setExportReviewed(false)
+      setExportPreview(null)
       setExchangeRange({})
     } catch (error) {
       setExportError(getApiErrorMessage(error, '导出失败，请重试'))
@@ -119,6 +136,7 @@ export function SettingsPage({ device, dataState, onRetry }: SettingsPageProps) 
 
   const backExchange = () => {
     setExportReviewed(false)
+    setExportPreview(null)
     setPreview(null)
     setImportError(null)
     setExportError(null)
@@ -243,8 +261,9 @@ export function SettingsPage({ device, dataState, onRetry }: SettingsPageProps) 
               range: exchangeRange,
               onRangeChange: changeRange,
               exportReviewed,
+              exportPreview,
               exportError,
-              onPreviewExport: () => setExportReviewed(true),
+              onPreviewExport: () => void runExportPreview(),
               onExport: () => void exportReadable(exportKinds, exchangeRange),
               onFileChange: (file) => {
                 setImportFile(file)
@@ -259,10 +278,9 @@ export function SettingsPage({ device, dataState, onRetry }: SettingsPageProps) 
               onBack: backExchange,
             }}
             onOpenClearSheet={openClearSheet}
+            onRestored={onRetry}
           />
         )
-      case 'trash':
-        return <RecycleBinPanel ledger={ledger} />
       default:
         return null
     }
@@ -276,8 +294,7 @@ export function SettingsPage({ device, dataState, onRetry }: SettingsPageProps) 
     cashflow: '3 组标记 · 4 类活动',
     appearance: themeMode === 'system' ? '跟随系统' : themeMode === 'dark' ? '深色' : '浅色',
     display: '列显隐 · 排序',
-    data: '导入 · 导出',
-    trash: `${trashCount} 条可恢复`,
+    data: '导入 · 导出 · 近期备份',
   }
 
   if (dataState === 'loading') {
@@ -314,11 +331,7 @@ export function SettingsPage({ device, dataState, onRetry }: SettingsPageProps) 
     />
   ) : device === 'desktop' ? (
     <div className="mb-set-layout">
-      <SettingsDesktopNav
-        active={active}
-        onSelect={setActive}
-        trashCount={trashCount}
-      />
+      <SettingsDesktopNav active={active} onSelect={setActive} />
       <section
         className={active === 'data' ? 'mb-set-panel mb-set-panel--data' : 'mb-set-panel'}
         aria-labelledby="mb-set-panel-title"
@@ -355,7 +368,6 @@ export function SettingsPage({ device, dataState, onRetry }: SettingsPageProps) 
 
   return (
     <div className="mb-set-page mb-settings-host" data-device={device}>
-      <RecycleBinCountProbe ledger={ledger} onCount={setTrashCount} />
       <PageShell
         head={
           empty || device !== 'desktop' ? undefined : (

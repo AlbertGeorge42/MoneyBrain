@@ -14,11 +14,13 @@ import {
   type TransactionClient,
   buildSortCounters,
   compactCsvRaw,
+  errorMessage,
   logger,
   recordRowSummary,
   recordSkippedRow,
   takeNextSort,
   readCsvRecords,
+  readXlsxTransactionRecords,
   TRANSACTION_CSV_HEADER,
 } from './shared.js'
 import * as transactionRepo from '../../db/repositories/transaction.repository.js'
@@ -646,10 +648,6 @@ async function findExistingImportKeys(
 
 // ─── CSV 解析（Header 映射） ───
 
-function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
-}
-
 function parsedRowRaw(row: ParsedRow): Record<string, string> {
   return compactCsvRaw({
     ID: row.csvId,
@@ -664,12 +662,12 @@ function parsedRowRaw(row: ParsedRow): Record<string, string> {
   })
 }
 
-function parseCsvFile(
-  buffer: Buffer,
+/** CSV / xlsx 共用的行归一：记录字段已是交易 CSV 契约名，行号按表头为第 1 行计。 */
+function parseRecordsToRows(
+  records: Array<Record<string, string>>,
   summary?: ImportSummaryCollector,
   dateRange: DataDateRange = {}
 ): { rows: ParsedRow[]; skipped: number } {
-  const records = readCsvRecords<TransactionCsvField>(buffer, TRANSACTION_CSV_HEADER)
   const rows: ParsedRow[] = []
   let skipped = 0
 
@@ -730,6 +728,15 @@ function parseCsvFile(
   return { rows, skipped }
 }
 
+function parseCsvFile(
+  buffer: Buffer,
+  summary?: ImportSummaryCollector,
+  dateRange: DataDateRange = {}
+): { rows: ParsedRow[]; skipped: number } {
+  const records = readCsvRecords<TransactionCsvField>(buffer, TRANSACTION_CSV_HEADER)
+  return parseRecordsToRows(records as Array<Record<string, string>>, summary, dateRange)
+}
+
 // ─── 主入口：批量 createMany ───
 
 /**
@@ -775,7 +782,7 @@ async function importTransactionsFromRows(
   for (const row of normalRows) {
     try {
       const basics = parseRowBasicFields(row)
-      recordRowSummary(summary, basics.date, basics.amount)
+      recordRowSummary(summary, basics.date)
       const fromAccount = await getOrCreateAccount(row.account1, ctx, client)
       const toAccount =
         basics.type === 'transfer' && row.account2
@@ -872,7 +879,7 @@ async function importTransactionsFromRows(
       const amount = parseCsvMoney(row.amountStr, () => {
         if (summary) summary.autoFixedRows++
       })
-      recordRowSummary(summary, date, amount)
+      recordRowSummary(summary, date)
 
       // 通过预生成 UUID 关联普通交易类型
       const relatedUuid = row.relatedCsvId ? csvIdToUuid.get(row.relatedCsvId) : null
@@ -985,5 +992,18 @@ export async function importTransactionsFromCsv(
   const parsed = parseCsvFile(buffer, summary, options.dateRange)
   const result = await importTransactionsFromRows(parsed.rows, tx, summary, options)
   // 解析阶段被跳过的行也要计入「将跳过」，不能只统计入库阶段的跳过。
+  return { imported: result.imported, skipped: result.skipped + parsed.skipped }
+}
+
+/** 钱迹 xlsx：表格归一后走与 CSV 完全相同的入库链路。 */
+export async function importTransactionsFromXlsx(
+  buffer: Buffer,
+  tx: TransactionClient,
+  summary?: ImportSummaryCollector,
+  options: TransactionImportOptions = {}
+): Promise<{ imported: number; skipped: number }> {
+  const records = await readXlsxTransactionRecords(buffer)
+  const parsed = parseRecordsToRows(records, summary, options.dateRange)
+  const result = await importTransactionsFromRows(parsed.rows, tx, summary, options)
   return { imported: result.imported, skipped: result.skipped + parsed.skipped }
 }

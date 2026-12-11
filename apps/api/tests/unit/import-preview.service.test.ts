@@ -8,6 +8,9 @@ const {
 } = await import('../../src/services/import/smart-import.service.js')
 
 import { csvBuffer, TRANSACTION_CSV_HEADER } from '../helpers/csv.js'
+import { xlsxBuffer } from '../helpers/xlsx.js'
+import { detectFileIncludes, detectFileType } from '../../src/services/backup.service.js'
+import { readXlsxTables, readXlsxTransactionRecords, xlsxIncludes } from '../../src/services/import/shared.js'
 
 /**
  * 预览与正式导入的一致性测试。
@@ -118,5 +121,64 @@ describe('导入预览', () => {
     const csv = makeCsv([])
     const scope = await resolveOverwriteScope(csv, 'transactions.csv', ['budgets'])
     expect(scope).toEqual([])
+  })
+
+  it('钱迹 xlsx 的预览、正式导入与重复导入一致', async () => {
+    const xlsx = await xlsxBuffer([{
+      name: '账单',
+      rows: [
+        ['ID', '时间', '分类', '类型', '金额', '账户1', '备注', '手续费', '优惠券'],
+        ['qj-1', '2026-01-15 10:00:00', '餐饮', '支出', '50', '现金', '午饭', '0', '0'],
+        ['qj-2', '2026-01-16 10:00:00', '工资', '收入', '100', '现金', '工资', '0', '0'],
+      ],
+    }])
+
+    const preview = await previewImport(xlsx, 'qianji.xlsx', 'overwrite')
+    expect(preview.imported.transactions).toBe(2)
+    expect(await prisma.transaction.count()).toBe(0)
+
+    const imported = await importBackup(xlsx, 'qianji.xlsx', 'overwrite')
+    expect(imported.imported.transactions).toBe(2)
+    const rows = await prisma.transaction.findMany()
+    expect(rows).toHaveLength(2)
+    expect(rows.find((row) => row.note === '午饭')?.amount).toBe(5000n)
+    expect(await prisma.account.findFirst({ where: { name: '现金' } })).not.toBeNull()
+
+    const again = await importBackup(xlsx, 'qianji.xlsx', 'merge')
+    expect(again.imported.transactions).toBe(0)
+    expect(await prisma.transaction.count()).toBe(2)
+  })
+
+  it('xlsx 覆盖导入只清空交易，日期范围只过滤交易', async () => {
+    const xlsx = await xlsxBuffer([{
+      name: '账单',
+      rows: [
+        ['ID', '时间', '分类', '类型', '金额', '账户1'],
+        ['qj-3', '2026-03-01 09:00:00', '餐饮', '支出', '6', '现金'],
+        ['qj-4', '2026-04-01 09:00:00', '餐饮', '支出', '8', '现金'],
+      ],
+    }])
+
+    expect(await resolveOverwriteScope(xlsx, 'qianji.xlsx')).toEqual(['transactions'])
+    expect(await resolveOverwriteScope(xlsx, 'qianji.xlsx', ['budgets'])).toEqual([])
+
+    const result = await importBackup(xlsx, 'qianji.xlsx', 'merge', undefined, {}, {
+      startDate: '2026-04-01',
+      endDate: '2026-04-30',
+    })
+    expect(result.imported.transactions).toBe(1)
+    expect(await prisma.transaction.count()).toBe(1)
+  })
+
+  it('xlsx 非交易表头不伪装成可导入数据，扩展名识别大小写不敏感', async () => {
+    const file = await xlsxBuffer([{
+      name: '快照',
+      rows: [['账户名称', '快照日期', '账户余额'], ['现金', '2026-01-01', '100.00']],
+    }])
+
+    expect(detectFileType('QianJi_账单.XLSX')).toBe('xlsx')
+    expect(xlsxIncludes(await readXlsxTables(file))).toEqual([])
+    expect(await detectFileIncludes(file, 'xlsx')).toEqual([])
+    await expect(readXlsxTransactionRecords(file)).rejects.toThrow(/未找到钱迹账单表头/)
   })
 })

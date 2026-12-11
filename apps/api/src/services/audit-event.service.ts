@@ -348,77 +348,9 @@ async function applyTransactionSnapshot(
   return restored
 }
 
-// ===== 查询（详情历史 / 回收站） =====
+// ===== 查询（详情历史） =====
 
 /** 详情页修改历史。 */
 export async function getTransactionHistory(transactionId: string) {
   return auditEventRepo.listAuditEvents('transaction', transactionId)
-}
-
-/** 回收站：已删除交易 + 各自最近一条 deleted 事件 id（「恢复」按钮撤销它）。 */
-export async function getRecycleBin(): Promise<
-  Array<{ transaction: TransactionWithRelations; deleteEventId: string | null }>
-> {
-  const deleted = await transactionRepo.listDeleted()
-  const latestDeleteEvents = await auditEventRepo.findLatestDeleteEventIds(
-    'transaction',
-    deleted.map((transaction) => transaction.id),
-  )
-  return deleted.map((transaction) => ({
-    transaction,
-    deleteEventId: latestDeleteEvents.get(transaction.id) ?? null,
-  }))
-}
-
-export interface DeletedEntityItem {
-  deleteEventId: string
-  entity: 'account' | 'transaction_category'
-  entityId: string
-  name: string
-  /** 账户类型 / 分类类型，用于回收站行内说明。 */
-  detail: string
-  deletedAt: string
-  /** 级联删除（force / 删除交易）的记录无法自动恢复。 */
-  canRestore: boolean
-}
-
-/** 回收站里的账户与分类：硬删除，靠审计事件找回。 */
-export async function getDeletedEntityRecycleBin(): Promise<{
-  accounts: DeletedEntityItem[]
-  categories: DeletedEntityItem[]
-}> {
-  const build = async (entity: 'account' | 'transaction_category'): Promise<DeletedEntityItem[]> => {
-    const events = await auditEventRepo.listLatestDeletedEntities(entity)
-    return events.map((event) => {
-      let name = event.entityId
-      let detail = ''
-      let meta: Record<string, unknown> | null = null
-      if (event.beforeJson) {
-        const snapshot = parseSnapshot(event.beforeJson)
-        if (typeof snapshot.name === 'string') name = snapshot.name
-        if (typeof snapshot.type === 'string') detail = snapshot.type
-      }
-      if (event.afterJson) {
-        const after = parseSnapshot(event.afterJson)
-        const raw = after.__deleteMeta
-        if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
-          meta = raw as Record<string, unknown>
-        }
-      }
-      return {
-        deleteEventId: event.id,
-        entity,
-        entityId: event.entityId,
-        name,
-        detail,
-        deletedAt: event.at.toISOString(),
-        // 级联删除（账户 force / 分类连交易一起删）无法完整恢复。
-        canRestore: !(meta?.force === true) && !(meta?.deletedTransactions !== undefined),
-      }
-    })
-  }
-
-  const accounts = await build('account')
-  const categories = await build('transaction_category')
-  return { accounts, categories }
 }

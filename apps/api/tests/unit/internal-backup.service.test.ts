@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, utimesSync, writeFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import { tmpdir } from 'node:os'
 
@@ -18,9 +18,12 @@ vi.mock('../../src/services/export/index.js', () => ({
 
 const { exportFullBackup } = await import('../../src/services/export/index.js')
 const {
+  backupCheckDelay,
   evaluateBackupPlan,
   runInternalBackupOnce,
   createPreClearBackup,
+  listBackups,
+  readBackup,
   BACKUP_INTERVAL_HOURS,
   BACKUP_KEEP_COUNT,
 } = await import('../../src/services/internal-backup.service.js')
@@ -74,6 +77,15 @@ describe('内部备份调度（固定 24 小时策略，不向用户提供配置
     })
   })
 
+  it('一次性定时器按到期、忙重试与失败退避计算延迟', () => {
+    expect(backupCheckDelay(state({ now, lastRunMinutesAgo: 23 * 60 }))).toBe(60 * MIN)
+    expect(backupCheckDelay(state({ now, lastRunMinutesAgo: 25 * 60, busy: true }))).toBe(60_000)
+    expect(
+      backupCheckDelay(state({ now, lastRunMinutesAgo: 25 * 60, lastAttemptMinutesAgo: 5 })),
+    ).toBe(5 * MIN)
+    expect(backupCheckDelay(state({ now, lastRunMinutesAgo: null }))).toBe(0)
+  })
+
   it('长任务占用中一律等待，锁释放后下一轮补跑', () => {
     expect(evaluateBackupPlan(state({ now, lastRunMinutesAgo: 72 * 60, busy: true }))).toEqual({
       action: 'wait',
@@ -109,6 +121,27 @@ describe('内部备份落盘（目录与状态由数据库位置决定）', () =
 
   afterEach(() => {
     rmSync(fakeDbDir, { recursive: true, force: true })
+  })
+
+  it('按落盘时间清理最旧备份，文件名顺序不参与判定', async () => {
+    const now = Date.now()
+    // 文件名看似最新，落盘时间最旧；按文件名排序会误删新备份。
+    writeFileSync(join(backupDir, 'moneybrain-manual-9999999999999.mbx'), Buffer.from('oldest'))
+    const oldest = join(backupDir, 'moneybrain-manual-9999999999999.mbx')
+    const secondOldest = join(backupDir, 'moneybrain-backup-before.mbx')
+    writeFileSync(secondOldest, Buffer.from('second-oldest'))
+    for (let i = 0; i < 7; i++) {
+      writeFileSync(join(backupDir, `moneybrain-manual-new-${i}.mbx`), Buffer.from('new'))
+    }
+    utimesSync(oldest, new Date(now - 8 * 60_000), new Date(now - 8 * 60_000))
+    utimesSync(secondOldest, new Date(now - 7 * 60_000), new Date(now - 7 * 60_000))
+
+    const result = await runInternalBackupOnce({ directory: backupDir, statePath })
+
+    expect(existsSync(oldest)).toBe(false)
+    expect(existsSync(secondOldest)).toBe(false)
+    expect(existsSync(result.file)).toBe(true)
+    expect(readdirSync(backupDir)).toHaveLength(7)
   })
 
   it('按日期落盘、最多保留 7 份，旧明文 .zip 一起计入清理', async () => {
@@ -151,5 +184,36 @@ describe('内部备份落盘（目录与状态由数据库位置决定）', () =
     expect(readdirSync(backupDir)).toEqual([])
     const recorded = JSON.parse(readFileSync(statePath, 'utf-8'))
     expect(recorded.lastRunError).toBe('encrypt failed')
+  })
+
+  it('listBackups 列出备份并按前缀区分来源，新→旧排序', async () => {
+    await runInternalBackupOnce({ directory: backupDir, statePath })
+    await createPreClearBackup({ directory: backupDir, statePath })
+    writeFileSync(join(backupDir, 'moneybrain-manual-1000.mbx'), Buffer.from('m'))
+
+    const list = await listBackups()
+    expect(list).toHaveLength(3)
+    expect(list.map((item) => item.kind).sort()).toEqual(['before-clear', 'manual', 'scheduled'])
+    for (let i = 1; i < list.length; i++) {
+      expect(list[i - 1]!.createdAt >= list[i]!.createdAt).toBe(true)
+    }
+    expect(list.every((item) => item.sizeBytes >= 0)).toBe(true)
+  })
+
+  it('目录不存在时 listBackups 返回空', async () => {
+    const emptyDir = mkdtempSync(join(tmpdir(), 'mb-internal-backup-empty-'))
+    fakeDbDir = emptyDir
+    expect(await listBackups()).toEqual([])
+    rmSync(emptyDir, { recursive: true, force: true })
+  })
+
+  it('readBackup 返回备份内容，拒绝路径穿越与非备份文件名', async () => {
+    writeFileSync(join(backupDir, 'moneybrain-backup-x.mbx'), Buffer.from('payload'))
+    await expect(readBackup('moneybrain-backup-x.mbx')).resolves.toEqual(Buffer.from('payload'))
+
+    await expect(readBackup('../moneybrain-backup-x.mbx')).rejects.toThrow('文件名不合法')
+    await expect(readBackup('backup-state.json')).rejects.toThrow('文件名不合法')
+    await expect(readBackup('moneybrain-backup-x.mbx/../../secret')).rejects.toThrow('文件名不合法')
+    await expect(readBackup('moneybrain-backup-missing.mbx')).rejects.toThrow('备份不存在')
   })
 })
