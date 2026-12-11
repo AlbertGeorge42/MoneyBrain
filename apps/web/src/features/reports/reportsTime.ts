@@ -10,6 +10,7 @@
 import {
   addDays,
   addMonths,
+  bucketLabel,
   dayOfMonth,
   formatDay,
   isoWeekLabel,
@@ -174,7 +175,7 @@ export function rangeState(from: string, to: string, today: string): RangeState 
  */
 export function pointRangeState(point: string, today: string, gran: Granularity): RangeState {
   if (point <= today) return 'past'
-  if (bucketKey(point, gran) === bucketKey(today, gran)) return 'mixed'
+  if (bucketLabel(point, gran) === bucketLabel(today, gran)) return 'mixed'
   return 'future'
 }
 
@@ -409,28 +410,19 @@ export function formatRangeLabel(range: DateRange, gran: Granularity): string {
   if (from === to) {
     return `${yearOf(from)} 年 ${monthOf(from)} 月 ${dayOfMonth(from)} 日`
   }
-  if (gran === 'week' && bucketKey(from, 'week') === bucketKey(to, 'week')) {
+  if (gran === 'week' && bucketLabel(from, 'week') === bucketLabel(to, 'week')) {
     return `${isoWeekLabel(from)} · 截至 ${to.slice(5)}`
   }
-  if (gran === 'month' && bucketKey(from, 'month') === bucketKey(to, 'month')) {
+  if (gran === 'month' && bucketLabel(from, 'month') === bucketLabel(to, 'month')) {
     return `${yearOf(from)} 年 ${monthOf(from)} 月 · 截至 ${to.slice(5)}`
   }
-  if (gran === 'quarter' && bucketKey(from, 'quarter') === bucketKey(to, 'quarter')) {
+  if (gran === 'quarter' && bucketLabel(from, 'quarter') === bucketLabel(to, 'quarter')) {
     return `${yearOf(from)} 年 Q${Math.floor((monthOf(from) - 1) / 3) + 1} · 截至 ${to.slice(5)}`
   }
   if (gran === 'year' && yearOf(from) === yearOf(to)) {
     return `${yearOf(from)} 年 · 截至 ${to.slice(5)}`
   }
   return `${from} ~ ${to}`
-}
-
-/** 桶标签与 domain bucketLabelOf 同口径：日 = 完整日期，避免同一桶两种叫法。 */
-function shortDate(value: string, gran: Granularity): string {
-  if (gran === 'day') return value
-  if (gran === 'week') return isoWeekLabel(value)
-  if (gran === 'month') return value.slice(0, 7)
-  if (gran === 'quarter') return `${value.slice(0, 4)}-Q${Math.floor((Number(value.slice(5, 7)) - 1) / 3) + 1}`
-  return value.slice(0, 4)
 }
 
 /** 期间按粒度分桶：返回桶起点、终点与轴标签（周 = ISO 周一至周日）。 */
@@ -442,17 +434,9 @@ export function listBuckets(from: string, to: string, gran: Granularity): { key:
   let steps = 0
   while (cursor <= to && steps < guard) {
     const end = bucketEndOf(cursor, gran)
-    buckets.push({ key: cursor, label: shortDate(cursor, gran), from: cursor, to: end })
+    buckets.push({ key: cursor, label: bucketLabel(cursor, gran), from: cursor, to: end })
     cursor = addDays(end, 1)
     steps += 1
   }
   return buckets
-}
-
-export function bucketKey(value: string, gran: Granularity): string {
-  if (gran === 'day') return value
-  if (gran === 'week') return isoWeekLabel(value)
-  if (gran === 'month') return value.slice(0, 7)
-  if (gran === 'quarter') return `${value.slice(0, 4)}-Q${Math.floor((Number(value.slice(5, 7)) - 1) / 3) + 1}`
-  return value.slice(0, 4)
 }

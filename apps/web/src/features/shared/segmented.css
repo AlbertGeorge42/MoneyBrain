@@ -33,8 +33,7 @@
   width: 100%;
 }
 
-/* 高度按端统一，不随 size 档位变化：桌面一律 32px、移动端一律 44px（见下方媒体查询）。
-   size 档位只决定字号与水平内距（信息密度），不再制造同一页里 28 / 32 / 44 的高度差。 */
+/* 高度统一 32px，不随 size 档位、也不随端变化；size 档位只决定字号与水平内距（信息密度）。 */
 .mb-shared-seg-btn {
   display: inline-flex;
   align-items: center;
@@ -58,12 +57,8 @@
   font-weight: 600;
 }
 
-/* 移动端：所有档位统一抬到触控高度 44，与桌面 32 分端一致；字号 / 内距仍随 size。 */
+/* 移动端：分段控件与桌面同高 32，不再抬到触控高度；仅保留横滑行为。 */
 @media (max-width: 767px) {
-  .mb-shared-seg-btn {
-    min-height: var(--mb-touch);
-  }
-
   .mb-shared-seg--scrollable {
     width: 100%;
     overflow-x: auto;

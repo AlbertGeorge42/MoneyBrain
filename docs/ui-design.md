@@ -8,8 +8,8 @@
 
 | 平台 | 导航 | 说明 |
 |---|---|---|
-| PC | 侧栏 5 项：总览 · 流水 · 报表 · 预算 · 设置 | 账户归属并入总览，不独立成页；≥768px 显示完整侧栏，768–1023px 收窄为 64px 图标轨 |
-| 移动 | 底部 5 项 + 悬浮「＋」 | 账户从总览的账户入口进入设置；<768px 走独立组件树 |
+| PC | 侧栏 5 项：总览 · 流水 · 报表 · 预算 · 设置 | 账户归属在设置的账户分类分区，不独立成页；≥768px 显示完整侧栏，768–1023px 收窄为 64px 图标轨 |
+| 移动 | 底部 5 项 + 悬浮「＋」 | 账户从「设置 → 账户分类」进入；<768px 走独立组件树 |
 
 - **设置 7 分区**（以 `features/settings/settingsModel.ts` 为准）：配置中心 3 项（账户分类 / 收支分类 / 现金流分类）+ 通用 4 项（外观主题 / 列表显示 / 数据 / 回收站）。备份由软件内部管理，不在设置里占分区或配置面板；投资资产类型配置已删除——后端无更新载体。
 - **期初余额归账户分类**：账户编辑抽屉里填期初余额与日期；已设锚点且有流水时冻结，未设锚点的导入账户仍可补录。数据区分裂出第二套期初表单或导入后强制补录弹窗都不允许。
@@ -117,7 +117,7 @@
 **Segmented / Tabs 使用边界（硬性）**：判断依据是交互语义，不是当前长相。
 
 - `Segmented` 用于**同一上下文内的互斥选项、模式与参数切换**（交易类型筛选、排序、时间粒度、预算周期、主题、账户分组、收支分类等）：底层 Mantine `SegmentedControl`，按钮同圆角轨道 + 滑动选中背景，radio 语义。保留 `tone` / `fill` / `bordered` / `scrollable`，样式只在 `features/shared/segmented.css`。
-- Segmented **高度按端统一，不随 size 档位变化**：桌面一律 `32px`、移动端一律 `44px`（触控区）；`size` 三档只决定字号 `12 / 13 / 14` 与水平内距 `6 / 10 / 14`（信息密度），不得再让同一页里出现 28/32/44 的高度差。`bordered` 只换边框颜色，轨道用透明 border 占位，不额外抬高 2px。轨道与选中背景圆角统一 `--mb-radius-sm`（10px，与 Button 一致），不用 999px 胶囊。非铺满时宽度由内容决定，`fill` 才铺满并等分每段，上限统一 `480px`（局部值，Segmented 专属，无跨组件复用价值故不设 Token）；feature CSS 不得另设 `max-width` 兜底。滑动选中背景走 Mantine 原生过渡，时长 `--mb-dur-2`（280ms），不做第二套动画。
+- Segmented **高度双端统一 `32px`，不随 size 档位或设备变化**：移动端不再抬到 `44px` 触控高度，与桌面端同高，避免同一页里出现高度差；`size` 三档只决定字号 `12 / 13 / 14` 与水平内距 `6 / 10 / 14`（信息密度）。`bordered` 只换边框颜色，轨道用透明 border 占位，不额外抬高 2px。轨道与选中背景圆角统一 `--mb-radius-sm`（10px，与 Button 一致），不用 999px 胶囊。非铺满时宽度由内容决定，`fill` 才铺满并等分每段，上限统一 `480px`（局部值，Segmented 专属，无跨组件复用价值故不设 Token）；feature CSS 不得另设 `max-width` 兜底。滑动选中背景走 Mantine 原生过渡，时长 `--mb-dur-2`（280ms），不做第二套动画。
 - `Tabs` 用于**具有独立内容区域与导航语义的切换**（如报表视图）：底层 Mantine `Tabs`，统一 `variant="default"`，文字选中态 + 底部指示线，tablist 语义。保留 `Tabs.List` / `Tabs.Tab` / `Tabs.Panel` 与 Mantine 键盘导航；允许业务层只渲染 List，Panel 由业务组件自行管理。样式只在 `features/shared/tabs.css`，不实现 Segmented 的胶囊轨道、选中背景或滑动动画。
 - 禁止把简单互斥选择做成 Tabs，也禁止用 Segmented 承担页面导航；feature CSS 不得给 Tabs 补 Segmented 风格外观。
 
@@ -162,6 +162,7 @@ PC 与移动是**两套独立结构**，不是同一棵树的响应式缩放：�
 - **Overlay 唯一结构契约**：Sheet 与 Modal 共用 `shared/overlay.css` 的 `frame > scroll + footer`，Header 固定 / Body 独立滚动 / Footer 固定右对齐。**`actions` prop 是唯一 Footer API**，业务组件不得在 children 内自建 footer / actions / sticky / absolute bottom bar。尺寸走语义档位 `--mb-overlay-width-sm/md/lg`（380 / 440 / 640），调用方用 `size="sm|md|lg"`，不散落裸数字；Modal 与 Sheet 共用这套档位，Modal 不再有独立宽度 token（原 600px 已合并到 lg 640px）。**桌面抽屉外观由容器统一**：Sheet 在桌面给 content 加 `is-desktop mb-overlay-shell`，`overlay.css` 一处定义满高（`height:100%; max-height:100vh`）与直角（`border-radius:0`），feature 不再自定桌面圆角 / max-height（预算抽屉曾因此底部被截断、设置抽屉曾留左圆角）。移动端保留底部升起的上圆角。Modal 与 Sheet 同样登记 overlay registry（浮层打开时禁用全局「记一笔」入口）。
 - 特殊交互允许 variant 但不得形成第二套结构：记账 PC Modal / Mobile Sheet 共用同一表单与 footer 语义；日期 PC Popover / Mobile Sheet 共用同一 `actions` 节点（Tab 循环范围随之覆盖 Footer）。表单内联的上下文操作（如预算详情的"按实际调整 / 保存限额"）属于表单内容，不是弹窗级 Footer，保留在内联位置。按钮顺序为次要操作（ghost）在前、主操作（primary / danger-solid）在后。
 - **交易 ⇄ 退款跳转只有一份视觉**：`shared/TxLink.tsx` + `txLink.css` 是「点此打开另一笔交易」的唯一实现，两个方向（退款→原交易、原交易→退款）必须共用。**不用 accent 黄绿表达可跳转**（与收入绿混淆且过于抢眼），改用中性文字（`--mb-color-text-secondary`）+ 虚线下划线 + 外链箭头，hover 转 primary、下划线转实线；箭头形状而非颜色表达"可跳转"。流水行的行内入口用同一组件，只保留 44px 命中区扩展。
+- **总览两端同序**：净资产 → 最近交易 → 本月预算 → 净资产走势 → 支出趋势 → 支出分类。净资产下方的双模块 PC 走 `mb-dp-pair` 两列等宽等高、最近交易在左预算在右；移动端同一组走原生横滑，卡片约 85% 屏宽并露出下一张，隐藏滚动条但保留键盘 / 触摸滚动。两张等高折线图在 PC 并排、支出分类环独占一行并收窄内容居中；移动端图表单列。
 
 ### 2.5 骨架原语
 

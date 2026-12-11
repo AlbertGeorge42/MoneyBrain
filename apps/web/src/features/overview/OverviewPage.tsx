@@ -12,7 +12,6 @@ import {
 } from '@/features/reports/reportsModel'
 import { ColdStartGuide, ErrorPanel, LoadingSkeleton } from '@/features/shared/StateViews'
 import { PageShell } from '@/features/shared/skeleton/PageShell'
-import { AccountEntry } from './AccountEntry'
 import { BudgetCard } from './BudgetCard'
 import { ExpenseTrendChart } from './ExpenseTrendChart'
 import { MobileHero, MobileSnapshots, NetWorthHero } from './Hero'
@@ -82,7 +81,6 @@ interface OverviewPageProps {
   onOpenDetail: (transaction: LedgerTransaction) => void
   onOpenTransactions: () => void
   onOpenBudgets: () => void
-  onOpenAccounts: () => void
   onRetry: () => void
   onCreateAccount: () => void
   /** 记一笔：打开快速记账（引导第二步）。 */
@@ -107,7 +105,6 @@ export function OverviewPage({
   onOpenDetail,
   onOpenTransactions,
   onOpenBudgets,
-  onOpenAccounts,
   onRetry,
   onCreateAccount,
   onRecord,
@@ -213,7 +210,16 @@ export function OverviewPage({
       <PageShell head={<PageHead device={device} />}>
         <MobileHero summary={summary} />
         <MobileSnapshots summary={summary} />
-        <AccountEntry summary={summary} ledger={ledger} onOpen={onOpenAccounts} />
+        <div className="mb-dp-pair" tabIndex={0} aria-label="最近交易与本月预算，可横向滑动查看">
+          <RecentTransactions
+            device="mobile"
+            groups={groups}
+            ledger={ledger}
+            onOpenDetail={onOpenDetail}
+            onOpenAll={onOpenTransactions}
+          />
+          <BudgetCard summary={budget} mobile onOpenAll={onOpenBudgets} />
+        </div>
         <NetWorthTrend points={trend} device="mobile" />
         <div className="mb-dp-charts">
           <ExpenseTrendChart points={expenseCharts.trend} device="mobile" />
@@ -224,14 +230,6 @@ export function OverviewPage({
             colorUniverse={categoryUniverse}
           />
         </div>
-        <BudgetCard summary={budget} mobile onOpenAll={onOpenBudgets} />
-        <RecentTransactions
-          device="mobile"
-          groups={groups}
-          ledger={ledger}
-          onOpenDetail={onOpenDetail}
-          onOpenAll={onOpenTransactions}
-        />
       </PageShell>
       <DrillDrawer device={device} data={drillData} onClose={() => setDrill(null)} />
       </>
@@ -242,8 +240,7 @@ export function OverviewPage({
     <>
     <PageShell head={<PageHead device={device} />}>
       <NetWorthHero summary={summary} />
-      <AccountEntry summary={summary} ledger={ledger} onOpen={onOpenAccounts} />
-      <div className="mb-dp-mid">
+      <div className="mb-dp-pair">
         <RecentTransactions
           device="desktop"
           groups={groups}
@@ -251,20 +248,18 @@ export function OverviewPage({
           onOpenDetail={onOpenDetail}
           onOpenAll={onOpenTransactions}
         />
-        <div className="mb-dp-aside">
-          <BudgetCard summary={budget} onOpenAll={onOpenBudgets} />
-        </div>
+        <BudgetCard summary={budget} onOpenAll={onOpenBudgets} />
       </div>
-      <NetWorthTrend points={trend} device="desktop" />
-      <div className="mb-dp-charts">
+      <div className="mb-dp-trend-grid">
+        <NetWorthTrend points={trend} device="desktop" />
         <ExpenseTrendChart points={expenseCharts.trend} device="desktop" />
-        <ExpenseDonut
-          slices={expenseCharts.categories}
-          device="desktop"
-          onOpen={openCategory}
-          colorUniverse={categoryUniverse}
-        />
       </div>
+      <ExpenseDonut
+        slices={expenseCharts.categories}
+        device="desktop"
+        onOpen={openCategory}
+        colorUniverse={categoryUniverse}
+      />
     </PageShell>
     <DrillDrawer device={device} data={drillData} onClose={() => setDrill(null)} />
     </>

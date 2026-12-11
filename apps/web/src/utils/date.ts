@@ -10,6 +10,7 @@
 import {
   addDays as domainAddDays,
   addMonths as domainAddMonths,
+  bucketLabelOf as domainBucketLabelOf,
   dateParts,
   daysInMonth as domainDaysInMonth,
   endOfMonth,
@@ -108,4 +109,9 @@ export function yearEnd(value: string): string {
 /** ISO 周标签 `YYYY-Www`：跨年周按周四归属年，与后端同一规则。 */
 export function isoWeekLabel(value: string): string {
   return domainIsoWeekLabel(asDay(value))
+}
+
+/** 桶标签缩写：日=完整日期 / 周=ISO周 / 月=YYYY-MM / 季=YYYY-Qn / 年=YYYY，唯一实现在 domain。 */
+export function bucketLabel(value: string, gran: CalendarGranularity): string {
+  return domainBucketLabelOf(gran, asDay(value))
 }

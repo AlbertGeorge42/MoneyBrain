@@ -2,7 +2,7 @@
  * 稳定取色：颜色跟实体身份走，不跟金额名次 / 数组下标走。
  *
  * 覆盖：哈希分槽对输入顺序不敏感、同图内不撞槽、超过槽位数不新增颜色；
- * 组件层覆盖总览环形（弧 + 图例）、报表构成环与账户圆点。
+ * 组件层覆盖总览环形（弧 + 图例）与报表构成环。
  */
 import { describe, expect, it } from 'vitest'
 import { createElement } from 'react'
@@ -15,47 +15,17 @@ import {
   stableSlotMap,
   categoryColorToken,
 } from '@/features/shared/seriesColor'
-import { AccountEntry } from '@/features/overview/AccountEntry'
 import { DonutChart } from '@/features/reports/charts'
 import type { FlowTreeNode } from '@/features/reports/reportsModel'
 import { buildBalanceGroups, buildBalanceTrees } from '@/features/reports/reportsModel'
 import { accountCategoryColorSlots } from '@/features/overview/model'
 import { createTestLedger } from '@/test-fixtures/ledger'
-import type {
-  ExpenseCategorySlice,
-  Ledger,
-  LedgerAccount,
-  LedgerAccountCategory,
-  OverviewSummary,
-} from '@/features/overview/model'
+import type { ExpenseCategorySlice } from '@/features/overview/model'
 
 const expenseNames = ['餐饮', '居住', '购物', '交通', '娱乐', '医疗', '教育']
 
-/** 用最小差异构造测试账本，账户圆点走与设置页相同的 palette 槽位。 */
-function ledgerWithAccounts(
-  accounts: LedgerAccount[],
-  accountCategories: LedgerAccountCategory[] = [],
-): Ledger {
-  return { ...createTestLedger(), accounts, accountCategories }
-}
-
 /** 真实账本的 9 个支出一级分类（见 data/qianji/README.md 的导出批次说明）。 */
 const REAL_EXPENSE_ROOTS = ['餐饮', '服饰', '交通', '生活', '恋爱', '消费', '娱乐', '送礼', '其他']
-
-const EMPTY_SUMMARY: OverviewSummary = {
-  netWorth: 0,
-  previousNetWorth: 0,
-  netWorthChangePct: 0,
-  liquidAssets: 0,
-  investmentAssets: 0,
-  income: 0,
-  expense: 0,
-  balance: 0,
-  savingsRate: 0,
-  incomeChangePct: 0,
-  expenseChangePct: 0,
-  elapsedDays: 0,
-}
 
 function node(id: string, name: string, amount: number): FlowTreeNode {
   return { id, name, amount, count: 1, share: 0, level: 0, children: [] }
@@ -105,15 +75,6 @@ function donutColors(container: HTMLElement): Map<string, string> {
     colors.set(arc.getAttribute('data-testid')!.slice(4), arc.getAttribute('fill') ?? '')
   })
   return colors
-}
-
-function toneOf(container: HTMLElement): Map<string, string> {
-  return new Map(
-    [...container.querySelectorAll<HTMLElement>('.mb-ov-dot')].map((dot) => [
-      dot.textContent ?? '',
-      [...dot.classList].find((name) => name.startsWith('mb-tone-palette-')) ?? '',
-    ]),
-  )
 }
 
 describe('stableColorMap', () => {
@@ -237,65 +198,6 @@ describe('组件取色跟随身份', () => {
     expect(donutColors(container)).toEqual(before)
   })
 
-  it('账户圆点：同一级分类同色，账户顺序变化不改色', () => {
-    const categories: LedgerAccountCategory[] = [
-      { id: 'g-cash', name: '现金', type: 'asset', sort: 0 },
-      { id: 'g-long', name: '长期', type: 'asset', sort: 1 },
-      { id: 'g-inv', name: '投资', type: 'asset', sort: 2 },
-      { id: 'g-debt', name: '短期负债', type: 'liability', sort: 3 },
-    ]
-    const accounts: LedgerAccount[] = [
-      { id: 'cmb', name: '招商银行', kind: 'deposit', balance: 1_000_000, categoryId: 'g-long' },
-      { id: 'pingan', name: '平安银行', kind: 'deposit', balance: 200_000, categoryId: 'g-long' },
-      { id: 'cash', name: '现金', kind: 'cash', balance: 100_000, categoryId: 'g-cash' },
-    ]
-    const { container, rerender } = render(
-      <AccountEntry
-        summary={EMPTY_SUMMARY}
-        ledger={ledgerWithAccounts(accounts, categories)}
-        onOpen={() => {}}
-      />,
-    )
-    const before = toneOf(container)
-    // 同为「长期」的两个账户同色；「现金」与它们不同色。
-    expect(before.get('招')).toBe(before.get('平'))
-    expect(before.get('招')).not.toBe(before.get('现'))
-
-    rerender(
-      <AccountEntry
-        summary={EMPTY_SUMMARY}
-        ledger={ledgerWithAccounts([...accounts].reverse(), categories)}
-        onOpen={() => {}}
-      />,
-    )
-    expect(toneOf(container)).toEqual(before)
-  })
-
-  it('账户圆点：种子账本按账户性质取色，顺序变化不改色', () => {
-    const accounts: LedgerAccount[] = [
-      { id: 'cmb', name: '招商银行', kind: 'deposit', balance: 1_000_000 },
-      { id: 'cash', name: '现金', kind: 'cash', balance: 100_000 },
-      { id: 'fund', name: '基金', kind: 'investment', balance: 500_000 },
-    ]
-    const { container, rerender } = render(
-      <AccountEntry
-        summary={EMPTY_SUMMARY}
-        ledger={ledgerWithAccounts(accounts)}
-        onOpen={() => {}}
-      />,
-    )
-    const before = toneOf(container)
-    expect(new Set(before.values()).size).toBe(3)
-
-    rerender(
-      <AccountEntry
-        summary={EMPTY_SUMMARY}
-        ledger={ledgerWithAccounts([...accounts].reverse())}
-        onOpen={() => {}}
-      />,
-    )
-    expect(toneOf(container)).toEqual(before)
-  })
 })
 
 describe('类别身份色按 id 绑定', () => {

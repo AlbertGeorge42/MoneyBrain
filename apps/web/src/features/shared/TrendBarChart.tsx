@@ -5,11 +5,11 @@
  * nivoTheme；这里只做数据适配与 tooltip 中文文案（Nivo 官方扩展点）。
  */
 import { Bar } from '@nivo/bar'
-import { currencyAxisFormatter } from '@/utils/format'
+import { compactCurrencyAxisFormatter, currencyAxisFormatter } from '@/utils/format'
 import { nivoChartTheme } from '@/styles/theme/nivoTheme'
 import { ChartTooltip, TooltipSwatch } from './ChartTooltip'
 import { currency } from '@/features/reports/reportsModel'
-import { buildChartLayout, useChartWidth } from './chartLayout'
+import { buildChartLayout, estimateLabelWidth, useChartWidth } from './chartLayout'
 import type { DeviceMode } from './types'
 
 type BarKey = 'income' | 'expense'
@@ -35,7 +35,16 @@ export function TrendBarChart({
 }) {
   const [bodyRef, measuredWidth] = useChartWidth()
   const max = Math.max(...series.flatMap((item) => shownKeys.map((key) => item[key])), 1)
-  const layout = buildChartLayout(device, measuredWidth, [currency(max), currency(0)])
+  const formatAxis = device === 'mobile' ? compactCurrencyAxisFormatter : currencyAxisFormatter
+  const layout = buildChartLayout(device, measuredWidth, [
+    device === 'mobile' ? formatAxis(max) : currency(max),
+    device === 'mobile' ? formatAxis(0) : currency(0),
+  ])
+  // 末尾日期标签居中落在绘图区右端，按实际宽度留半个标签，兼顾短日期与长日期。
+  const lastLabel = series[series.length - 1]?.label ?? ''
+  const padR = device === 'mobile'
+    ? Math.max(layout.padR, Math.ceil(estimateLabelWidth(lastLabel, device) / 2) + 4)
+    : Math.max(layout.padR, 40)
 
   if (series.length === 0) return null
 
@@ -59,7 +68,7 @@ export function TrendBarChart({
         height={layout.height}
         data={data}
         theme={nivoChartTheme}
-        margin={{ left: layout.padL, right: Math.max(layout.padR, 40), top: layout.padT, bottom: layout.padB }}
+        margin={{ left: layout.padL, right: padR, top: layout.padT, bottom: layout.padB }}
         indexBy="label"
         keys={shownKeys as string[]}
         groupMode="grouped"
@@ -73,7 +82,7 @@ export function TrendBarChart({
         axisTop={null}
         axisRight={null}
         axisBottom={{ tickValues, tickSize: 0, tickPadding: 12 }}
-        axisLeft={{ tickValues: 3, format: (value) => currencyAxisFormatter(Number(value)), tickSize: 0, tickPadding: 8 }}
+        axisLeft={{ tickValues: 3, format: (value) => formatAxis(Number(value)), tickSize: 0, tickPadding: 8 }}
         enableLabel={false}
         tooltip={({ id, value, indexValue }) => (
           <ChartTooltip>

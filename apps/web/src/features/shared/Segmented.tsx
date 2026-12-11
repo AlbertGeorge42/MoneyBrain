@@ -48,7 +48,7 @@ const TONE_VARS: Record<SegmentedTone, Record<string, string>> = {
   },
 }
 
-/* 三档尺寸与 shared/Button 对齐：xs 28 / sm 32 / lg 44，字号 12 / 13 / 14。
+/* 三档只决定字号 12 / 13 / 14 与水平内距 6 / 10 / 14（信息密度），高度统一 32px、不随档位或端变化。
    padding-inline 只决定内容宽度；是否铺满统一由 fill 决定，不在档位里臆断长度。 */
 const SIZE_VARS: Record<NonNullable<SegmentedProps<string>['size']>, Record<string, string>> = {
   xs: { '--sc-padding': '0 6px', '--sc-font-size': 'var(--mb-font-size-0)' },

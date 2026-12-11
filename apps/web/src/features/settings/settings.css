@@ -141,6 +141,7 @@
 /* 移动端设置入口：共享 Button 负责视觉，列表分隔线属于布局。 */
 .mb-set-entry {
   width: 100%;
+  text-align: left;
   border-bottom: var(--mb-border-width) var(--mb-border-style) var(--mb-color-border);
 }
 
@@ -149,6 +150,8 @@
 }
 
 .mb-set-entry .mb-shared-btn-label {
+  width: 100%;
+  justify-content: flex-start;
   gap: var(--mb-space-3);
 }
 
@@ -160,6 +163,7 @@
 
 .mb-set-chevron {
   flex: none;
+  margin-left: auto;
   color: var(--mb-color-text-tertiary);
 }
 

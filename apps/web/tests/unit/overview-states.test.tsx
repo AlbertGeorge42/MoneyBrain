@@ -34,7 +34,6 @@ function renderOverview(
               onOpenDetail={vi.fn()}
               onOpenTransactions={vi.fn()}
               onOpenBudgets={vi.fn()}
-              onOpenAccounts={vi.fn()}
               onRetry={onRetry}
               onCreateAccount={vi.fn()}
               onImport={vi.fn()}
@@ -64,6 +63,16 @@ describe('总览四态', () => {
     expect(screen.getByText('本月支出')).toBeInTheDocument()
     expect(screen.queryByRole('table')).not.toBeInTheDocument()
     expect(screen.getByRole('heading', { name: '最近交易', level: 2 })).toBeInTheDocument()
+  })
+
+  it('PC 与移动端首页内容块同序', () => {
+    const titlesOf = (device: DeviceMode) => {
+      const { container } = renderOverview('normal', { device })
+      return [...container.querySelectorAll('h2')].map((node) => node.textContent)
+    }
+    const expected = ['最近交易', '本月预算', '净资产走势', '支出趋势', '支出分类']
+    expect(titlesOf('desktop')).toEqual(expected)
+    expect(titlesOf('mobile')).toEqual(expected)
   })
 
   it('加载态暴露 status 并标记 aria-busy', () => {

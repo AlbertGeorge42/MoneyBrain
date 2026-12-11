@@ -213,7 +213,6 @@ function PreviewBody({
         onOpenDetail={setDetail}
         onOpenTransactions={() => onPage('transactions')}
         onOpenBudgets={() => onPage('budgets')}
-        onOpenAccounts={() => onPage('settings')}
         onRetry={retry}
         onCreateAccount={createAccount}
         onRecord={() => setEntryOpen(true)}

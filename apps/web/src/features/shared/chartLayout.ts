@@ -14,17 +14,19 @@ export const CHART_TOOLTIP_W = 108
 export const CHART_TOOLTIP_H = 40
 export const CHART_TOOLTIP_RX = 10
 
-/** 轴标签实测字号（与 CSS 保持同值）；用于按最长刻度推算左侧留白。 */
-export const AXIS_FONT_SIZE: Record<DeviceMode, number> = { desktop: 12, mobile: 13 }
+/** 轴标签实测字号（与 nivoTheme 的 12px 刻度同值）；用于按最长刻度推算左侧留白。 */
+export const AXIS_FONT_SIZE: Record<DeviceMode, number> = { desktop: 12, mobile: 12 }
 /** 数字字体近似字宽比；刻度只用等宽数字与符号。 */
 const DIGIT_WIDTH_RATIO = 0.62
+/** 最长标签之外的固定留白：移动端用紧凑标签，可收窄。 */
+const LABEL_GUTTER: Record<DeviceMode, number> = { desktop: 12, mobile: 8 }
 
 const FALLBACK_WIDTH: Record<DeviceMode, number> = { desktop: 1024, mobile: 320 }
 const BASE_PADDING: Record<DeviceMode, Omit<ChartLayout, 'width' | 'height' | 'padL'>> = {
   desktop: { padR: 18, padT: 8, padB: 26 },
   mobile: { padR: 12, padT: 8, padB: 24 },
 }
-const BASE_PAD_L: Record<DeviceMode, number> = { desktop: 68, mobile: 76 }
+const BASE_PAD_L: Record<DeviceMode, number> = { desktop: 68, mobile: 48 }
 
 export interface ChartLayout {
   width: number
@@ -77,7 +79,7 @@ export function buildChartLayout(
     (max, label) => Math.max(max, estimateLabelWidth(label, device)),
     0,
   )
-  const padL = Math.max(BASE_PAD_L[device], Math.ceil(longest + 12))
+  const padL = Math.max(BASE_PAD_L[device], Math.ceil(longest + LABEL_GUTTER[device]))
 
   return {
     width,

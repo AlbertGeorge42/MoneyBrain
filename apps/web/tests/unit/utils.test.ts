@@ -1,5 +1,5 @@
 ﻿import { describe, it, expect } from 'vitest'
-import { formatCurrency, formatPercent, currencyAxisFormatter } from '../../src/utils/format'
+import { formatCurrency, formatPercent, currencyAxisFormatter, compactCurrencyAxisFormatter } from '../../src/utils/format'
 
 describe('format utils', () => {
   describe('formatCurrency', () => {
@@ -57,6 +57,22 @@ describe('format utils', () => {
   describe('currencyAxisFormatter', () => {
     it('应该格式化坐标轴数值（含千分位）', () => {
       expect(currencyAxisFormatter(100000)).toBe('¥1,000')
+    })
+  })
+
+  describe('compactCurrencyAxisFormatter', () => {
+    it('万元以下的刻度保持完整金额', () => {
+      expect(compactCurrencyAxisFormatter(100000)).toBe('¥1,000')
+      expect(compactCurrencyAxisFormatter(0)).toBe('¥0')
+    })
+
+    it('万元及以上缩写为万，缩短刻度宽度', () => {
+      expect(compactCurrencyAxisFormatter(12345600)).toBe('¥12.3万')
+      expect(compactCurrencyAxisFormatter(123456789)).toBe('¥123万')
+    })
+
+    it('负数保留负号', () => {
+      expect(compactCurrencyAxisFormatter(-12345600)).toBe('-¥12.3万')
     })
   })
 })

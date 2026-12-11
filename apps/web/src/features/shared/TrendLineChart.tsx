@@ -6,10 +6,10 @@
  * 的中文文案（Nivo 官方扩展点），不再自建 class 模仿 SVG。
  */
 import { Line } from '@nivo/line'
-import { currencyAxisFormatter } from '@/utils/format'
+import { compactCurrencyAxisFormatter, currencyAxisFormatter } from '@/utils/format'
 import { nivoChartTheme, toneColor } from '@/styles/theme/nivoTheme'
 import { ChartTooltip, TooltipSwatch } from './ChartTooltip'
-import { buildChartLayout, useChartWidth } from './chartLayout'
+import { buildChartLayout, estimateLabelWidth, useChartWidth } from './chartLayout'
 import type { DeviceMode } from './types'
 
 export type LineTone = 'accent' | 'income' | 'expense' | 'assets' | 'liabilities' | 'net'
@@ -69,11 +69,18 @@ export function TrendLineChart({
     id: item.id,
     data: item.points.map((point, index) => ({ x: single ? 0.5 : index, y: point.y })),
   }))
-  // 轴标签只用 currencyAxisFormatter（允许 headroom 浮点），金额格式化走 formatValue。
+  // 轴标签允许 headroom 浮点；移动端用紧凑刻度，避免长标签撑宽左侧留白。
+  const formatAxis = device === 'mobile' ? compactCurrencyAxisFormatter : currencyAxisFormatter
   const layout = buildChartLayout(device, measuredWidth, [
-    currencyAxisFormatter(domain[0]),
-    currencyAxisFormatter(domain[1]),
+    formatAxis(domain[0]),
+    formatAxis(domain[1]),
   ])
+  // 末尾日期标签居中落在绘图区右端，超出部分只有半个标签宽；
+  // 移动端按实际标签宽度算，短日期（26.12）少留、长日期（2026-12-31）不裁切。
+  const lastLabel = labels[labels.length - 1] ?? ''
+  const padR = device === 'mobile'
+    ? Math.max(layout.padR, Math.ceil(estimateLabelWidth(lastLabel, device) / 2) + 4)
+    : Math.max(layout.padR, 40)
 
   return (
     <div ref={bodyRef} className="mb-trend-chart">
@@ -84,8 +91,7 @@ export function TrendLineChart({
         height={layout.height}
         data={data}
         theme={nivoChartTheme}
-        // 右侧多留半个日期标签宽度，避免末尾刻度被 SVG 边缘裁切。
-        margin={{ left: layout.padL, right: Math.max(layout.padR, 40), top: layout.padT, bottom: layout.padB }}
+        margin={{ left: layout.padL, right: padR, top: layout.padT, bottom: layout.padB }}
         xScale={{ type: 'linear', min: 0, max: Math.max(1, labels.length - 1) }}
         yScale={{ type: 'linear', min: domain[0], max: domain[1], stacked: false, nice: false }}
         areaBaselineValue={domainMode === 'expense' ? 0 : domain[0]}
@@ -112,7 +118,7 @@ export function TrendLineChart({
         }}
         axisLeft={{
           tickValues: 3,
-          format: (value) => currencyAxisFormatter(Number(value)),
+          format: (value) => formatAxis(Number(value)),
           tickSize: 0,
           tickPadding: 8,
         }}

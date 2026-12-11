@@ -531,12 +531,12 @@ describe('前端命名规范守卫（§4 / §10 / §11 / §13）', () => {
     const segmentedCss = src('features/shared/segmented.css')
     expect(segmentedCss).toContain('border-radius: var(--mb-radius-sm)')
     expect(segmentedCss).not.toContain('--mb-radius-pill')
-    // 高度按端统一：桌面 32、移动 44，所有 size 档同高；不得按档位各自设 min-height。
+    // 高度统一 32、双端一致，所有 size 档同高；不得按档位各自设 min-height。
     const segBtn = segmentedCss.match(/\n\.mb-shared-seg-btn \{[^}]*\}/s)?.[0] ?? ''
     expect(segBtn).toContain('min-height: var(--mb-control-height-sm)')
     expect(segmentedCss).not.toMatch(/\.mb-shared-seg--(xs|lg) \.mb-shared-seg-btn \{[^}]*min-height/)
     const segMobile = segmentedCss.match(/@media \(max-width: 767px\) \{[\s\S]*?\n\}/)?.[0] ?? ''
-    expect(segMobile).toMatch(/\.mb-shared-seg-btn \{[^}]*min-height: var\(--mb-touch\)/s)
+    expect(segMobile).not.toMatch(/\.mb-shared-seg-btn \{[^}]*min-height/s)
     expect(segMobile).not.toContain('mb-shared-seg--xs .mb-shared-seg-btn::after')
     // 透明 border 占位：bordered 只换颜色，不额外抬高轨道 2px。
     expect(segBtn).not.toContain('border:')

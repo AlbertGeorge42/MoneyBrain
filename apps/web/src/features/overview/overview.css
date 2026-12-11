@@ -1,4 +1,4 @@
-/* 总览：主卡、账户入口、两栏、走势、最近流水、预算。全部使用 --mb-* token。 */
+/* 总览：主卡、走势、支出图表、最近流水、预算。两端同序，全部使用 --mb-* token。 */
 
 /* ===== 净资产主卡 ===== */
 
@@ -190,167 +190,6 @@
   color: var(--mb-color-expense);
 }
 
-/* ===== 账户入口 ===== */
-
-/* 账户入口卡片：共享 Button 负责视觉与状态，这里只保留横向布局。 */
-.mb-ov-entry {
-  width: 100%;
-}
-
-.mb-ov-entry .mb-shared-btn-label {
-  width: 100%;
-  gap: var(--mb-space-3);
-}
-
-.mb-ov-ledger {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  width: calc(var(--mb-touch) - var(--mb-space-2));
-  height: calc(var(--mb-touch) - var(--mb-space-2));
-  border-radius: var(--mb-radius-sm);
-  background: var(--mb-color-accent-soft);
-  color: var(--mb-color-accent);
-  font-family: var(--mb-font);
-  font-size: var(--mb-font-size-3);
-  font-weight: 600;
-}
-
-.mb-ov-copy {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: var(--mb-space-1);
-  min-width: 0;
-}
-
-.mb-ov-account-title {
-  font-size: var(--mb-font-size-2);
-  font-weight: 600;
-}
-
-.mb-ov-account-meta {
-  font-size: var(--mb-font-size-0);
-  line-height: var(--mb-line-height-tight);
-  color: var(--mb-color-text-tertiary);
-  /* Mantine Button 的 label 默认 nowrap；不覆盖会让长摘要溢出到右侧头像堆叠上。 */
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-
-.mb-ov-stack {
-  display: inline-flex;
-  margin-left: auto;
-  padding-left: var(--mb-space-2);
-}
-
-.mb-ov-dot {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--mb-space-5);
-  height: var(--mb-space-5);
-  margin-left: calc(var(--mb-space-1) * -1);
-  border: calc(var(--mb-border-width) * 2) var(--mb-border-style) var(--mb-color-surface-raised);
-  border-radius: var(--mb-radius-pill);
-  color: var(--mb-color-surface-raised);
-  font-size: var(--mb-font-size-0);
-}
-
-.mb-ov-chevron {
-  flex: none;
-  color: var(--mb-color-text-tertiary);
-}
-
-/* ===== 卡片与栏头 ===== */
-
-.mb-dp-mid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
-  gap: var(--mb-space-4);
-  align-items: stretch;
-}
-
-/* 右栏：预算卡 + 推演卡纵向堆叠；不改全局栅格，推演图高度受限 */
-.mb-dp-aside {
-  display: flex;
-  flex-direction: column;
-  gap: var(--mb-space-4);
-  min-width: 0;
-}
-
-/* 最近交易卡贴合自身内容高度，不被右栏预算卡撑出空白 */
-.mb-ov-recent-card {
-  align-self: start;
-}
-
-
-/* 账户分类圆点：与设置页 / 报表共用 palette 身份色；分类图标本体见 shared/chart.css。 */
-
-.mb-ov-dot.mb-tone-palette-1 {
-  background: var(--mb-color-palette-1);
-}
-
-.mb-ov-dot.mb-tone-palette-2 {
-  background: var(--mb-color-palette-2);
-}
-
-.mb-ov-dot.mb-tone-palette-3 {
-  background: var(--mb-color-palette-3);
-}
-
-.mb-ov-dot.mb-tone-palette-4 {
-  background: var(--mb-color-palette-4);
-}
-
-.mb-ov-dot.mb-tone-palette-5 {
-  background: var(--mb-color-palette-5);
-}
-
-.mb-ov-dot.mb-tone-palette-6 {
-  background: var(--mb-color-palette-6);
-}
-
-.mb-ov-dot.mb-tone-palette-7 {
-  background: var(--mb-color-palette-7);
-}
-
-.mb-ov-dot.mb-tone-palette-8 {
-  background: var(--mb-color-palette-8);
-}
-
-.mb-ov-dot.mb-tone-palette-9 {
-  background: var(--mb-color-palette-9);
-}
-
-.mb-ov-dot.mb-tone-palette-10 {
-  background: var(--mb-color-palette-10);
-}
-
-.mb-ov-dot.mb-tone-palette-11 {
-  background: var(--mb-color-palette-11);
-}
-
-.mb-ov-dot.mb-tone-palette-12 {
-  background: var(--mb-color-palette-12);
-}
-
-.mb-ov-dot.mb-tone-palette-13 {
-  background: var(--mb-color-palette-13);
-}
-
-.mb-ov-dot.mb-tone-palette-14 {
-  background: var(--mb-color-palette-14);
-}
-
-.mb-ov-dot.mb-tone-palette-15 {
-  background: var(--mb-color-palette-15);
-}
-
-.mb-ov-dot.mb-tone-palette-16 {
-  background: var(--mb-color-palette-16);
-}
 /* ===== 走势图 ===== */
 
 .mb-ov-trend-card .mb-ov-trend-delta {
@@ -371,13 +210,24 @@
   color: var(--mb-color-expense);
 }
 
-/* ===== 支出图表（趋势 + 分类构成） ===== */
+/* ===== 净资产下方双模块与图表 ===== */
 
+/* PC：最近交易 / 预算两列等宽等高，卡内按自身内容排布。 */
+.mb-dp-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--mb-space-4);
+  align-items: stretch;
+  min-width: 0;
+}
+
+/* 两张等高折线图并排；环图独占一行，内容收窄居中，避免图例横贯整页。 */
+.mb-dp-trend-grid,
 .mb-dp-charts {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: var(--mb-space-4);
-  align-items: stretch;
+  align-items: start;
   min-width: 0;
 }
 
@@ -386,21 +236,46 @@
   min-width: 0;
 }
 
+.mb-ov-pie-card .mb-rp-donut {
+  max-width: 640px;
+  margin-inline: auto;
+}
+
 @media (max-width: 1180px) {
+  .mb-dp-trend-grid,
   .mb-dp-charts {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
-/* 暗色卡片按 design-tokens §7 去掉边框，层级由阴影/底色承担（卡片外壳见 shared/card.css） */
-[data-mantine-color-scheme='dark'] .mb-ov-entry,
-[data-mantine-color-scheme='dark'] .mb-ov-snapshot {
-  border-color: transparent;
-}
+/* 移动端：双模块改原生横滑，卡片约 85% 屏宽并露出下一张；负 margin 抵消页面内距，
+   让首卡左缘与页面内容对齐，滑到末尾时末卡右缘也不越出页面。 */
+@media (max-width: 767px) {
+  .mb-dp-pair {
+    display: flex;
+    align-items: flex-start;
+    /* overflow-x:auto 会让 flex 子项的自动最小尺寸归零，容器高度塌陷；显式取内容高度。 */
+    min-height: min-content;
+    gap: var(--mb-space-2);
+    margin-inline: calc(var(--mb-page-padding-mobile) * -1);
+    padding-inline: var(--mb-page-padding-mobile);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
 
-/* 320px 级窄屏：装饰性头像堆叠会压住账户摘要（摘要文字本身已含完整信息），让位给文字。 */
-@media (max-width: 359px) {
-  .mb-ov-stack {
+  .mb-dp-pair::-webkit-scrollbar {
     display: none;
   }
+
+  .mb-dp-pair > * {
+    flex: 0 0 min(85vw, 360px);
+    max-width: 360px;
+  }
+}
+
+/* 暗色卡片按 design-tokens §7 去掉边框，层级由阴影/底色承担（卡片外壳见 shared/card.css） */
+[data-mantine-color-scheme='dark'] .mb-ov-snapshot {
+  border-color: transparent;
 }

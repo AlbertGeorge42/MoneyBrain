@@ -74,3 +74,18 @@ export function formatPercent(value: number, decimals = 1, showSign = true): str
 export function currencyAxisFormatter(value: number): string {
   return `¥${(value / 100).toLocaleString('zh-CN', { maximumFractionDigits: 0 })}`
 }
+
+/**
+ * 移动端坐标轴紧凑刻度：输入是分。
+ * 万元及以上缩写为「万」，缩短标签以压缩左侧留白；精确金额仍由 tooltip 展示。
+ */
+export function compactCurrencyAxisFormatter(value: number): string {
+  const yuan = Math.abs(value) / 100
+  const sign = value < 0 ? '-' : ''
+  if (yuan >= 10000) {
+    const wan = yuan / 10000
+    const digits = wan >= 100 ? 0 : 1
+    return `${sign}¥${wan.toLocaleString('zh-CN', { maximumFractionDigits: digits })}万`
+  }
+  return `${sign}¥${yuan.toLocaleString('zh-CN', { maximumFractionDigits: 0 })}`
+}
